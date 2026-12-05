@@ -16,8 +16,8 @@
   --disp:"Syne",system-ui,sans-serif; --sans:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-weight:300;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip;background:var(--bg);color:var(--txt);font-family:var(--sans);font-weight:300;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
 .tag{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
@@ -217,13 +217,27 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;
 footer a:hover{color:var(--brass)}
 
 @media (max-width:980px){
-  .hero .wrap{grid-template-columns:1fr}
-  .demos{grid-template-columns:1fr}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .demos{grid-template-columns:minmax(0,1fr)}
   .cols{grid-template-columns:1fr 1fr}
   .stats{grid-template-columns:1fr 1fr}
   .nl{display:none}
 }
 @media (max-width:620px){
+  .hero{min-height:auto;padding:110px 0 60px}
+  .hero h1{font-size:clamp(38px,12vw,60px)}
+  .hero p{font-size:16px}
+  .tag{letter-spacing:.1em;font-size:11px}
+  .cta .btn{flex:1 1 100%;justify-content:center}
+  .logo{font-size:14px;letter-spacing:.04em}
+  .hd h2{font-size:clamp(32px,10vw,48px)}
+  .demo{padding:22px}
+  .demo h3{font-size:24px}
+  .mq span{font-size:22px}
+  .wa{width:52px;height:52px;right:16px;bottom:16px}
+  .stats{grid-template-columns:1fr 1fr}
+  .plan-c{padding:36px 26px}
+  .faq summary{font-size:18px}
   .cols,.steps{grid-template-columns:1fr}.steps .bar{display:none}
   section{padding:90px 0}
   .tbox{padding:60px 22px}
@@ -247,7 +261,7 @@ footer a:hover{color:var(--brass)}
   <div class="wrap">
     <div>
       <div class="tag">AutoCAD tools · for interior designers</div>
-      <h1><span class="w"><span>Draw&nbsp;less.</span></span><br><span class="w"><span style="animation-delay:.15s" class="grad">Design&nbsp;more.</span></span></h1>
+      <h1><span class="w"><span>Draw less.</span></span><br><span class="w"><span style="animation-delay:.15s" class="grad">Design more.</span></span></h1>
       <p>Switchboards that find their own wall. False ceilings with a lux check. Elevations that draw themselves from your plan. A toolkit built by an interior designer, for every designer who's tired of drawing the same thing twice.</p>
       <div class="cta">
         <a class="btn btn-p mag" href="#trial">Try free for 7 days <span class="ar">→</span></a>
