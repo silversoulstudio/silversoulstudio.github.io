@@ -194,7 +194,7 @@ section{padding:130px 0;position:relative}
 .rbn .sb{gap:6px;font-size:12px;padding:1px 5px}
 .rbn .sb img{width:17px;height:17px}
 .rbn .bb:hover,.rbn .sb:hover{background:rgba(255,255,255,.1)}
-.rbn.in .bb,.rbn.in .sb{opacity:1;transform:none}
+.rbn.go .bb,.rbn.go .sb{opacity:1;transform:none}
 .rnote{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:34px;color:var(--mut);font-size:15px}
 .rnote b{color:var(--txt)}
 /* trial */
@@ -580,6 +580,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{
 ["Furniture",["UNIT","WDLOFT"],["UNITE","UNITALL","WDMARK","WALLTRIM","RAFTER"]],
 ["Drawing",["EIX","PPLOT"],["RINDEX","DIMTIDY"]],["Setup",["SSI"],["SSHELP"]]];
 let i=0;const b=(c,cls)=>`<a class="${cls}" style="--i:${i++}" title="${c}"><img src="img/ribbon/SS_${c}_32.png" alt="" loading="lazy">${c}</a>`;
+new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');o.disconnect()}}),{threshold:.3}).observe(document.getElementById('rbn'));
 document.getElementById('pans').innerHTML=P.map(([n,big,sm])=>`<div class="pan"><div>${big.map(c=>b(c,'bb')).join('')}<div class="stk">${sm.map(c=>b(c,'sb')).join('')}</div></div><span>${n}</span></div>`).join('');})();
 $$('.rv').forEach(el=>io.observe(el));
 
