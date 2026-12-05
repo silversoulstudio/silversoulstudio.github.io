@@ -179,6 +179,24 @@ section{padding:130px 0;position:relative}
 .sp p{color:var(--mut)}
 .sp code{font-family:var(--mono);color:var(--cyan);font-size:14px}
 
+/* ribbon */
+.rbn{background:#2b313b;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:Segoe UI,system-ui,sans-serif}
+.rbn .tabs{display:flex;gap:22px;padding:9px 18px;background:#20252d;font-size:13px;color:#aab3c0;overflow:hidden;white-space:nowrap}
+.rbn .tabs b{color:#fff;background:#3b4453;padding:2px 10px;border-radius:4px 4px 0 0;font-weight:500}
+.rbn .pans{display:flex;overflow-x:auto}
+.rbn .pan{display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.08);padding:12px 12px 6px}
+.rbn .pan>div{display:flex;gap:6px;align-items:flex-start;flex:1}
+.rbn .pan>span{font-size:12px;color:#aab3c0;text-align:center;margin-top:8px}
+.rbn .stk{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:5px 10px}
+.rbn .bb,.rbn .sb{display:flex;align-items:center;color:#e8ecf2;border-radius:5px;opacity:0;transform:scale(.4) translateY(14px);transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .4s,background .2s;transition-delay:calc(var(--i)*35ms)}
+.rbn .bb{flex-direction:column;gap:4px;font-size:12px;padding:4px 6px}
+.rbn .bb img{width:34px;height:34px}
+.rbn .sb{gap:6px;font-size:12px;padding:1px 5px}
+.rbn .sb img{width:17px;height:17px}
+.rbn .bb:hover,.rbn .sb:hover{background:rgba(255,255,255,.1)}
+.rbn.in .bb,.rbn.in .sb{opacity:1;transform:none}
+.rnote{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:34px;color:var(--mut);font-size:15px}
+.rnote b{color:var(--txt)}
 /* trial */
 .trial{text-align:center}
 .tbox{position:relative;border-radius:32px;padding:90px 40px;overflow:hidden;isolation:isolate}
@@ -449,6 +467,12 @@ footer a:hover{color:var(--brass)}
   </div>
 </div></section>
 
+<section id="ribbon"><div class="wrap">
+  <div class="hd rv"><div class="tag">New &middot; Ribbon</div><h2>Every tool,<br><span class="grad">one click away.</span></h2><p>Your own Silver Soul Studio tab in AutoCAD. 37 buttons with icons, grouped by job. No typing, no hunting.</p></div>
+  <div class="rbn rv" id="rbn"><div class="tabs"><span>Home</span><span>Insert</span><span>Annotate</span><span>View</span><span>Manage</span><span>Output</span><b>Silver Soul Studio</b></div><div class="pans" id="pans"></div></div>
+  <div class="rnote rv"><span><b>One tab</b> loads itself in every drawing</span><span><b>One file</b> holds every tool</span><span><b>Hover</b> any button to see what it does</span></div>
+</div></section>
+
 <section id="commands"><div class="wrap">
   <div class="hd rv"><div class="tag">Command finder</div><h2>Every command,<br><span class="grad">one search away.</span></h2><p>Type what you want to draw. Each line is the command you type in AutoCAD.</p></div>
   <div class="finder rv">
@@ -465,7 +489,7 @@ footer a:hover{color:var(--brass)}
   <div class="steps" id="steps"><div class="bar"><i></i></div>
     <div class="sp rv"><div class="n">01</div><h3>Download</h3><p>Unzip the trial pack to <code>C:\SilverSoulStudio</code></p></div>
     <div class="sp rv d1"><div class="n">02</div><h3>Load once</h3><p>Type <code>APPLOAD</code> in AutoCAD and pick <code>SilverSoulStudio.fas</code></p></div>
-    <div class="sp rv d2"><div class="n">03</div><h3>Draw</h3><p>Type <code>SSI</code> for the panel, or <code>SSHELP</code> for every command</p></div>
+    <div class="sp rv d2"><div class="n">03</div><h3>Draw</h3><p>Click the <b>Silver Soul Studio</b> ribbon tab, or type <code>SSHELP</code> for every command</p></div>
   </div>
 </div></section>
 
@@ -549,6 +573,14 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{
     (function f(t){const k=Math.min(1,(t-t0)/1400);c.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)});
   setTimeout(()=>el.classList.remove('rv','in','d1','d2','d3'),1400);
 }),{threshold:.12,rootMargin:'0px 0px -5% 0px'});
+
+// ribbon mock: same panels + icons as the real AutoCAD tab
+(()=>{const P=[["Electrical",["SB","LP","ECHECK"],["SBE","SBR","SBS","SBEL","SBELALL","SBSET","ZONE","LPS","EPT","SBP","SBT","ELOOP","ELEG"]],
+["False Ceiling",["FCM","FCBOQ"],["FCWAVE","FCHATCH","FCSEC","FCLEG","SLEG","FCMCLR"]],
+["Furniture",["UNIT","WDLOFT"],["UNITE","UNITALL","WDMARK","WALLTRIM","RAFTER"]],
+["Drawing",["EIX","PPLOT"],["RINDEX","DIMTIDY"]],["Setup",["SSI"],["SSHELP"]]];
+let i=0;const b=(c,cls)=>`<a class="${cls}" style="--i:${i++}" title="${c}"><img src="img/ribbon/SS_${c}_32.png" alt="" loading="lazy">${c}</a>`;
+document.getElementById('pans').innerHTML=P.map(([n,big,sm])=>`<div class="pan"><div>${big.map(c=>b(c,'bb')).join('')}<div class="stk">${sm.map(c=>b(c,'sb')).join('')}</div></div><span>${n}</span></div>`).join('');})();
 $$('.rv').forEach(el=>io.observe(el));
 
 // pause looping animations while they are off screen
