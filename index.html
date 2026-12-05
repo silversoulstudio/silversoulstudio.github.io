@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silver Soul Studio · AutoCAD tools for interior designers</title>
+<meta name="description" content="AutoLISP tools for interior designers: switchboards, false ceilings, elevations and schedules in a few clicks. Try every tool free for 7 days.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090d; --bg2:#0d1117; --card:#10151d; --line:rgba(255,255,255,.08);
+  --brass:#e8b76a; --brass2:#ffd9a0; --cyan:#5fd3ff; --rose:#ff7a8a; --mint:#6fe3b4;
+  --txt:#eef1f5; --mut:#8a94a3;
+  --disp:"Syne",system-ui,sans-serif; --sans:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-weight:300;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.tag{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+h1,h2,h3{font-family:var(--disp);font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.grad{background:linear-gradient(90deg,var(--brass),var(--brass2),var(--cyan),var(--brass));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+
+/* progress bar + cursor */
+#prog{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--brass),var(--cyan));z-index:50}
+#dot,#ring{position:fixed;top:0;left:0;pointer-events:none;z-index:60;border-radius:50%;transform:translate(-50%,-50%)}
+#dot{width:6px;height:6px;background:var(--brass)}
+#ring{width:38px;height:38px;border:1px solid rgba(232,183,106,.6);transition:width .25s,height .25s,background .25s}
+body.hov #ring{width:70px;height:70px;background:rgba(232,183,106,.08)}
+@media (hover:none){#dot,#ring{display:none}}
+
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:40;transition:background .4s,backdrop-filter .4s}
+nav.solid{background:rgba(7,9,13,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:76px}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--disp);font-weight:700;letter-spacing:.06em}
+.logo svg{width:34px;height:34px}
+.logo svg .r{transform-origin:50% 50%;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nl{display:flex;gap:32px;font-size:14px;color:var(--mut)}
+.nl a{position:relative;transition:color .3s}
+.nl a::after{content:"";position:absolute;left:0;bottom:-6px;width:100%;height:1px;background:var(--brass);transform:scaleX(0);transform-origin:right;transition:transform .4s}
+.nl a:hover{color:var(--txt)}.nl a:hover::after{transform:scaleX(1);transform-origin:left}
+
+/* hero */
+.hero{min-height:100vh;position:relative;display:flex;align-items:center;overflow:hidden;padding-top:76px}
+.grid-bg{position:absolute;inset:-20%;background-image:linear-gradient(rgba(95,211,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,255,.07) 1px,transparent 1px);background-size:56px 56px;animation:drift 30s linear infinite;mask-image:radial-gradient(ellipse at 60% 50%,#000 20%,transparent 70%)}
+@keyframes drift{to{background-position:56px 56px}}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;animation:float 14s ease-in-out infinite alternate}
+.b1{width:520px;height:520px;background:#b9782c;top:-160px;right:-120px}
+.b2{width:420px;height:420px;background:#1b6e8c;bottom:-180px;left:-120px;animation-delay:-6s}
+@keyframes float{to{transform:translate(-60px,50px) scale(1.15)}}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;width:100%}
+.hero h1{font-size:clamp(46px,6.4vw,94px);margin:22px 0 26px}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom}
+.hero h1 .w span{display:inline-block;transform:translateY(110%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes up{to{transform:none}}
+.hero p{color:var(--mut);font-size:18px;max-width:500px;opacity:0;animation:fade 1s 1.1s forwards}
+@keyframes fade{to{opacity:1}}
+.cta{display:flex;gap:16px;margin-top:38px;flex-wrap:wrap;opacity:0;animation:fade 1s 1.3s forwards}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:16px 30px;border-radius:100px;font-weight:500;font-size:15px;overflow:hidden;transition:transform .2s}
+.btn-p{background:linear-gradient(135deg,var(--brass),#c98a3a);color:#1a1206}
+.btn-p::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:sweep 3.2s ease-in-out infinite}
+@keyframes sweep{60%,100%{transform:translateX(100%)}}
+.btn-g{border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.btn-g:hover{border-color:var(--brass)}
+.btn .ar{transition:transform .3s}.btn:hover .ar{transform:translateX(5px)}
+
+/* hero plan animation */
+.plan{width:100%;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+.plan .wall{fill:none;stroke:var(--txt);stroke-width:5;stroke-linecap:square;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.2s .3s cubic-bezier(.6,0,.2,1) forwards}
+.plan .in{fill:none;stroke:var(--brass);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s 2.2s ease forwards}
+.plan .cove{fill:none;stroke:var(--cyan);stroke-width:1.2;stroke-dasharray:6 6;opacity:0;animation:fade .6s 3.4s forwards,run 1.2s 3.4s linear infinite}
+@keyframes run{to{stroke-dashoffset:-24}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.plan .lt{fill:var(--brass2);opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .5s forwards,glow 2.4s infinite alternate}
+@keyframes pop{0%{opacity:0;transform:scale(0)}70%{transform:scale(1.5)}100%{opacity:1;transform:scale(1)}}
+@keyframes glow{to{filter:drop-shadow(0 0 8px var(--brass2))}}
+.plan .sb{opacity:0;transform-box:fill-box;transform-origin:center;animation:drop .7s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes drop{0%{opacity:0;transform:translateY(-30px)}100%{opacity:1;transform:none}}
+.plan .mk{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .6s forwards}
+.plan text{font-family:var(--mono);fill:var(--txt)}
+.plan .lbl{font-size:11px;fill:var(--mut)}
+.plan .dim{stroke:var(--mut);stroke-width:.8;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s 4.4s forwards}
+.plan .dimt{opacity:0;animation:fade .6s 5s forwards;font-size:11px;fill:var(--brass)}
+
+/* marquee */
+.mq{border-block:1px solid var(--line);padding:22px 0;overflow:hidden;background:var(--bg2)}
+.mq .tr{display:flex;gap:56px;width:max-content;animation:mq 38s linear infinite}
+.mq:hover .tr{animation-play-state:paused}
+.mq span{font-family:var(--disp);font-size:30px;font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);white-space:nowrap;transition:color .3s}
+.mq span:hover{color:var(--brass)}
+.mq span b{color:var(--brass);-webkit-text-stroke:0;margin-right:56px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+section{padding:130px 0;position:relative}
+.hd{max-width:760px;margin-bottom:70px}
+.hd h2{font-size:clamp(38px,5vw,68px);margin:16px 0 18px}
+.hd p{color:var(--mut);font-size:17px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(50px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+
+/* demos */
+.demos{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.demo{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;overflow:hidden;transform-style:preserve-3d;transition:transform .2s,border-color .4s}
+.demo::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(232,183,106,.14),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.demo:hover{border-color:rgba(232,183,106,.4)}.demo:hover::before{opacity:1}
+.demo .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.demo h3{font-size:30px}
+.demo .cmd{font-family:var(--mono);font-size:13px;color:var(--cyan);border:1px solid rgba(95,211,255,.3);padding:5px 12px;border-radius:100px}
+.demo p{color:var(--mut);font-size:15px;margin-top:16px}
+.stage{background:#0a0e14;border:1px solid var(--line);border-radius:16px;aspect-ratio:16/10}
+.stage svg{width:100%;height:100%}
+.stage text{font-family:var(--mono)}
+/* loops: 6s cycle */
+.lp{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.5,0,.2,1)}
+.d-wall{stroke-dasharray:1;animation-name:lwall}
+@keyframes lwall{0%{stroke-dashoffset:1}20%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.d-sb{animation-name:lsb}
+@keyframes lsb{0%,20%{transform:translate(70px,-70px);opacity:0}35%{transform:translate(70px,-70px);opacity:1}50%,90%{transform:none;opacity:1}100%{opacity:0}}
+.d-txt{animation-name:ltxt}
+@keyframes ltxt{0%,50%{opacity:0;transform:translateY(8px)}60%,90%{opacity:1;transform:none}100%{opacity:0}}
+.d-band{stroke-dasharray:1;animation-name:lband}
+@keyframes lband{0%,15%{stroke-dashoffset:1}40%,90%{stroke-dashoffset:0}100%{opacity:0}}
+.d-light{transform-box:fill-box;transform-origin:center;animation-name:llight}
+@keyframes llight{0%,40%{transform:scale(0)}50%{transform:scale(1.6)}55%,90%{transform:scale(1)}100%{transform:scale(0)}}
+.d-rect{animation-name:lrect}
+@keyframes lrect{0%{opacity:0}10%,90%{opacity:1}100%{opacity:0}}
+.d-arrow{stroke-dasharray:1;animation-name:larrow}
+@keyframes larrow{0%,15%{stroke-dashoffset:1}30%,90%{stroke-dashoffset:0}100%{opacity:0}}
+.d-elev{transform-box:fill-box;transform-origin:bottom;animation-name:lelev}
+@keyframes lelev{0%,30%{transform:scaleY(0)}50%,90%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.d-bay{stroke-dasharray:1;animation-name:lbay}
+@keyframes lbay{0%,50%{stroke-dashoffset:1}65%,90%{stroke-dashoffset:0}100%{opacity:0}}
+.d-mk{transform-box:fill-box;transform-origin:center;animation-name:lmk}
+@keyframes lmk{0%,10%{transform:scale(0) rotate(-180deg)}30%,90%{transform:none}100%{transform:scale(0)}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:10px}
+.st{border-top:1px solid var(--line);padding-top:24px}
+.st b{font-family:var(--disp);font-size:clamp(44px,5vw,72px);font-weight:800;display:block;line-height:1}
+.st span{color:var(--mut);font-size:14px}
+
+/* collections */
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 24px;position:relative;overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .4s}
+.col:hover{transform:translateY(-10px);border-color:var(--c)}
+.col .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);margin-bottom:22px}
+.col .ic svg{width:26px;height:26px;stroke:var(--c);fill:none;stroke-width:1.6}
+.col:hover .ic svg{animation:wig .6s}
+@keyframes wig{30%{transform:rotate(-12deg) scale(1.15)}60%{transform:rotate(8deg)}}
+.col h3{font-size:24px;margin-bottom:14px}
+.col ul{list-style:none}
+.col li{font-size:14px;color:var(--mut);padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.col li code{font-family:var(--mono);color:var(--c);font-size:12px;min-width:64px}
+.col::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:var(--c);filter:blur(70px);opacity:0;right:-60px;top:-60px;transition:opacity .5s}
+.col:hover::after{opacity:.35}
+
+/* steps */
+.steps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.steps .bar{position:absolute;top:34px;left:0;right:0;height:2px;background:var(--line)}
+.steps .bar i{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,var(--brass),var(--cyan));transition:width .2s}
+.sp .n{width:68px;height:68px;border-radius:50%;background:var(--bg);border:1px solid var(--brass);display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:22px;color:var(--brass);position:relative;z-index:1;margin-bottom:24px}
+.sp h3{font-size:26px;margin-bottom:10px}
+.sp p{color:var(--mut)}
+.sp code{font-family:var(--mono);color:var(--cyan);font-size:14px}
+
+/* trial */
+.trial{text-align:center}
+.tbox{position:relative;border-radius:32px;padding:90px 40px;overflow:hidden;isolation:isolate}
+.tbox::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,var(--brass),var(--cyan),var(--rose),var(--brass));animation:spin 8s linear infinite;z-index:-2}
+.tbox::after{content:"";position:absolute;inset:2px;border-radius:30px;background:radial-gradient(ellipse at top,#17202c,var(--bg) 70%);z-index:-1}
+.tbox h2{font-size:clamp(40px,6vw,84px);margin:18px 0}
+.tbox p{color:var(--mut);max-width:520px;margin:0 auto 40px;font-size:17px}
+.fine{color:var(--mut);font-size:13px;margin-top:22px;font-family:var(--mono)}
+
+footer{border-top:1px solid var(--line);padding:46px 0;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;align-items:center}
+footer a:hover{color:var(--brass)}
+
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:1fr}
+  .demos{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .nl{display:none}
+}
+@media (max-width:620px){
+  .cols,.steps{grid-template-columns:1fr}.steps .bar{display:none}
+  section{padding:90px 0}
+  .tbox{padding:60px 22px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.hero h1 .w span{transform:none}.hero p,.cta{opacity:1}}
+</style>
+</head>
+<body>
+<div id="prog"></div><div id="dot"></div><div id="ring"></div>
+
+<nav id="nav"><div class="wrap">
+  <a href="#top" class="logo">
+    <svg viewBox="0 0 40 40"><circle class="r" cx="20" cy="20" r="18" fill="none" stroke="#e8b76a" stroke-width="1.2" stroke-dasharray="4 3"/><text x="20" y="25" text-anchor="middle" font-family="Syne" font-weight="800" font-size="13" fill="#e8b76a">SS</text></svg>
+    SILVER SOUL STUDIO
+  </a>
+  <div class="nl"><a href="#demos">Watch it work</a><a href="#collections">Collections</a><a href="#install">Install</a><a href="#trial">Free trial</a></div>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="grid-bg" id="gbg"></div><div class="blob b1"></div><div class="blob b2"></div>
+  <div class="wrap">
+    <div>
+      <div class="tag">AutoCAD tools · for interior designers</div>
+      <h1><span class="w"><span>Draw&nbsp;less.</span></span><br><span class="w"><span style="animation-delay:.15s" class="grad">Design&nbsp;more.</span></span></h1>
+      <p>Switchboards that find their own wall. False ceilings with a lux check. Elevations that draw themselves from your plan. A toolkit built by an interior designer, for every designer who's tired of drawing the same thing twice.</p>
+      <div class="cta">
+        <a class="btn btn-p mag" href="#trial">Try free for 7 days <span class="ar">→</span></a>
+        <a class="btn btn-g mag" href="#demos">Watch it work</a>
+      </div>
+    </div>
+    <svg class="plan" viewBox="0 0 520 420" id="plan">
+      <!-- walls -->
+      <path class="wall" pathLength="1" d="M40 40 H480 V380 H40 Z M260 40 V180 M260 250 V380 M40 220 H180"/>
+      <!-- false ceiling band -->
+      <rect class="in" pathLength="1" x="300" y="80" width="140" height="260" rx="14"/>
+      <rect class="cove" x="312" y="92" width="116" height="236" rx="10"/>
+      <rect class="in" pathLength="1" x="80" y="260" width="140" height="80" rx="10"/>
+      <!-- lights -->
+      <circle class="lt" cx="320" cy="100" r="5" style="animation-delay:3.6s,4.1s"/>
+      <circle class="lt" cx="420" cy="100" r="5" style="animation-delay:3.75s,4.25s"/>
+      <circle class="lt" cx="320" cy="320" r="5" style="animation-delay:3.9s,4.4s"/>
+      <circle class="lt" cx="420" cy="320" r="5" style="animation-delay:4.05s,4.55s"/>
+      <circle class="lt" cx="370" cy="210" r="8" style="animation-delay:4.2s,4.7s;fill:#5fd3ff"/>
+      <circle class="lt" cx="150" cy="300" r="5" style="animation-delay:4.3s,4.8s"/>
+      <!-- switchboards -->
+      <g class="sb" style="animation-delay:4.6s"><rect x="470" y="150" width="14" height="40" rx="2" fill="#ff7a8a"/><text x="455" y="145" font-size="11" text-anchor="end">SB-3 · 13-B</text></g>
+      <g class="sb" style="animation-delay:4.8s"><rect x="36" y="80" width="14" height="40" rx="2" fill="#ff7a8a"/><text x="58" y="104" font-size="11">SB-1 · 1-A</text></g>
+      <!-- elevation marker -->
+      <g class="mk" style="animation-delay:5.1s"><circle cx="130" cy="130" r="20" fill="none" stroke="#e8b76a" stroke-width="1.5"/><path d="M130 104 l8 10 h-16z M156 130 l-10 8 v-16z M130 156 l-8 -10 h16z M104 130 l10 -8 v16z" fill="#e8b76a"/><text x="130" y="134" font-size="10" text-anchor="middle" fill="#e8b76a">5-B</text></g>
+      <!-- dims -->
+      <path class="dim" pathLength="1" d="M300 400 H440 M300 395 V405 M440 395 V405"/>
+      <text class="dimt" x="370" y="415" text-anchor="middle">LVL -200 · 450 BAND</text>
+      <text class="lbl" x="370" y="64" text-anchor="middle">MASTER BEDROOM</text>
+      <text class="lbl" x="150" y="64" text-anchor="middle">LIVING</text>
+    </svg>
+  </div>
+</header>
+
+<div class="mq"><div class="tr" id="mqt">
+  <span><b>✦</b>SB</span><span><b>✦</b>FCM</span><span><b>✦</b>EIX</span><span><b>✦</b>UNIT</span><span><b>✦</b>ECHECK</span><span><b>✦</b>SBELALL</span><span><b>✦</b>WDLOFT</span><span><b>✦</b>FCBOQ</span><span><b>✦</b>RINDEX</span><span><b>✦</b>PPLOT</span><span><b>✦</b>LP</span><span><b>✦</b>FCWAVE</span>
+</div></div>
+
+<section id="demos"><div class="wrap">
+  <div class="hd rv"><div class="tag">Watch it work</div><h2>One command.<br><span class="grad">The whole detail.</span></h2><p>These loops show what each tool does on your drawing, in the time it takes to read this line.</p></div>
+  <div class="demos">
+    <article class="demo rv tilt">
+      <div class="top"><h3>Switchboards</h3><span class="cmd">SB → SBEL</span></div>
+      <div class="stage"><svg viewBox="0 0 320 200">
+        <path class="lp d-wall" pathLength="1" d="M40 30 H280 V170 H40 Z" fill="none" stroke="#eef1f5" stroke-width="4"/>
+        <g class="lp d-sb"><rect x="270" y="80" width="12" height="36" rx="2" fill="#ff7a8a"/></g>
+        <g class="lp d-txt"><text x="258" y="74" font-size="11" fill="#eef1f5" text-anchor="end">SB-3 · 13-B</text><text x="258" y="134" font-size="10" fill="#8a94a3" text-anchor="end">6M · +1350 · BEDROOM</text></g>
+      </svg></div>
+      <p>Click near any wall. The tag snaps on, turns to face the room, and picks up its elevation code and room name by itself.</p>
+    </article>
+
+    <article class="demo rv d1 tilt">
+      <div class="top"><h3>False Ceiling</h3><span class="cmd">FCM</span></div>
+      <div class="stage"><svg viewBox="0 0 320 200">
+        <rect x="40" y="25" width="240" height="150" fill="none" stroke="#eef1f5" stroke-width="4"/>
+        <rect class="lp d-band" pathLength="1" x="72" y="55" width="176" height="90" rx="12" fill="none" stroke="#e8b76a" stroke-width="1.5"/>
+        <rect class="lp d-band" pathLength="1" x="80" y="63" width="160" height="74" rx="8" fill="none" stroke="#5fd3ff" stroke-dasharray="4 4" stroke-width="1"/>
+        <circle class="lp d-light" cx="56" cy="40" r="4" fill="#ffd9a0" style="animation-delay:.0s"/>
+        <circle class="lp d-light" cx="160" cy="40" r="4" fill="#ffd9a0" style="animation-delay:.1s"/>
+        <circle class="lp d-light" cx="264" cy="40" r="4" fill="#ffd9a0" style="animation-delay:.2s"/>
+        <circle class="lp d-light" cx="56" cy="160" r="4" fill="#ffd9a0" style="animation-delay:.3s"/>
+        <circle class="lp d-light" cx="160" cy="160" r="4" fill="#ffd9a0" style="animation-delay:.4s"/>
+        <circle class="lp d-light" cx="264" cy="160" r="4" fill="#ffd9a0" style="animation-delay:.5s"/>
+        <g class="lp d-txt"><text x="160" y="104" font-size="12" fill="#6fe3b4" text-anchor="middle">260 LUX ✓</text></g>
+      </svg></div>
+      <p>Band, recess, cove and lights in one go, plus a lux check that flags dull rooms and a quantity table in sq ft and running ft.</p>
+    </article>
+
+    <article class="demo rv tilt">
+      <div class="top"><h3>Furniture</h3><span class="cmd">UNIT</span></div>
+      <div class="stage"><svg viewBox="0 0 320 200">
+        <g class="lp d-rect"><rect x="30" y="80" width="90" height="34" fill="rgba(232,183,106,.15)" stroke="#e8b76a" stroke-width="1.5"/><text x="75" y="134" font-size="10" fill="#8a94a3" text-anchor="middle">PLAN</text></g>
+        <path class="lp d-arrow" pathLength="1" d="M130 97 H175 M168 90 L176 97 L168 104" fill="none" stroke="#5fd3ff" stroke-width="1.5"/>
+        <g class="lp d-elev"><rect x="190" y="30" width="100" height="140" fill="rgba(255,255,255,.03)" stroke="#eef1f5" stroke-width="1.5"/><line x1="190" y1="58" x2="290" y2="58" stroke="#eef1f5" stroke-width="1"/></g>
+        <path class="lp d-bay" pathLength="1" d="M223 30 V170 M257 30 V170" stroke="#e8b76a" stroke-width="1" fill="none"/>
+        <g class="lp d-txt"><text x="240" y="186" font-size="10" fill="#8a94a3" text-anchor="middle">ELEVATION 6-C</text></g>
+      </svg></div>
+      <p>Draw a rectangle against a wall in plan. The wardrobe, loft or TV unit appears on the right elevation, with equal bays.</p>
+    </article>
+
+    <article class="demo rv d1 tilt">
+      <div class="top"><h3>Elevation Index</h3><span class="cmd">EIX</span></div>
+      <div class="stage"><svg viewBox="0 0 320 200">
+        <rect x="70" y="20" width="180" height="160" fill="none" stroke="#eef1f5" stroke-width="4"/>
+        <g class="lp d-mk">
+          <circle cx="160" cy="100" r="16" fill="none" stroke="#e8b76a" stroke-width="1.5"/>
+          <path d="M160 76 l7 9 h-14z M184 100 l-9 7 v-14z M160 124 l-7 -9 h14z M136 100 l9 -7 v14z" fill="#e8b76a"/>
+        </g>
+        <g class="lp d-txt"><text x="160" y="62" font-size="11" fill="#eef1f5" text-anchor="middle">2-B</text><text x="214" y="104" font-size="11" fill="#eef1f5" text-anchor="middle">3-C</text><text x="160" y="146" font-size="11" fill="#eef1f5" text-anchor="middle">4-D</text><text x="106" y="104" font-size="11" fill="#eef1f5" text-anchor="middle">1-A</text></g>
+      </svg></div>
+      <p>Click the room centre. One marker, every wall numbered, so everyone on site knows exactly which elevation belongs to which wall.</p>
+    </article>
+  </div>
+
+  <div class="stats" style="margin-top:90px">
+    <div class="st rv"><b class="cnt" data-to="37">0</b><span>commands</span></div>
+    <div class="st rv d1"><b class="cnt" data-to="4">0</b><span>collections</span></div>
+    <div class="st rv d2"><b class="cnt" data-to="7">0</b><span>day free trial</span></div>
+    <div class="st rv d3"><b class="cnt" data-to="1">0</b><span>click to the schedule</span></div>
+  </div>
+</div></section>
+
+<section id="collections" style="background:var(--bg2)"><div class="wrap">
+  <div class="hd rv"><div class="tag">The collections</div><h2>Your whole drawing set,<br><span class="grad">covered.</span></h2></div>
+  <div class="cols">
+    <div class="col rv" style="--c:#ff7a8a"><div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Electrical</h3><ul>
+      <li><code>SB</code>Switchboard tags</li><li><code>SBEL</code>Board plates on elevations</li><li><code>SBS</code>Schedule + totals</li><li><code>LP</code>Lights, fans, spots</li><li><code>ECHECK</code>Missing-point checker</li><li><code>ELOOP</code>Wiring loops</li></ul></div>
+    <div class="col rv d1" style="--c:#5fd3ff"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg></div><h3>False Ceiling</h3><ul>
+      <li><code>FCM</code>Ceiling + lux check</li><li><code>FCWAVE</code>Wavy coves</li><li><code>FCSEC</code>Section details</li><li><code>FCBOQ</code>Quantity table</li><li><code>FCLEG</code>Level legend</li></ul></div>
+    <div class="col rv d2" style="--c:#e8b76a"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 8h16"/></svg></div><h3>Furniture</h3><ul>
+      <li><code>UNIT</code>Plan → elevation</li><li><code>UNITALL</code>Redraw all</li><li><code>WDLOFT</code>Wardrobe + loft</li><li><code>WALLTRIM</code>Moulding panels</li><li><code>RAFTER</code>Wooden rafters</li></ul></div>
+    <div class="col rv d3" style="--c:#6fe3b4"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></div><h3>Drawing</h3><ul>
+      <li><code>EIX</code>Elevation index</li><li><code>RINDEX</code>Room tags + table</li><li><code>DIMTIDY</code>Clean dimensions</li><li><code>PPLOT</code>Batch PDF plot</li></ul></div>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <div class="hd rv"><div class="tag">Install</div><h2>Ready in <span class="grad">three steps.</span></h2><p>No installer, no subscription. Load it once and it's there in every drawing.</p></div>
+  <div class="steps" id="steps"><div class="bar"><i></i></div>
+    <div class="sp rv"><div class="n">01</div><h3>Download</h3><p>Unzip the trial pack to <code>C:\SilverSoulStudio</code></p></div>
+    <div class="sp rv d1"><div class="n">02</div><h3>Load once</h3><p>Type <code>APPLOAD</code> in AutoCAD and pick <code>SilverSoulStudio.fas</code></p></div>
+    <div class="sp rv d2"><div class="n">03</div><h3>Draw</h3><p>Type <code>SSI</code> for the panel, or <code>SSHELP</code> for every command</p></div>
+  </div>
+</div></section>
+
+<section class="trial" id="trial"><div class="wrap">
+  <div class="tbox rv">
+    <div class="tag">Free for 7 days</div>
+    <h2>Every tool.<br><span class="grad">Zero cost.</span></h2>
+    <p>The trial unlocks the full collection for seven days from first use. Love it? The full version is one message away.</p>
+    <a class="btn btn-p mag" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest">Download the trial <span class="ar">↓</span></a>
+    <div class="fine">AutoCAD 2018+ · Windows</div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span class="logo" style="font-size:14px">SILVER SOUL STUDIO</span>
+  <span>Full version &amp; support · <a href="mailto:reachpankajrao@gmail.com">reachpankajrao@gmail.com</a></span>
+  <span>© 2026</span>
+</div></footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// marquee: duplicate for seamless loop
+const t=$('#mqt');t.innerHTML+=t.innerHTML;
+// nav + progress + steps bar + grid parallax
+const nav=$('#nav'),prog=$('#prog'),steps=$('#steps'),gbg=$('#gbg');
+function onScroll(){
+  const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
+  nav.classList.toggle('solid',y>30);prog.style.width=(y/h*100)+'%';
+  const r=steps.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.8-r.top)/(r.height+innerHeight*.3)));
+  steps.style.setProperty('--p',(p*100)+'%');
+  if(!reduce)gbg.style.transform=`translateY(${y*.25}px)`;
+}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+// reveal + counters
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');
+  e.target.querySelectorAll('.cnt').forEach(c=>{const to=+c.dataset.to,t0=performance.now();
+    (function f(t){const k=Math.min(1,(t-t0)/1400);c.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)});
+  io.unobserve(e.target)}),{threshold:.15});
+$$('.rv').forEach(el=>io.observe(el));
+// cursor
+const dot=$('#dot'),ring=$('#ring');let mx=0,my=0,rx=0,ry=0;
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx-3}px,${my-3}px)`});
+(function loop(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;ring.style.transform=`translate(${rx-19}px,${ry-19}px)`;requestAnimationFrame(loop)})();
+$$('a,.demo,.col').forEach(el=>{el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'))});
+dot.style.transform=ring.style.transform='translate(-100px,-100px)';
+// tilt + glow on demo cards
+$$('.tilt').forEach(c=>{
+  c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');
+    if(!reduce)c.style.transform=`perspective(900px) rotateY(${(x-.5)*8}deg) rotateX(${(.5-y)*8}deg)`});
+  c.addEventListener('mouseleave',()=>c.style.transform='')});
+// magnetic buttons
+$$('.mag').forEach(b=>{
+  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});
+  b.addEventListener('mouseleave',()=>b.style.transform='')});
+// hero plan follows the mouse a little
+const plan=$('#plan');
+addEventListener('mousemove',e=>{if(reduce)return;const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;plan.style.transform=`perspective(1200px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`});
+</script>
+</body>
+</html>
