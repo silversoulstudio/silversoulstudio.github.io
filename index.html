@@ -181,6 +181,37 @@ section{padding:130px 0;position:relative}
 .tbox p{color:var(--mut);max-width:520px;margin:0 auto 40px;font-size:17px}
 .fine{color:var(--mut);font-size:13px;margin-top:22px;font-family:var(--mono)}
 
+/* pricing */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px}
+.plan-c{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:44px 38px;position:relative;overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.plan-c:hover{transform:translateY(-8px)}
+.plan-c.full{border-color:rgba(232,183,106,.55);background:linear-gradient(160deg,#1a1710,var(--card) 60%)}
+.plan-c .badge{position:absolute;top:22px;right:22px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#1a1206;background:var(--brass);padding:5px 12px;border-radius:100px}
+.plan-c h3{font-size:26px}
+.plan-c .pr{font-family:var(--disp);font-weight:800;font-size:44px;margin:14px 0 4px}
+.plan-c .pr small{font-family:var(--sans);font-weight:300;font-size:15px;color:var(--mut)}
+.plan-c ul{list-style:none;margin:24px 0 32px}
+.plan-c li{padding:9px 0;border-bottom:1px solid var(--line);color:var(--mut);font-size:15px}
+.plan-c li::before{content:"✦";color:var(--brass);margin-right:12px}
+/* faq */
+.faq{max-width:860px}
+.faq details{border-bottom:1px solid var(--line);padding:24px 0}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;font-family:var(--disp);font-weight:700;font-size:21px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-style:normal;color:var(--brass);transition:transform .4s,background .4s}
+.faq details[open] summary i{transform:rotate(45deg);background:rgba(232,183,106,.12)}
+.faq details p{color:var(--mut);margin-top:14px;max-width:720px;animation:fade .5s}
+/* instagram band */
+.ig{display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;background:linear-gradient(120deg,#2a1530,#10151d 50%,#14202a);border:1px solid var(--line);border-radius:28px;padding:50px 48px}
+.ig h3{font-size:clamp(28px,3.4vw,42px)}
+.ig p{color:var(--mut);margin-top:10px}
+.ig .btn-ig{background:linear-gradient(45deg,#f9a03f,#e1306c,#833ab4);color:#fff}
+@media (max-width:760px){.plans{grid-template-columns:1fr}.ig{padding:40px 26px}}
+.wa{position:fixed;right:22px;bottom:22px;z-index:45;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(37,211,102,.4);transition:transform .3s}
+.wa:hover{transform:scale(1.1)}
+.wa::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #25d366;animation:ping 2s infinite}
+@keyframes ping{to{transform:scale(1.7);opacity:0}}
+.wa svg{width:30px;height:30px;fill:#fff}
 footer{border-top:1px solid var(--line);padding:46px 0;color:var(--mut);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;align-items:center}
 footer a:hover{color:var(--brass)}
@@ -208,7 +239,7 @@ footer a:hover{color:var(--brass)}
     <svg viewBox="0 0 40 40"><circle class="r" cx="20" cy="20" r="18" fill="none" stroke="#e8b76a" stroke-width="1.2" stroke-dasharray="4 3"/><text x="20" y="25" text-anchor="middle" font-family="Syne" font-weight="800" font-size="13" fill="#e8b76a">SS</text></svg>
     SILVER SOUL STUDIO
   </a>
-  <div class="nl"><a href="#demos">Watch it work</a><a href="#collections">Collections</a><a href="#install">Install</a><a href="#trial">Free trial</a></div>
+  <div class="nl"><a href="#demos">Watch it work</a><a href="#collections">Collections</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#trial">Free trial</a></div>
 </div></nav>
 
 <header class="hero" id="top">
@@ -391,6 +422,19 @@ footer a:hover{color:var(--brass)}
   </div>
 </div></section>
 
+<section id="pricing" style="background:var(--bg2)"><div class="wrap">
+  <div class="hd rv"><div class="tag">Pricing</div><h2>Try it free.<br><span class="grad">Keep it forever.</span></h2></div>
+  <div class="plans">
+    <div class="plan-c rv"><h3>Trial</h3><div class="pr">Free <small>· 7 days</small></div>
+      <ul><li>Every tool in the collection</li><li>No sign-up, no card</li><li>Starts on first use</li></ul>
+      <a class="btn btn-g mag" href="#trial">Download the trial</a></div>
+    <div class="plan-c full rv d1"><span class="badge">FULL</span><h3>Full version</h3><div class="pr">On request</div>
+      <ul><li>Every tool, no time limit</li><li>Direct support from the maker</li><li>Message for the current price</li></ul>
+      <a class="btn btn-p mag" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20the%20full%20version%20of%20Silver%20Soul%20Studio%20AutoCAD%20tools" target="_blank" rel="noopener">WhatsApp for price <span class="ar">→</span></a>
+      <a class="btn btn-g mag" style="margin-top:12px" href="mailto:reachpankajrao@gmail.com?subject=Silver%20Soul%20Studio%20full%20version">Email instead</a></div>
+  </div>
+</div></section>
+
 <section class="trial" id="trial"><div class="wrap">
   <div class="tbox rv">
     <div class="tag">Free for 7 days</div>
@@ -401,12 +445,31 @@ footer a:hover{color:var(--brass)}
   </div>
 </div></section>
 
+<section id="faq" style="padding-top:40px"><div class="wrap">
+  <div class="hd rv"><div class="tag">FAQ</div><h2>Good <span class="grad">questions.</span></h2></div>
+  <div class="faq rv">
+    <details><summary>Which AutoCAD do I need?<i>+</i></summary><p>Full AutoCAD 2018 or newer on Windows. AutoCAD LT and AutoCAD for Mac are not supported, because the tools use features only full AutoCAD on Windows has.</p></details>
+    <details><summary>How does the 7-day trial work?<i>+</i></summary><p>Download, load it once, and every tool works fully for 7 days from the first time you use it. After that the commands stop and show how to get the full version. Your drawings are normal DWG files and stay exactly as they are.</p></details>
+    <details><summary>Do I have to install anything?<i>+</i></summary><p>No installer. Unzip the pack to C:\SilverSoulStudio, type APPLOAD once and pick SilverSoulStudio.fas. After that the tools load by themselves in every drawing.</p></details>
+    <details><summary>What units and drawings does it work on?<i>+</i></summary><p>Drawings in millimetres, the way residential interior drawings are usually made. Each tool puts its work on its own clearly named layers.</p></details>
+    <details><summary>How do I get the full version?<i>+</i></summary><p>Send a message on WhatsApp (+91 70409 82521), email or Instagram and you'll get the current price and the full pack, with direct support from the person who made it.</p></details>
+  </div>
+</div></section>
+
+<section style="padding-top:20px"><div class="wrap">
+  <div class="ig rv">
+    <div><div class="tag">Follow the making</div><h3>New tools, tips and reels<br>on Instagram.</h3><p>@silversoul.studioo</p></div>
+    <a class="btn btn-ig mag" href="https://www.instagram.com/silversoul.studioo/" target="_blank" rel="noopener">Follow on Instagram <span class="ar">↗</span></a>
+  </div>
+</div></section>
+
 <footer><div class="wrap">
   <span class="logo" style="font-size:14px">SILVER SOUL STUDIO</span>
-  <span>Full version &amp; support · <a href="mailto:reachpankajrao@gmail.com">reachpankajrao@gmail.com</a></span>
+  <span>Full version &amp; support · <a href="mailto:reachpankajrao@gmail.com">reachpankajrao@gmail.com</a> · <a href="https://www.instagram.com/silversoul.studioo/" target="_blank" rel="noopener">Instagram</a> · <a href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20the%20full%20version%20of%20Silver%20Soul%20Studio%20AutoCAD%20tools" target="_blank" rel="noopener">WhatsApp</a></span>
   <span>© 2026</span>
 </div></footer>
 
+<a class="wa" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20the%20full%20version%20of%20Silver%20Soul%20Studio%20AutoCAD%20tools" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg></a>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
