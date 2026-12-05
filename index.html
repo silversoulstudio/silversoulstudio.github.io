@@ -17,6 +17,9 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:clip}
+section,header{scroll-margin-top:84px}
+.paused,.paused *,.paused::before,.paused::after{animation-play-state:paused!important}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:6px}
 body{overflow-x:clip;background:var(--bg);color:var(--txt);font-family:var(--sans);font-weight:300;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
@@ -27,10 +30,12 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;letter-spacing:-.02em;line-heig
 
 /* progress bar + cursor */
 #prog{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--brass),var(--cyan));z-index:50}
-#dot,#ring{position:fixed;top:0;left:0;pointer-events:none;z-index:60;border-radius:50%;transform:translate(-50%,-50%)}
+#dot,#ring{position:fixed;top:0;left:0;pointer-events:none;z-index:60;border-radius:50%;opacity:0;transition:opacity .3s;will-change:transform}
+body.cur #dot,body.cur #ring{opacity:1}
 #dot{width:6px;height:6px;background:var(--brass)}
-#ring{width:38px;height:38px;border:1px solid rgba(232,183,106,.6);transition:width .25s,height .25s,background .25s}
-body.hov #ring{width:70px;height:70px;background:rgba(232,183,106,.08)}
+#ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid rgba(232,183,106,.6);transition:width .25s,height .25s,margin .25s,background .25s,opacity .3s}
+#dot{margin:-3px 0 0 -3px}
+body.hov #ring{width:70px;height:70px;margin:-35px 0 0 -35px;background:rgba(232,183,106,.08)}
 @media (hover:none){#dot,#ring{display:none}}
 
 /* nav */
@@ -50,13 +55,13 @@ nav .wrap{display:flex;justify-content:space-between;align-items:center;height:7
 .hero{min-height:100vh;position:relative;display:flex;align-items:center;overflow:hidden;padding-top:76px}
 .grid-bg{position:absolute;inset:-20%;background-image:linear-gradient(rgba(95,211,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,255,.07) 1px,transparent 1px);background-size:56px 56px;animation:drift 30s linear infinite;mask-image:radial-gradient(ellipse at 60% 50%,#000 20%,transparent 70%)}
 @keyframes drift{to{background-position:56px 56px}}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;animation:float 14s ease-in-out infinite alternate}
-.b1{width:520px;height:520px;background:#b9782c;top:-160px;right:-120px}
-.b2{width:420px;height:420px;background:#1b6e8c;bottom:-180px;left:-120px;animation-delay:-6s}
+.blob{position:absolute;border-radius:50%;opacity:.55;animation:float 14s ease-in-out infinite alternate;will-change:transform;pointer-events:none}
+.b1{width:760px;height:760px;background:radial-gradient(circle,rgba(185,120,44,.75),transparent 65%);top:-300px;right:-260px}
+.b2{width:640px;height:640px;background:radial-gradient(circle,rgba(27,110,140,.75),transparent 65%);bottom:-300px;left:-240px;animation-delay:-6s}
 @keyframes float{to{transform:translate(-60px,50px) scale(1.15)}}
 .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;width:100%}
 .hero h1{font-size:clamp(46px,6.4vw,94px);margin:22px 0 26px}
-.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}
 .hero h1 .w span{display:inline-block;transform:translateY(110%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes up{to{transform:none}}
 .hero p{color:var(--mut);font-size:18px;max-width:500px;opacity:0;animation:fade 1s 1.1s forwards}
@@ -105,11 +110,13 @@ section{padding:130px 0;position:relative}
 /* reveal */
 .rv{opacity:0;transform:translateY(50px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
+.grid-bg{will-change:transform}
+.plan{will-change:transform}
 .rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
 
 /* demos */
 .demos{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
-.demo{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;overflow:hidden;transform-style:preserve-3d;transition:transform .2s,border-color .4s}
+.demo{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;overflow:hidden;transition:transform .25s ease-out,border-color .4s}
 .demo::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(232,183,106,.14),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
 .demo:hover{border-color:rgba(232,183,106,.4)}.demo:hover::before{opacity:1}
 .demo .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
@@ -181,6 +188,21 @@ section{padding:130px 0;position:relative}
 .tbox p{color:var(--mut);max-width:520px;margin:0 auto 40px;font-size:17px}
 .fine{color:var(--mut);font-size:13px;margin-top:22px;font-family:var(--mono)}
 
+/* command finder */
+.finder{max-width:980px}
+.fbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:26px}
+.fbar input{flex:1 1 260px;background:var(--card);border:1px solid var(--line);border-radius:100px;padding:15px 22px;color:var(--txt);font:inherit;font-size:16px;outline:none;transition:border-color .3s}
+.fbar input:focus{border-color:var(--brass)}
+.chip{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:100px;padding:9px 16px;font:inherit;font-size:13px;cursor:pointer;transition:all .25s}
+.chip:hover{color:var(--txt)}.chip.on{background:var(--brass);border-color:var(--brass);color:#1a1206}
+.flist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fi{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;transition:border-color .25s,transform .25s}
+.fi:hover{border-color:rgba(232,183,106,.45);transform:translateY(-2px)}
+.fi code{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--c,var(--brass))}
+.fi span{color:var(--mut);font-size:14px}
+.fi small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--c,var(--brass));opacity:.8;margin-bottom:2px}
+.fempty{color:var(--mut);padding:20px 0}
+@media (max-width:760px){.flist{grid-template-columns:minmax(0,1fr)}.fi{grid-template-columns:78px minmax(0,1fr)}}
 /* pricing */
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px}
 .plan-c{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:44px 38px;position:relative;overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -253,7 +275,7 @@ footer a:hover{color:var(--brass)}
     <svg viewBox="0 0 40 40"><circle class="r" cx="20" cy="20" r="18" fill="none" stroke="#e8b76a" stroke-width="1.2" stroke-dasharray="4 3"/><text x="20" y="25" text-anchor="middle" font-family="Syne" font-weight="800" font-size="13" fill="#e8b76a">SS</text></svg>
     SILVER SOUL STUDIO
   </a>
-  <div class="nl"><a href="#demos">Watch it work</a><a href="#collections">Collections</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#trial">Free trial</a></div>
+  <div class="nl"><a href="#demos">Watch it work</a><a href="#commands">Commands</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#trial">Free trial</a></div>
 </div></nav>
 
 <header class="hero" id="top">
@@ -406,7 +428,7 @@ footer a:hover{color:var(--brass)}
   </div>
 
   <div class="stats" style="margin-top:90px">
-    <div class="st rv"><b class="cnt" data-to="37">0</b><span>commands</span></div>
+    <div class="st rv"><b class="cnt" data-to="38">0</b><span>commands</span></div>
     <div class="st rv d1"><b class="cnt" data-to="4">0</b><span>collections</span></div>
     <div class="st rv d2"><b class="cnt" data-to="7">0</b><span>day free trial</span></div>
     <div class="st rv d3"><b class="cnt" data-to="1">0</b><span>click to the schedule</span></div>
@@ -424,6 +446,17 @@ footer a:hover{color:var(--brass)}
       <li><code>UNIT</code>Plan → elevation</li><li><code>UNITALL</code>Redraw all</li><li><code>WDLOFT</code>Wardrobe + loft</li><li><code>WALLTRIM</code>Moulding panels</li><li><code>RAFTER</code>Wooden rafters</li></ul></div>
     <div class="col rv d3" style="--c:#6fe3b4"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></div><h3>Drawing</h3><ul>
       <li><code>EIX</code>Elevation index</li><li><code>RINDEX</code>Room tags + table</li><li><code>DIMTIDY</code>Clean dimensions</li><li><code>PPLOT</code>Batch PDF plot</li></ul></div>
+  </div>
+</div></section>
+
+<section id="commands"><div class="wrap">
+  <div class="hd rv"><div class="tag">Command finder</div><h2>Every command,<br><span class="grad">one search away.</span></h2><p>Type what you want to draw. Each line is the command you type in AutoCAD.</p></div>
+  <div class="finder rv">
+    <div class="fbar">
+      <input id="fq" type="search" placeholder="Try: ceiling, wardrobe, schedule, PDF..." aria-label="Search commands" autocomplete="off">
+      <button class="chip on" data-cat="">All</button><button class="chip" data-cat="ELECTRICAL">Electrical</button><button class="chip" data-cat="FALSE CEILING">False ceiling</button><button class="chip" data-cat="FURNITURE">Furniture</button><button class="chip" data-cat="DRAWING">Drawing</button>
+    </div>
+    <div class="flist" id="flist"></div>
   </div>
 </div></section>
 
@@ -455,7 +488,7 @@ footer a:hover{color:var(--brass)}
     <h2>Every tool.<br><span class="grad">Zero cost.</span></h2>
     <p>The trial unlocks the full collection for seven days from first use. Love it? The full version is one message away.</p>
     <a class="btn btn-p mag" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip">Download the trial <span class="ar">↓</span></a>
-    <div class="fine">AutoCAD 2018+ · Windows</div>
+    <div class="fine">v1.0 · 12 tools · ~190 KB · AutoCAD 2018+ · Windows</div>
   </div>
 </div></section>
 
@@ -466,6 +499,7 @@ footer a:hover{color:var(--brass)}
     <details><summary>How does the 7-day trial work?<i>+</i></summary><p>Download, load it once, and every tool works fully for 7 days from the first time you use it. After that the commands stop and show how to get the full version. Your drawings are normal DWG files and stay exactly as they are.</p></details>
     <details><summary>Do I have to install anything?<i>+</i></summary><p>No installer. Unzip the pack to C:\SilverSoulStudio, type APPLOAD once and pick SilverSoulStudio.fas. After that the tools load by themselves in every drawing.</p></details>
     <details><summary>What units and drawings does it work on?<i>+</i></summary><p>Drawings in millimetres, the way residential interior drawings are usually made. Each tool puts its work on its own clearly named layers.</p></details>
+    <details><summary>Something not working?<i>+</i></summary><p>Send a screenshot of the AutoCAD command line on WhatsApp (+91 70409 82521). Fixes go into the next update for everyone.</p></details>
     <details><summary>How do I get the full version?<i>+</i></summary><p>Send a message on WhatsApp (+91 70409 82521), email or Instagram and you'll get the current price and the full pack, with direct support from the person who made it.</p></details>
   </div>
 </div></section>
@@ -487,43 +521,125 @@ footer a:hover{color:var(--brass)}
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// marquee: duplicate for seamless loop
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+// marquee: duplicate for a seamless loop
 const t=$('#mqt');t.innerHTML+=t.innerHTML;
-// nav + progress + steps bar + grid parallax
+
+// scroll work batched into one frame
 const nav=$('#nav'),prog=$('#prog'),steps=$('#steps'),gbg=$('#gbg');
-function onScroll(){
-  const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
-  nav.classList.toggle('solid',y>30);prog.style.width=(y/h*100)+'%';
+let ticking=false;
+function frame(){
+  ticking=false;
+  const y=scrollY,h=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  nav.classList.toggle('solid',y>30);
+  prog.style.transform=`scaleX(${Math.min(1,y/h)})`;
   const r=steps.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.8-r.top)/(r.height+innerHeight*.3)));
   steps.style.setProperty('--p',(p*100)+'%');
-  if(!reduce)gbg.style.transform=`translateY(${y*.25}px)`;
+  if(!reduce&&y<innerHeight*1.2)gbg.style.transform=`translate3d(0,${y*.25}px,0)`;
 }
-addEventListener('scroll',onScroll,{passive:true});onScroll();
-// reveal + counters
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');
-  e.target.querySelectorAll('.cnt').forEach(c=>{const to=+c.dataset.to,t0=performance.now();
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}},{passive:true});
+prog.style.width='100%';prog.style.transformOrigin='0 0';frame();
+
+// reveal once, then hand the element back its own hover/tilt timing
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target;el.classList.add('in');io.unobserve(el);
+  el.querySelectorAll('.cnt').forEach(c=>{const to=+c.dataset.to,t0=performance.now();
     (function f(t){const k=Math.min(1,(t-t0)/1400);c.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)});
-  io.unobserve(e.target)}),{threshold:.15});
+  setTimeout(()=>el.classList.remove('rv','in','d1','d2','d3'),1400);
+}),{threshold:.12,rootMargin:'0px 0px -5% 0px'});
 $$('.rv').forEach(el=>io.observe(el));
-// cursor
-const dot=$('#dot'),ring=$('#ring');let mx=0,my=0,rx=0,ry=0;
-addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx-3}px,${my-3}px)`});
-(function loop(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;ring.style.transform=`translate(${rx-19}px,${ry-19}px)`;requestAnimationFrame(loop)})();
-$$('a,.demo,.col').forEach(el=>{el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'))});
-dot.style.transform=ring.style.transform='translate(-100px,-100px)';
-// tilt + glow on demo cards
-$$('.tilt').forEach(c=>{
-  c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-    c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');
-    if(!reduce)c.style.transform=`perspective(900px) rotateY(${(x-.5)*8}deg) rotateX(${(.5-y)*8}deg)`});
-  c.addEventListener('mouseleave',()=>c.style.transform='')});
-// magnetic buttons
-$$('.mag').forEach(b=>{
-  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});
-  b.addEventListener('mouseleave',()=>b.style.transform='')});
-// hero plan follows the mouse a little
-const plan=$('#plan');
-addEventListener('mousemove',e=>{if(reduce)return;const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;plan.style.transform=`perspective(1200px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`});
+
+// pause looping animations while they are off screen
+const vis=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('paused',!e.isIntersecting)),{rootMargin:'100px'});
+$$('.demo,.hero,.mq,.tbox,.wa').forEach(el=>vis.observe(el));
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('paused',document.hidden));
+
+if(fine&&!reduce){
+  // cursor: one rAF loop, eased ring
+  const dot=$('#dot'),ring=$('#ring');let mx=-100,my=-100,rx=-100,ry=-100,shown=false;
+  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(!shown){shown=true;rx=mx;ry=my;document.body.classList.add('cur')}},{passive:true});
+  document.addEventListener('mouseleave',()=>{document.body.classList.remove('cur');shown=false});
+  document.addEventListener('mouseover',e=>document.body.classList.toggle('hov',!!e.target.closest('a,button,input,summary,.demo,.col,.fi')));
+
+  // hero plan: eased tilt toward the mouse
+  const plan=$('#plan');let tx=0,ty=0,cx=0,cy=0;
+  addEventListener('mousemove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
+
+  (function loop(){
+    rx+=(mx-rx)*.18;ry+=(my-ry)*.18;
+    dot.style.transform=`translate3d(${mx}px,${my}px,0)`;
+    ring.style.transform=`translate3d(${rx}px,${ry}px,0)`;
+    if(scrollY<innerHeight){cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;plan.style.transform=`perspective(1200px) rotateY(${cx*10}deg) rotateX(${-cy*10}deg)`}
+    requestAnimationFrame(loop);
+  })();
+
+  // tilt + glow on demo cards
+  $$('.tilt').forEach(c=>{
+    c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');
+      c.style.transform=`perspective(900px) rotateY(${(x-.5)*6}deg) rotateX(${(.5-y)*6}deg)`});
+    c.addEventListener('mouseleave',()=>c.style.transform='')});
+
+  // magnetic buttons
+  $$('.mag').forEach(b=>{
+    b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.2}px,${(e.clientY-r.top-r.height/2)*.3}px)`});
+    b.addEventListener('mouseleave',()=>b.style.transform='')});
+}else{$('#dot').remove();$('#ring').remove();}
+
+// command finder
+const CMDS=[
+ ["ELECTRICAL","SB","Click near a wall: switchboard tag snaps on, named from its elevation marker, room filled in"],
+ ["ELECTRICAL","SBE","Edit a placed switchboard: tag, colour, contents, note"],
+ ["ELECTRICAL","SBR","Renumber all switchboards room by room (keeps .1 sub boards)"],
+ ["ELECTRICAL","SBS","Switchboard schedule with New / Relocated / Existing totals"],
+ ["ELECTRICAL","SBEL","Draw switchboard plates on one elevation"],
+ ["ELECTRICAL","SBELALL","Redraw every switchboard on its elevation"],
+ ["ELECTRICAL","SBSET","Settings: text height, tag size, height to bottom or centre of board"],
+ ["ELECTRICAL","ZONE","Name marker walls, e.g. 12-A, 13-B = KITCHEN - COOKTOP"],
+ ["ELECTRICAL","LP","Light, fan, spot, wall light, smoke detector points, room-wise"],
+ ["ELECTRICAL","LPS","Points schedule: room x point x New / Relocated / Existing"],
+ ["ELECTRICAL","ECHECK","Checks every room: missing boards, wrong heights, no 15A, plate too small"],
+ ["ELECTRICAL","EPT","Place electrical and ceiling points: light, fan, socket, AC, TV, wifi, DB"],
+ ["ELECTRICAL","SBP","Real-size switchboard plate with height and modules"],
+ ["ELECTRICAL","SBT","Switchboard schedule table from all plates"],
+ ["ELECTRICAL","ELOOP","Wiring loop: pick a switch, then its points, get wiring arcs"],
+ ["ELECTRICAL","ELEG","Legend with the quantity of every electrical point used"],
+ ["FALSE CEILING","FCM","False ceiling maker: outline, levels, hatch, cove, lights, fan, lux check"],
+ ["FALSE CEILING","FCWAVE","Organic, wavy cove ceiling shape"],
+ ["FALSE CEILING","FCHATCH","Hatch every ceiling area from its LVL tag"],
+ ["FALSE CEILING","FCSEC","False ceiling section details"],
+ ["FALSE CEILING","FCLEG","Legend box from the levels used on the plan"],
+ ["FALSE CEILING","FCBOQ","Quantity table: room, drop, sq ft, cove running ft, lights"],
+ ["FALSE CEILING","SLEG","Symbol legend using the same blocks as the plan"],
+ ["FALSE CEILING","FCMCLR","Clear ceiling and electrical work in a window, keep walls and furniture"],
+ ["FURNITURE","UNIT","Wardrobe, loft, TV unit or table in plan, drawn on its elevation"],
+ ["FURNITURE","UNITE","Edit a placed unit"],
+ ["FURNITURE","UNITALL","Redraw all units after the plan changes"],
+ ["FURNITURE","WDLOFT","Wardrobe and loft elevation maker"],
+ ["FURNITURE","WDMARK","Wardrobe marker / tag"],
+ ["FURNITURE","WALLTRIM","Wall trim and moulding panels"],
+ ["FURNITURE","RAFTER","Wooden rafters on a ceiling or wall panel"],
+ ["DRAWING","EIX","Elevation index: one marker per room, every wall numbered"],
+ ["DRAWING","ELEV","Click a room: all 4 walls drawn as captioned elevations, codes matching the plan markers"],
+ ["DRAWING","RINDEX","Room tags with size and area, plus a room index table"],
+ ["DRAWING","DIMTIDY","Dimensions on one layer and style, rows evenly spaced"],
+ ["DRAWING","PPLOT","Batch plot every sheet to PDF, named by title"],
+ ["DRAWING","SSI","Open the Silver Soul Studio panel"],
+ ["DRAWING","SSHELP","Every command, explained, inside AutoCAD"]];
+const COL={"ELECTRICAL":"#ff7a8a","FALSE CEILING":"#5fd3ff","FURNITURE":"#e8b76a","DRAWING":"#6fe3b4"};
+const fq=$('#fq'),fl=$('#flist');let cat='';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderF(){
+  const q=fq.value.trim().toLowerCase();
+  const rows=CMDS.filter(([c,k,d])=>(!cat||c===cat)&&(!q||k.toLowerCase().includes(q)||d.toLowerCase().includes(q)||c.toLowerCase().includes(q)));
+  fl.innerHTML=rows.length?rows.map(([c,k,d])=>`<div class="fi" style="--c:${COL[c]}"><code>${k}</code><span><small>${c}</small>${esc(d)}</span></div>`).join('')
+    :'<div class="fempty">No command for that yet. Ask for it on WhatsApp, it might be the next tool.</div>';
+}
+fq.addEventListener('input',renderF);
+$$('.chip').forEach(b=>b.addEventListener('click',()=>{$$('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');cat=b.dataset.cat;renderF()}));
+renderF();
 </script>
 </body>
 </html>
