@@ -3,707 +3,226 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Silver Soul Studio · AutoCAD tools for interior designers</title>
-<meta name="description" content="AutoLISP tools for interior designers: switchboards, false ceilings, elevations and schedules in a few clicks. Try every tool free for 21 days.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>Silver Soul Studio · AutoCAD + SketchUp tools for interior designers</title>
+<meta name="description" content="Tools built by an interior designer: AutoCAD tools for switchboards, false ceilings and elevations, and a SketchUp plugin for plan-to-3D rooms and false ceilings with auto lights. Free 21-day trials.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#07090d; --bg2:#0d1117; --card:#10151d; --line:rgba(255,255,255,.08);
-  --brass:#e8b76a; --brass2:#ffd9a0; --cyan:#5fd3ff; --rose:#ff7a8a; --mint:#6fe3b4;
-  --txt:#eef1f5; --mut:#8a94a3;
-  --disp:"Syne",system-ui,sans-serif; --sans:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;overflow-x:clip}
-section,header{scroll-margin-top:84px}
-.paused,.paused *,.paused::before,.paused::after{animation-play-state:paused!important}
-:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:6px}
-body{overflow-x:clip;background:var(--bg);color:var(--txt);font-family:var(--sans);font-weight:300;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
-.tag{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
-h1,h2,h3{font-family:var(--disp);font-weight:800;letter-spacing:-.02em;line-height:1.02}
-.grad{background:linear-gradient(90deg,var(--brass),var(--brass2),var(--cyan),var(--brass));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
-@keyframes shine{to{background-position:300% 0}}
-
-/* progress bar + cursor */
-#prog{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--brass),var(--cyan));z-index:50}
-#dot,#ring{position:fixed;top:0;left:0;pointer-events:none;z-index:60;border-radius:50%;opacity:0;transition:opacity .3s;will-change:transform}
-body.cur #dot,body.cur #ring{opacity:1}
-#dot{width:6px;height:6px;background:var(--brass)}
-#ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid rgba(232,183,106,.6);transition:width .25s,height .25s,margin .25s,background .25s,opacity .3s}
-#dot{margin:-3px 0 0 -3px}
-body.hov #ring{width:70px;height:70px;margin:-35px 0 0 -35px;background:rgba(232,183,106,.08)}
-@media (hover:none){#dot,#ring{display:none}}
-
-/* nav */
-nav{position:fixed;inset:0 0 auto;z-index:40;transition:background .4s,backdrop-filter .4s}
-nav.solid{background:rgba(7,9,13,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;justify-content:space-between;align-items:center;height:76px}
-.logo{display:flex;align-items:center;gap:12px;font-family:var(--disp);font-weight:700;letter-spacing:.06em}
-.logo svg{width:34px;height:34px}
-.logo svg .r{transform-origin:50% 50%;animation:spin 14s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.nl{display:flex;gap:32px;font-size:14px;color:var(--mut)}
-.nl a{position:relative;transition:color .3s}
-.nl a::after{content:"";position:absolute;left:0;bottom:-6px;width:100%;height:1px;background:var(--brass);transform:scaleX(0);transform-origin:right;transition:transform .4s}
-.nl a:hover{color:var(--txt)}.nl a:hover::after{transform:scaleX(1);transform-origin:left}
-
-/* hero */
-.hero{min-height:100vh;position:relative;display:flex;align-items:center;overflow:hidden;padding-top:76px}
-.grid-bg{position:absolute;inset:-20%;background-image:linear-gradient(rgba(95,211,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,255,.07) 1px,transparent 1px);background-size:56px 56px;animation:drift 30s linear infinite;mask-image:radial-gradient(ellipse at 60% 50%,#000 20%,transparent 70%)}
-@keyframes drift{to{background-position:56px 56px}}
-.blob{position:absolute;border-radius:50%;opacity:.55;animation:float 14s ease-in-out infinite alternate;will-change:transform;pointer-events:none}
-.b1{width:760px;height:760px;background:radial-gradient(circle,rgba(185,120,44,.75),transparent 65%);top:-300px;right:-260px}
-.b2{width:640px;height:640px;background:radial-gradient(circle,rgba(27,110,140,.75),transparent 65%);bottom:-300px;left:-240px;animation-delay:-6s}
-@keyframes float{to{transform:translate(-60px,50px) scale(1.15)}}
-.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;width:100%}
-.hero h1{font-size:clamp(46px,6.4vw,94px);margin:22px 0 26px}
-.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}
-.hero h1 .w span{display:inline-block;transform:translateY(110%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes up{to{transform:none}}
-.hero p{color:var(--mut);font-size:18px;max-width:500px;opacity:0;animation:fade 1s 1.1s forwards}
-@keyframes fade{to{opacity:1}}
-.cta{display:flex;gap:16px;margin-top:38px;flex-wrap:wrap;opacity:0;animation:fade 1s 1.3s forwards}
-.btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:16px 30px;border-radius:100px;font-weight:500;font-size:15px;overflow:hidden;transition:transform .2s}
-.btn-p{background:linear-gradient(135deg,var(--brass),#c98a3a);color:#1a1206}
-.btn-p::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:sweep 3.2s ease-in-out infinite}
-@keyframes sweep{60%,100%{transform:translateX(100%)}}
-.btn-g{border:1px solid var(--line);background:rgba(255,255,255,.03)}
-.btn-g:hover{border-color:var(--brass)}
-.btn .ar{transition:transform .3s}.btn:hover .ar{transform:translateX(5px)}
-
-/* hero plan animation */
-.plan{width:100%;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
-.plan .wall{fill:none;stroke:var(--txt);stroke-width:5;stroke-linecap:square;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.2s .3s cubic-bezier(.6,0,.2,1) forwards}
-.plan .in{fill:none;stroke:var(--brass);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s 2.2s ease forwards}
-.plan .cove{fill:none;stroke:var(--cyan);stroke-width:1.2;stroke-dasharray:6 6;opacity:0;animation:fade .6s 3.4s forwards,run 1.2s 3.4s linear infinite}
-@keyframes run{to{stroke-dashoffset:-24}}
+body{margin:0;background:#07090d}
+a{color:#e8b76a;text-decoration:none}a:hover{color:#ffd9a0}
+@keyframes rise{from{transform:translateY(110%)}to{transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
-.plan .lt{fill:var(--brass2);opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .5s forwards,glow 2.4s infinite alternate}
-@keyframes pop{0%{opacity:0;transform:scale(0)}70%{transform:scale(1.5)}100%{opacity:1;transform:scale(1)}}
-@keyframes glow{to{filter:drop-shadow(0 0 8px var(--brass2))}}
-.plan .sb{opacity:0;transform-box:fill-box;transform-origin:center;animation:drop .7s cubic-bezier(.3,1.6,.5,1) forwards}
-@keyframes drop{0%{opacity:0;transform:translateY(-30px)}100%{opacity:1;transform:none}}
-.plan .mk{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .6s forwards}
-.plan text{font-family:var(--mono);fill:var(--txt)}
-.plan .lbl{font-size:11px;fill:var(--mut)}
-.plan .dim{stroke:var(--mut);stroke-width:.8;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s 4.4s forwards}
-.plan .dimt{opacity:0;animation:fade .6s 5s forwards;font-size:11px;fill:var(--brass)}
-
-/* marquee */
-.mq{border-block:1px solid var(--line);padding:22px 0;overflow:hidden;background:var(--bg2)}
-.mq .tr{display:flex;gap:56px;width:max-content;animation:mq 38s linear infinite}
-.mq:hover .tr{animation-play-state:paused}
-.mq span{font-family:var(--disp);font-size:30px;font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);white-space:nowrap;transition:color .3s}
-.mq span:hover{color:var(--brass)}
-.mq span b{color:var(--brass);-webkit-text-stroke:0;margin-right:56px}
-@keyframes mq{to{transform:translateX(-50%)}}
-
-section{padding:130px 0;position:relative}
-.hd{max-width:760px;margin-bottom:70px}
-.hd h2{font-size:clamp(38px,5vw,68px);margin:16px 0 18px}
-.hd p{color:var(--mut);font-size:17px}
-
-/* reveal */
-.rv{opacity:0;transform:translateY(50px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
-.rv.in{opacity:1;transform:none}
-.grid-bg{will-change:transform}
-.plan{will-change:transform}
-.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
-
-/* demos */
-.demos{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
-.demo{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;overflow:hidden;transition:transform .25s ease-out,border-color .4s}
-.demo::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(232,183,106,.14),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
-.demo:hover{border-color:rgba(232,183,106,.4)}.demo:hover::before{opacity:1}
-.demo .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.demo h3{font-size:30px}
-.demo .cmd{font-family:var(--mono);font-size:13px;color:var(--cyan);border:1px solid rgba(95,211,255,.3);padding:5px 12px;border-radius:100px}
-.demo p{color:var(--mut);font-size:15px;margin-top:16px}
-.stage{background:#0a0e14;border:1px solid var(--line);border-radius:16px;aspect-ratio:16/10}
-.stage svg{width:100%;height:100%}
-.stage text{font-family:var(--mono)}
-/* loops: 6s cycle */
-.lp{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.5,0,.2,1)}
-.d-wall{stroke-dasharray:1;animation-name:lwall}
-@keyframes lwall{0%{stroke-dashoffset:1}20%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
-.d-sb{animation-name:lsb}
-@keyframes lsb{0%,20%{transform:translate(70px,-70px);opacity:0}35%{transform:translate(70px,-70px);opacity:1}50%,90%{transform:none;opacity:1}100%{opacity:0}}
-.d-txt{animation-name:ltxt}
-@keyframes ltxt{0%,50%{opacity:0;transform:translateY(8px)}60%,90%{opacity:1;transform:none}100%{opacity:0}}
-.d-band{stroke-dasharray:1;animation-name:lband}
-@keyframes lband{0%,15%{stroke-dashoffset:1}40%,90%{stroke-dashoffset:0}100%{opacity:0}}
-.d-light{transform-box:fill-box;transform-origin:center;animation-name:llight}
-@keyframes llight{0%,40%{transform:scale(0)}50%{transform:scale(1.6)}55%,90%{transform:scale(1)}100%{transform:scale(0)}}
-.d-rect{animation-name:lrect}
-@keyframes lrect{0%{opacity:0}10%,90%{opacity:1}100%{opacity:0}}
-.d-arrow{stroke-dasharray:1;animation-name:larrow}
-@keyframes larrow{0%,15%{stroke-dashoffset:1}30%,90%{stroke-dashoffset:0}100%{opacity:0}}
-.d-elev{transform-box:fill-box;transform-origin:bottom;animation-name:lelev}
-@keyframes lelev{0%,30%{transform:scaleY(0)}50%,90%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
-.d-bay{stroke-dasharray:1;animation-name:lbay}
-@keyframes lbay{0%,50%{stroke-dashoffset:1}65%,90%{stroke-dashoffset:0}100%{opacity:0}}
-.d-mk{transform-box:fill-box;transform-origin:center;animation-name:lmk}
-@keyframes lmk{0%,10%{transform:scale(0) rotate(-180deg)}30%,90%{transform:none}100%{transform:scale(0)}}
-
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:10px}
-.st{border-top:1px solid var(--line);padding-top:24px}
-.st b{font-family:var(--disp);font-size:clamp(44px,5vw,72px);font-weight:800;display:block;line-height:1}
-.st span{color:var(--mut);font-size:14px}
-
-/* collections */
-.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.col{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 24px;position:relative;overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .4s}
-.col:hover{transform:translateY(-10px);border-color:var(--c)}
-.col .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);margin-bottom:22px}
-.col .ic svg{width:26px;height:26px;stroke:var(--c);fill:none;stroke-width:1.6}
-.col:hover .ic svg{animation:wig .6s}
-@keyframes wig{30%{transform:rotate(-12deg) scale(1.15)}60%{transform:rotate(8deg)}}
-.col h3{font-size:24px;margin-bottom:14px}
-.col ul{list-style:none}
-.col li{font-size:14px;color:var(--mut);padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
-.col li code{font-family:var(--mono);color:var(--c);font-size:12px;min-width:64px}
-.col::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:var(--c);filter:blur(70px);opacity:0;right:-60px;top:-60px;transition:opacity .5s}
-.col:hover::after{opacity:.35}
-
-/* steps */
-.steps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
-.steps .bar{position:absolute;top:34px;left:0;right:0;height:2px;background:var(--line)}
-.steps .bar i{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,var(--brass),var(--cyan));transition:width .2s}
-.sp .n{width:68px;height:68px;border-radius:50%;background:var(--bg);border:1px solid var(--brass);display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:22px;color:var(--brass);position:relative;z-index:1;margin-bottom:24px}
-.sp h3{font-size:26px;margin-bottom:10px}
-.sp p{color:var(--mut)}
-.sp code{font-family:var(--mono);color:var(--cyan);font-size:14px}
-
-/* ribbon */
-.rbn{background:#2b313b;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:Segoe UI,system-ui,sans-serif}
-.rbn .tabs{display:flex;gap:22px;padding:9px 18px;background:#20252d;font-size:13px;color:#aab3c0;overflow:hidden;white-space:nowrap}
-.rbn .tabs b{color:#fff;background:#3b4453;padding:2px 10px;border-radius:4px 4px 0 0;font-weight:500}
-.rbn .pans{display:flex;overflow-x:auto}
-.rbn .pan{display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.08);padding:12px 12px 6px}
-.rbn .pan>div{display:flex;gap:6px;align-items:flex-start;flex:1}
-.rbn .pan>span{font-size:12px;color:#aab3c0;text-align:center;margin-top:8px}
-.rbn .stk{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:5px 10px}
-.rbn .bb,.rbn .sb{display:flex;align-items:center;color:#e8ecf2;border-radius:5px;opacity:0;transform:scale(.4) translateY(14px);transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .4s,background .2s;transition-delay:calc(var(--i)*35ms)}
-.rbn .bb{flex-direction:column;gap:4px;font-size:12px;padding:4px 6px}
-.rbn .bb img{width:34px;height:34px}
-.rbn .sb{gap:6px;font-size:12px;padding:1px 5px}
-.rbn .sb img{width:17px;height:17px}
-.rbn .bb:hover,.rbn .sb:hover{background:rgba(255,255,255,.1)}
-.rbn.go .bb,.rbn.go .sb{opacity:1;transform:none}
-.rnote{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:34px;color:var(--mut);font-size:15px}
-.rnote b{color:var(--txt)}
-/* trial */
-.trial{text-align:center}
-.tbox{position:relative;border-radius:32px;padding:90px 40px;overflow:hidden;isolation:isolate}
-.tbox::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,var(--brass),var(--cyan),var(--rose),var(--brass));animation:spin 8s linear infinite;z-index:-2}
-.tbox::after{content:"";position:absolute;inset:2px;border-radius:30px;background:radial-gradient(ellipse at top,#17202c,var(--bg) 70%);z-index:-1}
-.tbox h2{font-size:clamp(40px,6vw,84px);margin:18px 0}
-.tbox p{color:var(--mut);max-width:520px;margin:0 auto 40px;font-size:17px}
-.fine{color:var(--mut);font-size:13px;margin-top:22px;font-family:var(--mono)}
-
-/* command finder */
-.finder{max-width:980px}
-.fbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:26px}
-.fbar input{flex:1 1 260px;background:var(--card);border:1px solid var(--line);border-radius:100px;padding:15px 22px;color:var(--txt);font:inherit;font-size:16px;outline:none;transition:border-color .3s}
-.fbar input:focus{border-color:var(--brass)}
-.chip{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:100px;padding:9px 16px;font:inherit;font-size:13px;cursor:pointer;transition:all .25s}
-.chip:hover{color:var(--txt)}.chip.on{background:var(--brass);border-color:var(--brass);color:#1a1206}
-.flist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.fi{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;transition:border-color .25s,transform .25s}
-.fi:hover{border-color:rgba(232,183,106,.45);transform:translateY(-2px)}
-.fi code{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--c,var(--brass))}
-.fi span{color:var(--mut);font-size:14px}
-.fi small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--c,var(--brass));opacity:.8;margin-bottom:2px}
-.fempty{color:var(--mut);padding:20px 0}
-@media (max-width:760px){.flist{grid-template-columns:minmax(0,1fr)}.fi{grid-template-columns:78px minmax(0,1fr)}}
-/* pricing */
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px}
-.plan-c{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:44px 38px;position:relative;overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.plan-c:hover{transform:translateY(-8px)}
-.plan-c.full{border-color:rgba(232,183,106,.55);background:linear-gradient(160deg,#1a1710,var(--card) 60%)}
-.plan-c .badge{position:absolute;top:22px;right:22px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#1a1206;background:var(--brass);padding:5px 12px;border-radius:100px}
-.plan-c h3{font-size:26px}
-.plan-c .pr{font-family:var(--disp);font-weight:800;font-size:44px;margin:14px 0 4px}
-.plan-c .pr small{font-family:var(--sans);font-weight:300;font-size:15px;color:var(--mut)}
-.plan-c ul{list-style:none;margin:24px 0 32px}
-.plan-c li{padding:9px 0;border-bottom:1px solid var(--line);color:var(--mut);font-size:15px}
-.plan-c li::before{content:"✦";color:var(--brass);margin-right:12px}
-/* faq */
-.faq{max-width:860px}
-.faq details{border-bottom:1px solid var(--line);padding:24px 0}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;font-family:var(--disp);font-weight:700;font-size:21px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary i{width:30px;height:30px;flex:none;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-style:normal;color:var(--brass);transition:transform .4s,background .4s}
-.faq details[open] summary i{transform:rotate(45deg);background:rgba(232,183,106,.12)}
-.faq details p{color:var(--mut);margin-top:14px;max-width:720px;animation:fade .5s}
-/* instagram band */
-.ig{display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;background:linear-gradient(120deg,#2a1530,#10151d 50%,#14202a);border:1px solid var(--line);border-radius:28px;padding:50px 48px}
-.ig h3{font-size:clamp(28px,3.4vw,42px)}
-.ig p{color:var(--mut);margin-top:10px}
-.ig .btn-ig{background:linear-gradient(45deg,#f9a03f,#e1306c,#833ab4);color:#fff}
-@media (max-width:760px){.plans{grid-template-columns:1fr}.ig{padding:40px 26px}}
-.wa{position:fixed;right:22px;bottom:22px;z-index:45;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(37,211,102,.4);transition:transform .3s}
-.wa:hover{transform:scale(1.1)}
-.wa::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #25d366;animation:ping 2s infinite}
-@keyframes ping{to{transform:scale(1.7);opacity:0}}
-.wa svg{width:30px;height:30px;fill:#fff}
-footer{border-top:1px solid var(--line);padding:46px 0;color:var(--mut);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;align-items:center}
-footer a:hover{color:var(--brass)}
-
-@media (max-width:980px){
-  .hero .wrap{grid-template-columns:minmax(0,1fr)}
-  .demos{grid-template-columns:minmax(0,1fr)}
-  .cols{grid-template-columns:1fr 1fr}
-  .stats{grid-template-columns:1fr 1fr}
-  .nl{display:none}
-}
-@media (max-width:620px){
-  .hero{min-height:auto;padding:110px 0 60px}
-  .hero h1{font-size:clamp(38px,12vw,60px)}
-  .hero p{font-size:16px}
-  .tag{letter-spacing:.1em;font-size:11px}
-  .cta .btn{flex:1 1 100%;justify-content:center}
-  .logo{font-size:14px;letter-spacing:.04em}
-  .hd h2{font-size:clamp(32px,10vw,48px)}
-  .demo{padding:22px}
-  .demo h3{font-size:24px}
-  .mq span{font-size:22px}
-  .wa{width:52px;height:52px;right:16px;bottom:16px}
-  .stats{grid-template-columns:1fr 1fr}
-  .plan-c{padding:36px 26px}
-  .faq summary{font-size:18px}
-  .cols,.steps{grid-template-columns:1fr}.steps .bar{display:none}
-  section{padding:90px 0}
-  .tbox{padding:60px 22px}
-}
-.skp{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:center}
-.skp video{width:100%;aspect-ratio:9/16;border-radius:22px;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.45)}
-.skp ul{list-style:none;padding:0;margin:22px 0 30px}.skp li{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);line-height:1.5}
-.skp li b{display:block}.skp .row{display:flex;flex-wrap:wrap;gap:12px}
-.onphone{display:none}@media (max-width:760px){.onphone{display:block}.skp{grid-template-columns:1fr;gap:32px}.skp video{max-width:320px;margin:0 auto;display:block}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.hero h1 .w span{transform:none}.hero p,.cta{opacity:1}}
+@keyframes glow{50%{opacity:.3;transform:scale(.8)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes marq{to{transform:translateX(-50%)}}
+@keyframes pulse{from{left:-30%}to{left:110%}}
+@keyframes drift{50%{transform:translate(60px,-40px) scale(1.15)}}
+@keyframes shine{to{background-position:300% 0}}
+@keyframes blink{50%{opacity:0}}
+@keyframes float{50%{transform:translateY(-14px)}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.lift{transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .4s,box-shadow .5s}.lift:hover{transform:translateY(-12px);border-color:rgba(232,183,106,.7)!important;box-shadow:0 40px 90px rgba(0,0,0,.5)}
+.btn{transition:transform .25s,box-shadow .25s,background .25s}.btn:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(232,183,106,.35)}
+@media (max-width:820px){.g2{grid-template-columns:minmax(0,1fr)!important}.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.flow{flex-direction:column!important}.wire{width:2px!important;height:40px!important}.nl{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+<script>(function(){var m={"#sketchup":"sketchup.html","#demos":"autocad.html","#collections":"autocad.html#collections","#ribbon":"autocad.html#ribbon","#commands":"autocad.html#commands","#install":"autocad.html#install","#pricing":"autocad.html#install","#trial":"autocad.html#install","#faq":"autocad.html#faq"};if(m[location.hash])location.replace(m[location.hash]);})();</script>
 </head>
 <body>
-<div id="prog"></div><div id="dot"></div><div id="ring"></div>
+<div style="background:#07090d;color:#eef1f5;font-family:Inter,system-ui,sans-serif;overflow:hidden;position:relative">
 
-<nav id="nav"><div class="wrap">
-  <a href="#top" class="logo">
-    <svg viewBox="0 0 40 40"><circle class="r" cx="20" cy="20" r="18" fill="none" stroke="#e8b76a" stroke-width="1.2" stroke-dasharray="4 3"/><text x="20" y="25" text-anchor="middle" font-family="Syne" font-weight="800" font-size="13" fill="#e8b76a">SS</text></svg>
-    SILVER SOUL STUDIO
-  </a>
-  <div class="nl"><a href="#demos">Watch it work</a><a href="#sketchup">SketchUp plugin</a><a href="#commands">Commands</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#trial">Free trial</a></div>
+<nav style="position:sticky;top:0;z-index:20;background:rgba(7,9,13,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)">
+<div style="max-width:1240px;margin:0 auto;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px">
+<a href="index.html" style="display:flex;align-items:center;gap:12px;color:#eef1f5;font-family:Syne,sans-serif;font-weight:800;letter-spacing:.08em;font-size:15px">
+<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#e8b76a" stroke-width="1.2" stroke-dasharray="4 3" style="transform-origin:20px 20px;animation:spin 14s linear infinite"></circle><text x="20" y="25" text-anchor="middle" font-family="Syne" font-weight="800" font-size="13" fill="#e8b76a">SS</text></svg>SILVER SOUL STUDIO</a>
+<div class="nl" style="display:flex;gap:30px;font-size:14px"><a href="autocad.html" style="color:#8a94a3">AutoCAD tools</a><a href="sketchup.html" style="color:#8a94a3">SketchUp tools</a><a href="#flow" style="color:#8a94a3">How it flows</a><a href="https://www.instagram.com/silversoul.studioo/" style="color:#8a94a3">Instagram</a></div>
+<a class="btn" href="#tools" style="background:#e8b76a;color:#1a1206;padding:11px 20px;border-radius:100px;font-weight:600;font-size:14px">Free trials</a>
 </div></nav>
 
-<header class="hero" id="top">
-  <div class="grid-bg" id="gbg"></div><div class="blob b1"></div><div class="blob b2"></div>
-  <div class="wrap">
-    <div>
-      <div class="tag">AutoCAD tools · for interior designers</div>
-      <h1><span class="w"><span>Draw less.</span></span><br><span class="w"><span style="animation-delay:.15s" class="grad">Design more.</span></span></h1>
-      <p>Switchboards that find their own wall. False ceilings with a lux check. Elevations that draw themselves from your plan. A toolkit built by an interior designer, for every designer who's tired of drawing the same thing twice.</p>
-      <div class="cta">
-        <a class="btn btn-p mag" href="#trial">Try free for 21 days <span class="ar">→</span></a>
-        <a class="btn btn-g mag" href="#demos">Watch it work</a>
-      </div>
-    </div>
-    <svg class="plan" viewBox="0 0 520 420" id="plan">
-      <!-- walls -->
-      <path class="wall" pathLength="1" d="M40 40 H480 V380 H40 Z M260 40 V180 M260 250 V380 M40 220 H180"/>
-      <!-- false ceiling band -->
-      <rect class="in" pathLength="1" x="300" y="80" width="140" height="260" rx="14"/>
-      <rect class="cove" x="312" y="92" width="116" height="236" rx="10"/>
-      <rect class="in" pathLength="1" x="80" y="260" width="140" height="80" rx="10"/>
-      <!-- lights -->
-      <circle class="lt" cx="320" cy="100" r="5" style="animation-delay:3.6s,4.1s"/>
-      <circle class="lt" cx="420" cy="100" r="5" style="animation-delay:3.75s,4.25s"/>
-      <circle class="lt" cx="320" cy="320" r="5" style="animation-delay:3.9s,4.4s"/>
-      <circle class="lt" cx="420" cy="320" r="5" style="animation-delay:4.05s,4.55s"/>
-      <circle class="lt" cx="370" cy="210" r="8" style="animation-delay:4.2s,4.7s;fill:#5fd3ff"/>
-      <circle class="lt" cx="150" cy="300" r="5" style="animation-delay:4.3s,4.8s"/>
-      <!-- switchboards -->
-      <g class="sb" style="animation-delay:4.6s"><rect x="470" y="150" width="14" height="40" rx="2" fill="#ff7a8a"/><text x="455" y="145" font-size="11" text-anchor="end">SB-3 · 13-B</text></g>
-      <g class="sb" style="animation-delay:4.8s"><rect x="36" y="80" width="14" height="40" rx="2" fill="#ff7a8a"/><text x="58" y="104" font-size="11">SB-1 · 1-A</text></g>
-      <!-- elevation marker -->
-      <g class="mk" style="animation-delay:5.1s"><circle cx="130" cy="130" r="20" fill="none" stroke="#e8b76a" stroke-width="1.5"/><path d="M130 104 l8 10 h-16z M156 130 l-10 8 v-16z M130 156 l-8 -10 h16z M104 130 l10 -8 v16z" fill="#e8b76a"/><text x="130" y="134" font-size="10" text-anchor="middle" fill="#e8b76a">5-B</text></g>
-      <!-- dims -->
-      <path class="dim" pathLength="1" d="M300 400 H440 M300 395 V405 M440 395 V405"/>
-      <text class="dimt" x="370" y="415" text-anchor="middle">LVL -200 · 450 BAND</text>
-      <text class="lbl" x="370" y="64" text-anchor="middle">MASTER BEDROOM</text>
-      <text class="lbl" x="150" y="64" text-anchor="middle">LIVING</text>
-    </svg>
-  </div>
-</header>
+<header style="position:relative;padding:110px 28px 90px">
+<div aria-hidden="true" style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px"></div>
+<div aria-hidden="true" style="position:absolute;width:520px;height:520px;border-radius:50%;background:#e8b76a;filter:blur(140px);opacity:.18;top:-120px;right:-80px;animation:drift 14s ease-in-out infinite"></div>
+<div aria-hidden="true" style="position:absolute;width:420px;height:420px;border-radius:50%;background:#5fd3ff;filter:blur(140px);opacity:.14;bottom:-160px;left:-120px;animation:drift 18s ease-in-out infinite reverse"></div>
+<div class="g2" style="position:relative;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center">
+<div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#e8b76a;animation:fade .8s both">AUTOCAD + SKETCHUP · FOR INTERIOR DESIGNERS</div>
+<h1 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(56px,8vw,112px);line-height:.98;letter-spacing:-.03em;margin:22px 0 0">
+<span style="display:block;overflow:hidden"><span style="display:block;animation:rise 1s cubic-bezier(.2,.8,.2,1) both">Draw less.</span></span>
+<span style="display:block;overflow:hidden"><span style="display:block;animation:rise 1s .15s cubic-bezier(.2,.8,.2,1) both,shine 6s linear infinite;background:linear-gradient(90deg,#e8b76a,#ffd9a0,#5fd3ff,#e8b76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent">Design more.</span></span></h1>
+<p style="font-size:18px;line-height:1.65;color:#8a94a3;max-width:520px;margin:28px 0 0;animation:fade 1s .5s both">Tools built by an interior designer, for every designer who's tired of drawing the same thing twice. Switchboards, ceilings and elevations in AutoCAD. Plan-to-3D rooms and ceilings with lights in SketchUp.</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:36px;animation:fade 1s .7s both">
+<a class="btn" href="#tools" style="background:#e8b76a;color:#1a1206;padding:16px 28px;border-radius:100px;font-weight:600">Pick your software ↓</a>
+<a class="btn" href="https://www.instagram.com/silversoul.studioo/" style="border:1px solid rgba(255,255,255,.16);color:#eef1f5;padding:16px 28px;border-radius:100px;font-weight:500">See the reels</a>
+</div></div>
+<svg viewBox="0 0 520 420" role="img" aria-label="Floor plan drawing itself: walls, false ceiling band, cove light, downlights and a fan" style="width:100%;height:auto;animation:float 7s ease-in-out infinite">
+<path d="M40 40 H480 V380 H40 Z M260 40 V180 M260 250 V380 M40 220 H180" fill="none" stroke="#eef1f5" stroke-width="5" stroke-dasharray="2200" stroke-dashoffset="2200" style="animation:draw 2.4s .3s ease forwards"></path>
+<rect x="292" y="72" width="156" height="276" rx="16" fill="rgba(232,183,106,.12)" stroke="#e8b76a" stroke-width="2" stroke-dasharray="900" stroke-dashoffset="900" style="animation:draw 1.6s 1.6s ease forwards"></rect>
+<rect x="304" y="84" width="132" height="252" rx="12" fill="none" stroke="#ffd27a" stroke-width="1.5" stroke-dasharray="6 5" style="animation:fade .8s 2.6s both"></rect>
+<g style="transform-origin:370px 210px;animation:pop .6s 3s both"><g style="transform-origin:370px 210px;animation:spin 5s linear infinite"><circle cx="370" cy="210" r="46" fill="rgba(148,163,184,.08)" stroke="#94a3b8" stroke-dasharray="4 4"></circle><path d="M370 210 V170 M370 210 L405 230 M370 210 L335 230" stroke="#eef1f5" stroke-width="3" stroke-linecap="round"></path></g></g>
+<g fill="#ffd27a"><circle cx="276" cy="130" r="6" style="animation:pop .4s 3.3s both,glow 2.4s 3.7s infinite"></circle><circle cx="276" cy="290" r="6" style="animation:pop .4s 3.45s both,glow 2.4s 3.9s infinite"></circle><circle cx="464" cy="130" r="6" style="animation:pop .4s 3.6s both,glow 2.4s 4.1s infinite"></circle><circle cx="464" cy="290" r="6" style="animation:pop .4s 3.75s both,glow 2.4s 4.3s infinite"></circle><circle cx="150" cy="300" r="6" style="animation:pop .4s 3.9s both,glow 2.4s 4.5s infinite"></circle></g>
+<g style="animation:fade .6s 4.2s both"><rect x="470" y="150" width="14" height="40" rx="2" fill="#ff7a8a"></rect><text x="455" y="145" font-size="11" text-anchor="end" fill="#eef1f5" font-family="JetBrains Mono">SB-3 · 13-B</text></g>
+<text x="370" y="404" text-anchor="middle" fill="#e8b76a" font-size="11" font-family="JetBrains Mono" style="animation:fade .6s 4.4s both">LVL -200 · 450 BAND · 242 LUX ✓</text>
+<text x="150" y="64" text-anchor="middle" fill="#8a94a3" font-size="11" font-family="JetBrains Mono" letter-spacing="2">LIVING</text><text x="370" y="64" text-anchor="middle" fill="#8a94a3" font-size="11" font-family="JetBrains Mono" letter-spacing="2">MASTER BEDROOM</text>
+</svg>
+</div></header>
 
-<div class="mq"><div class="tr" id="mqt">
-  <span><b>✦</b>SB</span><span><b>✦</b>FCM</span><span><b>✦</b>EIX</span><span><b>✦</b>UNIT</span><span><b>✦</b>ECHECK</span><span><b>✦</b>SBELALL</span><span><b>✦</b>WDLOFT</span><span><b>✦</b>FCBOQ</span><span><b>✦</b>RINDEX</span><span><b>✦</b>PPLOT</span><span><b>✦</b>LP</span><span><b>✦</b>FCWAVE</span><span><b>✦</b>SQFT</span>
+<div style="border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);padding:22px 0;overflow:hidden">
+<div style="display:flex;width:max-content;animation:marq 38s linear infinite;font-family:Syne,sans-serif;font-weight:800;font-size:30px;color:rgba(238,241,245,.18);letter-spacing:.02em">
+<span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>SB</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FCM</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>CAD TO 3D ROOM</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FALSE CEILING</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>EIX</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>AUTO LIGHTS</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>UNIT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>LUX CHECK</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>WDLOFT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FAN BY ROOM SIZE</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>PPLOT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>SQFT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>SB</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FCM</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>CAD TO 3D ROOM</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FALSE CEILING</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>EIX</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>AUTO LIGHTS</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>UNIT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>LUX CHECK</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>WDLOFT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FAN BY ROOM SIZE</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>PPLOT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>SQFT</span>
 </div></div>
 
-<section id="demos"><div class="wrap">
-  <div class="hd rv"><div class="tag">Watch it work</div><h2>One command.<br><span class="grad">The whole detail.</span></h2><p>These loops show what each tool does on your drawing, in the time it takes to read this line.</p></div>
-  <div class="demos">
-    <article class="demo rv tilt">
-      <div class="top"><h3>Switchboards</h3><span class="cmd">SB → SBEL</span></div>
-      <div class="stage"><svg viewBox="0 0 320 200">
-        <path class="lp d-wall" pathLength="1" d="M40 30 H280 V170 H40 Z" fill="none" stroke="#eef1f5" stroke-width="4"/>
-        <g class="lp d-sb"><rect x="270" y="80" width="12" height="36" rx="2" fill="#ff7a8a"/></g>
-        <g class="lp d-txt"><text x="258" y="74" font-size="11" fill="#eef1f5" text-anchor="end">SB-3 · 13-B</text><text x="258" y="134" font-size="10" fill="#8a94a3" text-anchor="end">6M · +1350 · BEDROOM</text></g>
-      </svg></div>
-      <p>Click near any wall. The tag snaps on, turns to face the room, and picks up its elevation code and room name by itself.</p>
-    </article>
+<section id="tools" style="padding:120px 28px">
+<div style="max-width:1240px;margin:0 auto">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#e8b76a">THE TOOLKITS</div>
+<h2 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(40px,5.5vw,72px);line-height:1;letter-spacing:-.02em;margin:16px 0 14px">Pick your <span style="background:linear-gradient(90deg,#e8b76a,#ffd9a0,#5fd3ff,#e8b76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite">software.</span></h2>
+<p style="color:#8a94a3;font-size:17px;margin:0 0 40px">Both come with a free 21-day trial. No sign-up, no card. Tap or swipe to switch.</p>
+<div style="display:flex;justify-content:center;margin-bottom:36px">
+<div role="tablist" id="tabs" aria-label="Choose your software" style="position:relative;display:flex;background:#10151d;border:1px solid rgba(255,255,255,.1);border-radius:100px;padding:6px">
+<div id="pill" aria-hidden="true" style="position:absolute;top:6px;bottom:6px;left:6px;width:calc(50% - 6px);border-radius:100px;background:#e8b76a;box-shadow:0 10px 40px rgba(232,183,106,.35);transform:translateX(0%);transition:transform .55s cubic-bezier(.2,.9,.2,1),background .4s,box-shadow .4s"></div>
+<button type="button" role="tab" class="tab" aria-selected="true" style="position:relative;z-index:1;font:700 17px Syne,sans-serif;padding:15px 30px;min-width:170px;border:0;border-radius:100px;background:transparent;color:#10151d;cursor:pointer;transition:color .4s">AutoCAD</button><button type="button" role="tab" class="tab" aria-selected="false" style="position:relative;z-index:1;font:700 17px Syne,sans-serif;padding:15px 30px;min-width:170px;border:0;border-radius:100px;background:transparent;color:#8a94a3;cursor:pointer;transition:color .4s">SketchUp</button>
+</div></div>
+<div id="swipe" style="overflow:hidden;border-radius:32px;touch-action:pan-y">
+<div id="track" style="display:flex;width:200%;transform:translateX(0%);transition:transform .75s cubic-bezier(.2,.9,.2,1)">
 
-    <article class="demo rv d1 tilt">
-      <div class="top"><h3>False Ceiling</h3><span class="cmd">FCM</span></div>
-      <div class="stage"><svg viewBox="0 0 320 200">
-        <rect x="40" y="25" width="240" height="150" fill="none" stroke="#eef1f5" stroke-width="4"/>
-        <rect class="lp d-band" pathLength="1" x="72" y="55" width="176" height="90" rx="12" fill="none" stroke="#e8b76a" stroke-width="1.5"/>
-        <rect class="lp d-band" pathLength="1" x="80" y="63" width="160" height="74" rx="8" fill="none" stroke="#5fd3ff" stroke-dasharray="4 4" stroke-width="1"/>
-        <circle class="lp d-light" cx="56" cy="40" r="4" fill="#ffd9a0" style="animation-delay:.0s"/>
-        <circle class="lp d-light" cx="160" cy="40" r="4" fill="#ffd9a0" style="animation-delay:.1s"/>
-        <circle class="lp d-light" cx="264" cy="40" r="4" fill="#ffd9a0" style="animation-delay:.2s"/>
-        <circle class="lp d-light" cx="56" cy="160" r="4" fill="#ffd9a0" style="animation-delay:.3s"/>
-        <circle class="lp d-light" cx="160" cy="160" r="4" fill="#ffd9a0" style="animation-delay:.4s"/>
-        <circle class="lp d-light" cx="264" cy="160" r="4" fill="#ffd9a0" style="animation-delay:.5s"/>
-        <g class="lp d-txt"><text x="160" y="104" font-size="12" fill="#6fe3b4" text-anchor="middle">260 LUX ✓</text></g>
-      </svg></div>
-      <p>Band, recess, cove and lights in one go, plus a lux check that flags dull rooms and a quantity table in sq ft and running ft.</p>
-    </article>
+<div style="width:50%;box-sizing:border-box;padding:0 2px">
+<div class="g2 kcard" style="background:#10151d;border:1px solid rgba(232,183,106,.35);border-radius:32px;padding:48px 46px;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;opacity:1;transform:scale(1);transition:opacity .6s,transform .75s cubic-bezier(.2,.9,.2,1)">
+<div aria-hidden="true" style="position:absolute;width:320px;height:320px;border-radius:50%;background:#e8b76a;filter:blur(110px);opacity:.22;right:-100px;top:-100px;animation:glow 6s ease-in-out infinite"></div>
+<div style="position:relative">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#e8b76a">AUTOCAD</div>
+<h3 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(34px,4vw,54px);margin:10px 0 14px;letter-spacing:-.02em">AutoCAD tools</h3>
+<p style="color:#8a94a3;line-height:1.6;margin:0">Your own Silver Soul Studio ribbon tab with 44 commands for working drawings.</p>
+<div style="margin:24px 0 32px">
+<div style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#b4bcc8;font-size:15px"><span style="color:#e8b76a;margin-right:12px">✦</span>Switchboards, points and schedules</div><div style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#b4bcc8;font-size:15px"><span style="color:#e8b76a;margin-right:12px">✦</span>False ceiling maker with lux check</div><div style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#b4bcc8;font-size:15px"><span style="color:#e8b76a;margin-right:12px">✦</span>Elevations and wardrobes from your plan</div><div style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#b4bcc8;font-size:15px"><span style="color:#e8b76a;margin-right:12px">✦</span>SQFT, running feet, batch PDF plot</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<a class="btn" href="autocad.html" style="background:#e8b76a;color:#10151d;padding:14px 24px;border-radius:100px;font-weight:600">Explore AutoCAD tools →</a>
+<a class="btn" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip" style="border:1px solid rgba(255,255,255,.16);color:#eef1f5;padding:14px 24px;border-radius:100px">Trial ↓</a>
+</div></div>
+<div aria-hidden="true" style="position:relative;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;min-height:320px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:17px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid #e8b76a;color:#e8b76a;animation:pop .5s 0.15s both,float 4s ease-in-out infinite">SB</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0.22s both,float 5s ease-in-out infinite">FCM</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0.29000000000000004s both,float 6s ease-in-out infinite">EIX</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid #e8b76a;color:#e8b76a;animation:pop .5s 0.36s both,float 7s ease-in-out infinite">UNIT</span><span style="font-family:'JetBrains Mono',monospace;font-size:17px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0.43000000000000005s both,float 4s ease-in-out infinite">ECHECK</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0.5s both,float 5s ease-in-out infinite">WDLOFT</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid #e8b76a;color:#e8b76a;animation:pop .5s 0.5700000000000001s both,float 6s ease-in-out infinite">FCBOQ</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0.64s both,float 7s ease-in-out infinite">RINDEX</span><span style="font-family:'JetBrains Mono',monospace;font-size:17px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0.7100000000000001s both,float 4s ease-in-out infinite">PPLOT</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid #e8b76a;color:#e8b76a;animation:pop .5s 0.7800000000000001s both,float 5s ease-in-out infinite">SQFT</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0.8500000000000001s both,float 6s ease-in-out infinite">LP</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0.92s both,float 7s ease-in-out infinite">ELEV</span>
+</div>
+</div></div>
 
-    <article class="demo rv tilt">
-      <div class="top"><h3>Furniture</h3><span class="cmd">UNIT</span></div>
-      <div class="stage"><svg viewBox="0 0 320 200">
-        <g class="lp d-rect"><rect x="30" y="80" width="90" height="34" fill="rgba(232,183,106,.15)" stroke="#e8b76a" stroke-width="1.5"/><text x="75" y="134" font-size="10" fill="#8a94a3" text-anchor="middle">PLAN</text></g>
-        <path class="lp d-arrow" pathLength="1" d="M130 97 H175 M168 90 L176 97 L168 104" fill="none" stroke="#5fd3ff" stroke-width="1.5"/>
-        <g class="lp d-elev"><rect x="190" y="30" width="100" height="140" fill="rgba(255,255,255,.03)" stroke="#eef1f5" stroke-width="1.5"/><line x1="190" y1="58" x2="290" y2="58" stroke="#eef1f5" stroke-width="1"/></g>
-        <path class="lp d-bay" pathLength="1" d="M223 30 V170 M257 30 V170" stroke="#e8b76a" stroke-width="1" fill="none"/>
-        <g class="lp d-txt"><text x="240" y="186" font-size="10" fill="#8a94a3" text-anchor="middle">ELEVATION 6-C</text></g>
-      </svg></div>
-      <p>Draw a rectangle against a wall in plan. The wardrobe, loft or TV unit appears on the right elevation, with equal bays.</p>
-    </article>
+<div style="width:50%;box-sizing:border-box;padding:0 2px">
+<div class="g2 kcard" style="background:#10151d;border:1px solid rgba(95,211,255,.35);border-radius:32px;padding:48px 46px;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;opacity:0.3;transform:scale(0.94);transition:opacity .6s,transform .75s cubic-bezier(.2,.9,.2,1)">
+<div aria-hidden="true" style="position:absolute;width:320px;height:320px;border-radius:50%;background:#5fd3ff;filter:blur(110px);opacity:.22;right:-100px;top:-100px;animation:glow 6s ease-in-out infinite"></div>
+<div style="position:relative">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#5fd3ff">SKETCHUP · NEW</div>
+<h3 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(34px,4vw,54px);margin:10px 0 14px;letter-spacing:-.02em">SketchUp tools</h3>
+<p style="color:#8a94a3;line-height:1.6;margin:0">One signed plugin with two tools, from AutoCAD plan to finished ceiling.</p>
+<div style="margin:24px 0 32px">
+<div style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#b4bcc8;font-size:15px"><span style="color:#5fd3ff;margin-right:12px">✦</span>CAD to 3D Room: plan in, room out</div><div style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#b4bcc8;font-size:15px"><span style="color:#5fd3ff;margin-right:12px">✦</span>False Ceiling: 5 types, cove LED</div><div style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#b4bcc8;font-size:15px"><span style="color:#5fd3ff;margin-right:12px">✦</span>Auto lights + fan at real product sizes</div><div style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#b4bcc8;font-size:15px"><span style="color:#5fd3ff;margin-right:12px">✦</span>Lux check and FC quantities</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<a class="btn" href="sketchup.html" style="background:#5fd3ff;color:#10151d;padding:14px 24px;border-radius:100px;font-weight:600">Explore SketchUp tools →</a>
+<a class="btn" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/download/sketchup-plugin/SilverSoulStudio.rbz" style="border:1px solid rgba(255,255,255,.16);color:#eef1f5;padding:14px 24px;border-radius:100px">Trial ↓</a>
+</div></div>
+<div aria-hidden="true" style="position:relative;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;min-height:320px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:17px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid #5fd3ff;color:#5fd3ff;animation:pop .5s 0s both,float 4s ease-in-out infinite">CAD → 3D</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0s both,float 5s ease-in-out infinite">WALLS</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0s both,float 6s ease-in-out infinite">DOORS</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid #5fd3ff;color:#5fd3ff;animation:pop .5s 0s both,float 7s ease-in-out infinite">FALSE CEILING</span><span style="font-family:'JetBrains Mono',monospace;font-size:17px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0s both,float 4s ease-in-out infinite">COVE LED</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0s both,float 5s ease-in-out infinite">DOWNLIGHTS</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid #5fd3ff;color:#5fd3ff;animation:pop .5s 0s both,float 6s ease-in-out infinite">FAN 1200</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0s both,float 7s ease-in-out infinite">242 LUX ✓</span><span style="font-family:'JetBrains Mono',monospace;font-size:17px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0s both,float 4s ease-in-out infinite">ISLAND</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid #5fd3ff;color:#5fd3ff;animation:pop .5s 0s both,float 5s ease-in-out infinite">3-STEP</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0s both,float 6s ease-in-out infinite">TRACK</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#b4bcc8;animation:pop .5s 0s both,float 7s ease-in-out infinite">BOQ</span>
+</div>
+</div></div>
 
-    <article class="demo rv d1 tilt">
-      <div class="top"><h3>Elevation Index</h3><span class="cmd">EIX</span></div>
-      <div class="stage"><svg viewBox="0 0 320 200">
-        <rect x="70" y="20" width="180" height="160" fill="none" stroke="#eef1f5" stroke-width="4"/>
-        <g class="lp d-mk">
-          <circle cx="160" cy="100" r="16" fill="none" stroke="#e8b76a" stroke-width="1.5"/>
-          <path d="M160 76 l7 9 h-14z M184 100 l-9 7 v-14z M160 124 l-7 -9 h14z M136 100 l9 -7 v14z" fill="#e8b76a"/>
-        </g>
-        <g class="lp d-txt"><text x="160" y="62" font-size="11" fill="#eef1f5" text-anchor="middle">2-B</text><text x="214" y="104" font-size="11" fill="#eef1f5" text-anchor="middle">3-C</text><text x="160" y="146" font-size="11" fill="#eef1f5" text-anchor="middle">4-D</text><text x="106" y="104" font-size="11" fill="#eef1f5" text-anchor="middle">1-A</text></g>
-      </svg></div>
-      <p>Click the room centre. One marker, every wall numbered, so everyone on site knows exactly which elevation belongs to which wall.</p>
-    </article>
-
-    <article class="demo rv tilt">
-      <div class="top"><h3>Wardrobe + Loft</h3><span class="cmd">WDLOFT</span></div>
-      <div class="stage"><svg viewBox="0 0 320 200">
-        <g class="lp d-elev"><rect x="70" y="20" width="180" height="160" fill="rgba(255,255,255,.03)" stroke="#eef1f5" stroke-width="1.5"/></g>
-        <path class="lp d-bay" pathLength="1" d="M70 62 H250" stroke="#5fd3ff" stroke-width="1.5" fill="none"/>
-        <path class="lp d-bay" pathLength="1" d="M115 20 V180 M160 20 V180 M205 20 V180" stroke="#e8b76a" stroke-width="1" fill="none" style="animation-delay:.3s"/>
-        <path class="lp d-bay" pathLength="1" d="M108 110 V130 M122 110 V130 M198 110 V130 M212 110 V130" stroke="#eef1f5" stroke-width="2" fill="none" style="animation-delay:.6s"/>
-        <g class="lp d-txt"><text x="160" y="45" font-size="10" fill="#5fd3ff" text-anchor="middle">LOFT</text><text x="160" y="196" font-size="10" fill="#8a94a3" text-anchor="middle">4 BAYS · EQUAL · 100→50 FILLER</text></g>
-      </svg></div>
-      <p>Give the width and height. Wardrobe and loft come out on the elevation with equal shutters, loft line, handles and fillers.</p>
-    </article>
-
-    <article class="demo rv d1 tilt">
-      <div class="top"><h3>Batch Plot</h3><span class="cmd">PPLOT</span></div>
-      <div class="stage"><svg viewBox="0 0 320 200">
-        <g class="lp d-rect"><rect x="30" y="40" width="60" height="42" fill="none" stroke="#eef1f5" stroke-width="1.2"/><rect x="30" y="98" width="60" height="42" fill="none" stroke="#eef1f5" stroke-width="1.2"/><rect x="100" y="40" width="60" height="42" fill="none" stroke="#eef1f5" stroke-width="1.2"/><rect x="100" y="98" width="60" height="42" fill="none" stroke="#eef1f5" stroke-width="1.2"/></g>
-        <path class="lp d-arrow" pathLength="1" d="M172 90 H212 M205 83 L213 90 L205 97" fill="none" stroke="#5fd3ff" stroke-width="1.5"/>
-        <g class="lp d-sb"><rect x="232" y="44" width="56" height="72" rx="4" fill="#ff7a8a"/><text x="260" y="86" font-size="14" fill="#1a1206" text-anchor="middle" font-weight="700">PDF</text></g>
-        <g class="lp d-txt"><text x="260" y="136" font-size="10" fill="#eef1f5" text-anchor="middle">4 sheets</text><text x="260" y="152" font-size="9" fill="#8a94a3" text-anchor="middle">named by title</text></g>
-      </svg></div>
-      <p>Every title-block frame in the drawing, plotted to PDF or printer in one go, each file named by its sheet title.</p>
-    </article>
-
-    <article class="demo rv tilt">
-      <div class="top"><h3>Wave Ceiling</h3><span class="cmd">FCWAVE</span></div>
-      <div class="stage"><svg viewBox="0 0 320 200">
-        <rect x="30" y="20" width="260" height="160" fill="none" stroke="#eef1f5" stroke-width="4"/>
-        <path class="lp d-band" pathLength="1" d="M60 70 C100 30 140 110 180 60 S250 40 260 80 V130 C220 170 180 110 140 150 S80 160 60 130 Z" fill="none" stroke="#e8b76a" stroke-width="1.6"/>
-        <path class="lp d-band" pathLength="1" d="M72 78 C108 44 142 118 180 72 S242 56 248 86 V124 C214 158 178 104 140 140 S88 148 72 124 Z" fill="none" stroke="#5fd3ff" stroke-dasharray="4 4" stroke-width="1" style="animation-delay:.3s"/>
-        <circle class="lp d-light" cx="120" cy="100" r="5" fill="#ffd9a0"/>
-        <circle class="lp d-light" cx="200" cy="100" r="5" fill="#ffd9a0" style="animation-delay:.15s"/>
-        <g class="lp d-txt"><text x="160" y="196" font-size="10" fill="#8a94a3" text-anchor="middle">ORGANIC COVE · LVL -200</text></g>
-      </svg></div>
-      <p>Soft, flowing ceiling shapes with an inner cove line, for living rooms that need something more than a rectangle.</p>
-    </article>
-
-    <article class="demo rv d1 tilt">
-      <div class="top"><h3>Ceiling Quantities</h3><span class="cmd">FCBOQ</span></div>
-      <div class="stage"><svg viewBox="0 0 320 200">
-        <g class="lp d-rect"><rect x="40" y="30" width="240" height="140" fill="none" stroke="#eef1f5" stroke-width="1.2"/><path d="M40 58 H280 M140 30 V170 M200 30 V170 M240 30 V170" stroke="#eef1f5" stroke-width=".6" fill="none"/>
-        <text x="90" y="48" font-size="10" fill="#e8b76a" text-anchor="middle">ROOM</text><text x="170" y="48" font-size="10" fill="#e8b76a" text-anchor="middle">SQ FT</text><text x="220" y="48" font-size="10" fill="#e8b76a" text-anchor="middle">COVE</text><text x="260" y="48" font-size="10" fill="#e8b76a" text-anchor="middle">LTS</text></g>
-        <g class="lp d-txt"><text x="90" y="82" font-size="10" fill="#eef1f5" text-anchor="middle">LIVING</text><text x="170" y="82" font-size="10" fill="#eef1f5" text-anchor="middle">182</text><text x="220" y="82" font-size="10" fill="#eef1f5" text-anchor="middle">38'</text><text x="260" y="82" font-size="10" fill="#eef1f5" text-anchor="middle">8</text></g>
-        <g class="lp d-txt" style="animation-delay:.25s"><text x="90" y="108" font-size="10" fill="#eef1f5" text-anchor="middle">MASTER BED</text><text x="170" y="108" font-size="10" fill="#eef1f5" text-anchor="middle">142</text><text x="220" y="108" font-size="10" fill="#eef1f5" text-anchor="middle">31'</text><text x="260" y="108" font-size="10" fill="#eef1f5" text-anchor="middle">6</text></g>
-        <g class="lp d-txt" style="animation-delay:.5s"><text x="90" y="134" font-size="10" fill="#eef1f5" text-anchor="middle">BEDROOM 2</text><text x="170" y="134" font-size="10" fill="#eef1f5" text-anchor="middle">118</text><text x="220" y="134" font-size="10" fill="#eef1f5" text-anchor="middle">27'</text><text x="260" y="134" font-size="10" fill="#eef1f5" text-anchor="middle">4</text></g>
-        <g class="lp d-txt" style="animation-delay:.75s"><text x="90" y="160" font-size="10" fill="#6fe3b4" text-anchor="middle">TOTAL</text><text x="170" y="160" font-size="10" fill="#6fe3b4" text-anchor="middle">442</text><text x="220" y="160" font-size="10" fill="#6fe3b4" text-anchor="middle">96'</text><text x="260" y="160" font-size="10" fill="#6fe3b4" text-anchor="middle">18</text></g>
-      </svg></div>
-      <p>Area, cove running feet and light count for every room, totalled into one table, ready for the quote.</p>
-    </article>
-  </div>
-
-  <div class="stats" style="margin-top:90px">
-    <div class="st rv"><b class="cnt" data-to="44">0</b><span>commands</span></div>
-    <div class="st rv d1"><b class="cnt" data-to="4">0</b><span>collections</span></div>
-    <div class="st rv d2"><b class="cnt" data-to="21">0</b><span>day free trial</span></div>
-    <div class="st rv d3"><b class="cnt" data-to="1">0</b><span>click to the schedule</span></div>
-  </div>
+</div></div>
+<div style="display:flex;justify-content:center;align-items:center;gap:18px;margin-top:28px">
+<button type="button" aria-label="Show AutoCAD tools" id="goA" style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:transparent;color:#eef1f5;font-size:18px;cursor:pointer">←</button>
+<span class="dot" style="width:34px;height:8px;border-radius:8px;background:#e8b76a;transition:all .5s"></span><span class="dot" style="width:8px;height:8px;border-radius:8px;background:rgba(255,255,255,.2);transition:all .5s"></span>
+<button type="button" aria-label="Show SketchUp tools" id="goS" style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:transparent;color:#eef1f5;font-size:18px;cursor:pointer">→</button>
+</div>
 </div></section>
 
-<section id="collections" style="background:var(--bg2)"><div class="wrap">
-  <div class="hd rv"><div class="tag">The collections</div><h2>Your whole drawing set,<br><span class="grad">covered.</span></h2></div>
-  <div class="cols">
-    <div class="col rv" style="--c:#ff7a8a"><div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Electrical</h3><ul>
-      <li><code>SB</code>Switchboard tags</li><li><code>SBEL</code>Board plates on elevations</li><li><code>SBS</code>Schedule + totals</li><li><code>LP</code>Lights, fans, spots</li><li><code>ECHECK</code>Missing-point checker</li><li><code>ELOOP</code>Wiring loops</li></ul></div>
-    <div class="col rv d1" style="--c:#5fd3ff"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg></div><h3>False Ceiling</h3><ul>
-      <li><code>FCM</code>Ceiling + lux check</li><li><code>FCWAVE</code>Wavy coves</li><li><code>FCSEC</code>Section details</li><li><code>FCBOQ</code>Quantity table</li><li><code>FCLEG</code>Level legend</li></ul></div>
-    <div class="col rv d2" style="--c:#e8b76a"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 8h16"/></svg></div><h3>Furniture</h3><ul>
-      <li><code>UNIT</code>Plan → elevation</li><li><code>UNITALL</code>Redraw all</li><li><code>WDLOFT</code>Wardrobe + loft</li><li><code>WALLTRIM</code>Moulding panels</li><li><code>RAFTER</code>Wooden rafters</li></ul></div>
-    <div class="col rv d3" style="--c:#6fe3b4"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></div><h3>Drawing</h3><ul>
-      <li><code>EIX</code>Elevation index</li><li><code>RINDEX</code>Room tags + table</li><li><code>DIMTIDY</code>Clean dimensions</li><li><code>PPLOT</code>Batch PDF plot</li><li><code>SQFT</code>Area in sq ft, one click</li><li><code>RFT</code>Running feet</li></ul></div>
-  </div>
+<section id="flow" style="padding:120px 28px;background:#0d1117">
+<div style="max-width:1100px;margin:0 auto;text-align:center">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#e8b76a">HOW IT FLOWS</div>
+<h2 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(40px,5.5vw,72px);line-height:1;letter-spacing:-.02em;margin:16px 0 50px">One plan.<br><span style="background:linear-gradient(90deg,#e8b76a,#ffd9a0,#5fd3ff,#e8b76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite">Every drawing after it.</span></h2>
+<div style="display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto 70px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:100px;padding:14px 22px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.35)">
+<div aria-hidden="true" style="width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffd9a0,#e8b76a 55%,#a86f2a);display:grid;place-items:center;color:#1a1206;font-weight:800;box-shadow:0 0 30px rgba(232,183,106,.5);animation:glow 3s ease-in-out infinite">✦</div>
+<code id="ptext" style="font-family:'JetBrains Mono',monospace;font-size:15px;color:#eef1f5;white-space:pre;overflow:hidden;flex:1">&gt; <span style="display:inline-block;width:2px;height:1.1em;background:#e8b76a;vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite"></span></code>
+<span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6fe3b4;white-space:nowrap;opacity:0;" id="pres" data-x="transition:opacity .4s"></span>
+</div>
+<div class="flow" style="display:flex;align-items:center;justify-content:center">
+
+
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px;animation:pop .7s 0s cubic-bezier(.2,1.4,.4,1) both">
+<div style="width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-family:Syne,sans-serif;font-weight:800;font-size:22px;color:#1a1206;background:#e8b76a;box-shadow:0 0 0 8px rgba(255,255,255,.05),0 18px 50px rgba(232,183,106,.4);animation:float 5s 0s ease-in-out infinite">CAD</div>
+<b style="font-family:Syne,sans-serif;font-size:17px">AutoCAD plan</b><small style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a94a3;letter-spacing:.08em">SB · FCM · EIX · UNIT</small>
+</div>
+
+<div class="wire" aria-hidden="true" style="flex:1;max-width:200px;height:2px;margin:0 14px 52px;position:relative;overflow:hidden;background:rgba(255,255,255,.1)"><div style="position:absolute;top:-2px;width:30%;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,#e8b76a,transparent);animation:pulse 2.2s linear infinite"></div><div style="position:absolute;top:-2px;width:30%;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,#5fd3ff,transparent);animation:pulse 2.2s 1.1s linear infinite"></div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px;animation:pop .7s .5s cubic-bezier(.2,1.4,.4,1) both">
+<div style="width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-family:Syne,sans-serif;font-weight:800;font-size:22px;color:#1a1206;background:#5fd3ff;box-shadow:0 0 0 8px rgba(255,255,255,.05),0 18px 50px rgba(95,211,255,.4);animation:float 5s .5s ease-in-out infinite">SKP</div>
+<b style="font-family:Syne,sans-serif;font-size:17px">SketchUp room</b><small style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a94a3;letter-spacing:.08em">CAD TO 3D · FALSE CEILING</small>
+</div>
+
+<div class="wire" aria-hidden="true" style="flex:1;max-width:200px;height:2px;margin:0 14px 52px;position:relative;overflow:hidden;background:rgba(255,255,255,.1)"><div style="position:absolute;top:-2px;width:30%;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,#e8b76a,transparent);animation:pulse 2.2s linear infinite"></div><div style="position:absolute;top:-2px;width:30%;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,#5fd3ff,transparent);animation:pulse 2.2s 1.1s linear infinite"></div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px;animation:pop .7s 1s cubic-bezier(.2,1.4,.4,1) both">
+<div style="width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-family:Syne,sans-serif;font-weight:800;font-size:22px;color:#1a1206;background:#6fe3b4;box-shadow:0 0 0 8px rgba(255,255,255,.05),0 18px 50px rgba(111,227,180,.4);animation:float 5s 1s ease-in-out infinite">D5</div>
+<b style="font-family:Syne,sans-serif;font-size:17px">Render-ready</b><small style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a94a3;letter-spacing:.08em">NAMED MATERIALS · LIGHTS</small>
+</div>
+
+</div>
+<div class="g4" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:80px;text-align:left">
+
+<div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:30px 26px;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;right:-40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:#e8b76a;filter:blur(60px);opacity:.25"></div>
+<b class="cnt" data-to="44" style="display:block;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(48px,6vw,80px);line-height:1">44</b><span style="display:block;margin-top:10px;color:#8a94a3;font-size:14px">AutoCAD commands</span>
+</div>
+
+<div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:30px 26px;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;right:-40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:#5fd3ff;filter:blur(60px);opacity:.25"></div>
+<b class="cnt" data-to="5" style="display:block;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(48px,6vw,80px);line-height:1">5</b><span style="display:block;margin-top:10px;color:#8a94a3;font-size:14px">ceiling types in SketchUp</span>
+</div>
+
+<div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:30px 26px;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;right:-40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:#ff7a8a;filter:blur(60px);opacity:.25"></div>
+<b class="cnt" data-to="242" style="display:block;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(48px,6vw,80px);line-height:1">242</b><span style="display:block;margin-top:10px;color:#8a94a3;font-size:14px">lux, checked for you</span>
+</div>
+
+<div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:30px 26px;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;right:-40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:#6fe3b4;filter:blur(60px);opacity:.25"></div>
+<b class="cnt" data-to="21" style="display:block;font-family:Syne,sans-serif;font-weight:800;font-size:clamp(48px,6vw,80px);line-height:1">21</b><span style="display:block;margin-top:10px;color:#8a94a3;font-size:14px">days free, no card</span>
+</div>
+
+</div></div></section>
+
+<section style="padding:100px 28px 60px">
+<div style="max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;background:linear-gradient(120deg,#2a1530,#10151d 50%,#14202a);border:1px solid rgba(255,255,255,.08);border-radius:30px;padding:54px 50px">
+<div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#e8b76a">FOLLOW THE MAKING</div><h3 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(28px,3.4vw,42px);margin:12px 0 8px">New tools, tips and reels<br>on Instagram.</h3><p style="color:#8a94a3;margin:0">@silversoul.studioo</p></div>
+<a class="btn" href="https://www.instagram.com/silversoul.studioo/" style="background:linear-gradient(45deg,#f9a03f,#e1306c,#833ab4);color:#fff;padding:16px 28px;border-radius:100px;font-weight:600">Follow on Instagram ↗</a>
 </div></section>
 
-<section id="ribbon"><div class="wrap">
-  <div class="hd rv"><div class="tag">New &middot; Ribbon</div><h2>Every tool,<br><span class="grad">one click away.</span></h2><p>Your own Silver Soul Studio tab in AutoCAD. 37 buttons with icons, grouped by job. No typing, no hunting.</p></div>
-  <div class="rbn rv" id="rbn"><div class="tabs"><span>Home</span><span>Insert</span><span>Annotate</span><span>View</span><span>Manage</span><span>Output</span><b>Silver Soul Studio</b></div><div class="pans" id="pans"></div></div>
-  <div class="rnote rv"><span><b>One tab</b> loads itself in every drawing</span><span><b>One file</b> holds every tool</span><span><b>Hover</b> any button to see what it does</span></div>
-</div></section>
-
-<section id="sketchup" style="background:var(--bg2)"><div class="wrap">
-  <div class="hd rv"><div class="tag">New &middot; SketchUp plugin</div><h2>CAD to 3D Room.<br><span class="grad">Plan in, room out.</span></h2><p>Your AutoCAD plan becomes a 3D room in SketchUp in one click.</p><p class="onphone" style="margin-top:14px;font-size:.95em">On your phone? SketchUp runs on a PC: <a href="mailto:?subject=CAD%20to%203D%20Room%20plugin%20-%20free%20trial&amp;body=Download%20on%20my%20PC%3A%20https%3A%2F%2Fsilversoulstudio.github.io%2F%23sketchup" style="text-decoration:underline">email yourself this link</a> and download it there.</p></div>
-  <div class="skp">
-    <video class="rv" src="img/sketchup-plugin.mp4" poster="img/sketchup-plugin.jpg" controls playsinline preload="none"></video>
-    <div class="rv d1">
-      <ul>
-        <li><b>One click, whole room</b>Walls, door and window openings and floors built from your AutoCAD plan.</li>
-        <li><b>Real doors from 3D Warehouse</b>Right-click a door, pick any 3D Warehouse model, and it fits every opening you picked.</li>
-        <li><b>Saved for next time</b>Every door and window you pick stays in your library for the next project.</li>
-        <li><b>Render-ready</b>Named wall, floor and glass materials, ready for your renderer.</li>
-      </ul>
-      <div class="row">
-        <a class="btn btn-p mag" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20the%2021-day%20free%20trial%20of%20the%20CAD%20to%203D%20Room%20SketchUp%20plugin" target="_blank" rel="noopener">Get the 21-day free trial <span class="ar">→</span></a>
-        <a class="btn btn-g mag" href="https://www.instagram.com/silversoul.studioo/" target="_blank" rel="noopener">See more on Instagram</a>
-      </div>
-      <p style="margin-top:18px;line-height:1.6;opacity:.8"><b>Install (SketchUp 2017+):</b> Extensions &rarr; Extension Manager &rarr; Install Extension &rarr; pick <b>SilverSoul_CAD3D.rbz</b> &rarr; restart SketchUp. Use the <b>Silver Soul Studio</b> toolbar. Plan layers: A-WALL, A-DOOR, A-WINDOW.</p>
-    </div>
-  </div>
-</div></section>
-
-<section id="commands"><div class="wrap">
-  <div class="hd rv"><div class="tag">Command finder</div><h2>Every command,<br><span class="grad">one search away.</span></h2><p>Type what you want to draw. Each line is the command you type in AutoCAD.</p></div>
-  <div class="finder rv">
-    <div class="fbar">
-      <input id="fq" type="search" placeholder="Try: ceiling, wardrobe, schedule, PDF..." aria-label="Search commands" autocomplete="off">
-      <button class="chip on" data-cat="">All</button><button class="chip" data-cat="ELECTRICAL">Electrical</button><button class="chip" data-cat="FALSE CEILING">False ceiling</button><button class="chip" data-cat="FURNITURE">Furniture</button><button class="chip" data-cat="DRAWING">Drawing</button>
-    </div>
-    <div class="flist" id="flist"></div>
-  </div>
-</div></section>
-
-<section id="install"><div class="wrap">
-  <div class="hd rv"><div class="tag">Install</div><h2>Ready in <span class="grad">three steps.</span></h2><p>No installer, no subscription. Load it once and it's there in every drawing.</p></div>
-  <div class="steps" id="steps"><div class="bar"><i></i></div>
-    <div class="sp rv"><div class="n">01</div><h3>Download</h3><p>Unzip the trial pack to <code>C:\SilverSoulStudio</code></p></div>
-    <div class="sp rv d1"><div class="n">02</div><h3>Load once</h3><p>Type <code>APPLOAD</code> in AutoCAD and pick <code>SilverSoulStudio.fas</code></p></div>
-    <div class="sp rv d2"><div class="n">03</div><h3>Draw</h3><p>Click the <b>Silver Soul Studio</b> ribbon tab, or type <code>SSHELP</code> for every command</p></div>
-  </div>
-</div></section>
-
-<section id="pricing" style="background:var(--bg2)"><div class="wrap">
-  <div class="hd rv"><div class="tag">Pricing</div><h2>Try it free.<br><span class="grad">Keep it forever.</span></h2></div>
-  <div class="plans">
-    <div class="plan-c rv"><h3>Trial</h3><div class="pr">Free <small>· 21 days</small></div>
-      <ul><li>Every tool in the collection</li><li>No sign-up, no card</li><li>Starts on first use</li></ul>
-      <a class="btn btn-g mag" href="#trial">Download the trial</a></div>
-    <div class="plan-c full rv d1"><span class="badge">FULL</span><h3>Full version</h3><div class="pr">On request</div>
-      <ul><li>Every tool, no time limit</li><li>Direct support from the maker</li><li>Message for the current price</li></ul>
-      <a class="btn btn-p mag" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20the%20full%20version%20of%20Silver%20Soul%20Studio%20AutoCAD%20tools" target="_blank" rel="noopener">WhatsApp for price <span class="ar">→</span></a>
-      <a class="btn btn-g mag" style="margin-top:12px" href="mailto:reachpankajrao@gmail.com?subject=Silver%20Soul%20Studio%20full%20version">Email instead</a></div>
-  </div>
-</div></section>
-
-<section class="trial" id="trial"><div class="wrap">
-  <div class="tbox rv">
-    <div class="tag">Free for 21 days</div>
-    <h2>Every tool.<br><span class="grad">Zero cost.</span></h2>
-    <p>The trial unlocks the full collection for 21 days from first use. Love it? The full version is one message away.</p>
-    <a class="btn btn-p mag" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip">Download the trial <span class="ar">↓</span></a>
-    <div class="fine">v1.1 · 44 commands · 260 KB · AutoCAD 2018+ · Windows</div>
-  </div>
-</div></section>
-
-<section id="faq" style="padding-top:40px"><div class="wrap">
-  <div class="hd rv"><div class="tag">FAQ</div><h2>Good <span class="grad">questions.</span></h2></div>
-  <div class="faq rv">
-    <details><summary>Which AutoCAD do I need?<i>+</i></summary><p>Full AutoCAD 2018 or newer on Windows. AutoCAD LT and AutoCAD for Mac are not supported, because the tools use features only full AutoCAD on Windows has.</p></details>
-    <details><summary>How does the 21-day trial work?<i>+</i></summary><p>Download, load it once, and every tool works fully for 21 days from the first time you use it. After that the commands stop and show how to get the full version. Your drawings are normal DWG files and stay exactly as they are.</p></details>
-    <details><summary>Do I have to install anything?<i>+</i></summary><p>No installer. Unzip the pack to C:\SilverSoulStudio, type APPLOAD once and pick SilverSoulStudio.fas. After that the tools load by themselves in every drawing.</p></details>
-    <details><summary>What units and drawings does it work on?<i>+</i></summary><p>Drawings in millimetres, the way residential interior drawings are usually made. Each tool puts its work on its own clearly named layers.</p></details>
-    <details><summary>Something not working?<i>+</i></summary><p>Send a screenshot of the AutoCAD command line on WhatsApp (+91 70409 82521). Fixes go into the next update for everyone.</p></details>
-    <details><summary>How do I get the full version?<i>+</i></summary><p>Send a message on WhatsApp (+91 70409 82521), email or Instagram and you'll get the current price and the full pack, with direct support from the person who made it.</p></details>
-  </div>
-</div></section>
-
-<section style="padding-top:20px"><div class="wrap">
-  <div class="ig rv">
-    <div><div class="tag">Follow the making</div><h3>New tools, tips and reels<br>on Instagram.</h3><p>@silversoul.studioo</p></div>
-    <a class="btn btn-ig mag" href="https://www.instagram.com/silversoul.studioo/" target="_blank" rel="noopener">Follow on Instagram <span class="ar">↗</span></a>
-  </div>
-</div></section>
-
-<footer><div class="wrap">
-  <span class="logo" style="font-size:14px">SILVER SOUL STUDIO</span>
-  <span>Full version &amp; support · <a href="mailto:reachpankajrao@gmail.com">reachpankajrao@gmail.com</a> · <a href="https://www.instagram.com/silversoul.studioo/" target="_blank" rel="noopener">Instagram</a> · <a href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20the%20full%20version%20of%20Silver%20Soul%20Studio%20AutoCAD%20tools" target="_blank" rel="noopener">WhatsApp</a></span>
-  <span>© 2026</span>
-</div></footer>
-
-<a class="wa" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20the%20full%20version%20of%20Silver%20Soul%20Studio%20AutoCAD%20tools" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg></a>
+<footer style="border-top:1px solid rgba(255,255,255,.07);padding:30px 28px">
+<div style="max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:#8a94a3"><span style="font-family:Syne,sans-serif;font-weight:800;color:#eef1f5">SILVER SOUL STUDIO</span><span>Full version &amp; support · <a href="mailto:reachpankajrao@gmail.com">reachpankajrao@gmail.com</a> · <a href="https://wa.me/917040982521">WhatsApp</a></span><span>© 2026</span></div>
+</footer>
+</div>
 <script>
-const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 
-// marquee: duplicate for a seamless loop
-const t=$('#mqt');t.innerHTML+=t.innerHTML;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RED=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// count-up numbers when they scroll into view
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const el=e.target,to=+el.dataset.to,t0=performance.now();
+  if(RED){el.textContent=to;return}(function f(t){const k=Math.min(1,(t-t0)/1600);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}),{threshold:.4});
+$$('.cnt').forEach(el=>{el.textContent='0';cio.observe(el)});
 
-// scroll work batched into one frame
-const nav=$('#nav'),prog=$('#prog'),steps=$('#steps'),gbg=$('#gbg');
-let ticking=false;
-function frame(){
-  ticking=false;
-  const y=scrollY,h=Math.max(1,document.documentElement.scrollHeight-innerHeight);
-  nav.classList.toggle('solid',y>30);
-  prog.style.transform=`scaleX(${Math.min(1,y/h)})`;
-  const r=steps.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.8-r.top)/(r.height+innerHeight*.3)));
-  steps.style.setProperty('--p',(p*100)+'%');
-  if(!reduce&&y<innerHeight*1.2)gbg.style.transform=`translate3d(0,${y*.25}px,0)`;
-}
-addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}},{passive:true});
-prog.style.width='100%';prog.style.transformOrigin='0 0';frame();
+// AutoCAD | SketchUp switch: tap, arrows, dots or swipe
+const C=['#e8b76a','#5fd3ff'],SH=['rgba(232,183,106,.35)','rgba(95,211,255,.35)'];
+function go(i){$('#track').style.transform=`translateX(${i?-50:0}%)`;const p=$('#pill');p.style.transform=`translateX(${i?100:0}%)`;p.style.background=C[i];p.style.boxShadow=`0 10px 40px ${SH[i]}`;
+ $$('.tab').forEach((t,j)=>{t.style.color=j===i?'#10151d':'#8a94a3';t.setAttribute('aria-selected',j===i)});
+ $$('.dot').forEach((d,j)=>{d.style.width=j===i?'34px':'8px';d.style.background=j===i?C[j]:'rgba(255,255,255,.2)'});
+ $$('.kcard').forEach((c,j)=>{c.style.opacity=j===i?1:.3;c.style.transform=`scale(${j===i?1:.94})`})}
+$$('.tab').forEach((t,j)=>t.addEventListener('click',()=>go(j)));
+$('#goA').addEventListener('click',()=>go(0));$('#goS').addEventListener('click',()=>go(1));
+let x0=0;const sw=$('#swipe');sw.addEventListener('touchstart',e=>{x0=e.changedTouches[0].clientX},{passive:true});
+sw.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0;if(dx<-50)go(1);else if(dx>50)go(0)},{passive:true});
+// typing prompt: real commands and their results
+const L=[['FCM  living 3600 x 3300','6 lights · 242 lux ✓'],['CAD to 3D Room','walls + doors + floors ✓'],['False Ceiling  band + cove','fan 1200 mm · cove 37 rft'],['SB  click near the wall','SB-3 · 13-B · +1350'],['EIX  master bedroom','4 walls numbered ✓']];
+const pt=$('#ptext'),pr=$('#pres'),cur=pt.querySelector('span').outerHTML,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const show=t=>{pt.innerHTML='&gt; '+esc(t)+cur};const sleep=ms=>new Promise(f=>setTimeout(f,ms));
+(async()=>{for(let i=0;;i++){const [c,r]=L[i%L.length];pr.style.opacity=0;
+ if(RED){show(c);pr.textContent=r;pr.style.opacity=1;await sleep(3000);continue}
+ for(let k=0;k<=c.length;k++){show(c.slice(0,k));await sleep(50)}
+ pr.textContent=r;pr.style.opacity=1;await sleep(2500);
+ for(let k=c.length;k>=0;k-=2){show(c.slice(0,k));await sleep(18)}}})();
 
-// reveal once, then hand the element back its own hover/tilt timing
-const io=new IntersectionObserver(es=>es.forEach(e=>{
-  if(!e.isIntersecting)return;
-  const el=e.target;el.classList.add('in');io.unobserve(el);
-  el.querySelectorAll('.cnt').forEach(c=>{const to=+c.dataset.to,t0=performance.now();
-    (function f(t){const k=Math.min(1,(t-t0)/1400);c.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)});
-  setTimeout(()=>el.classList.remove('rv','in','d1','d2','d3'),1400);
-}),{threshold:.12,rootMargin:'0px 0px -5% 0px'});
-
-// ribbon mock: same panels + icons as the real AutoCAD tab
-(()=>{const P=[["Electrical",["SB","LP","ECHECK"],["SBE","SBR","SBS","SBEL","SBELALL","SBSET","ZONE","LPS","EPT","SBP","SBT","ELOOP","ELEG"]],
-["False Ceiling",["FCM","FCBOQ"],["FCWAVE","FCHATCH","FCSEC","FCLEG","SLEG","FCMCLR"]],
-["Furniture",["UNIT","WDLOFT"],["UNITE","UNITALL","WDMARK","WALLTRIM","RAFTER"]],
-["Drawing",["EIX","PPLOT"],["RINDEX","DIMTIDY"]],["Setup",["SSI"],["SSHELP"]]];
-let i=0;const b=(c,cls)=>`<a class="${cls}" style="--i:${i++}" title="${c}"><img src="img/ribbon/SS_${c}_32.png" alt="" loading="lazy">${c}</a>`;
-new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');o.disconnect()}}),{threshold:.3}).observe(document.getElementById('rbn'));
-document.getElementById('pans').innerHTML=P.map(([n,big,sm])=>`<div class="pan"><div>${big.map(c=>b(c,'bb')).join('')}<div class="stk">${sm.map(c=>b(c,'sb')).join('')}</div></div><span>${n}</span></div>`).join('');})();
-$$('.rv').forEach(el=>io.observe(el));
-
-// pause looping animations while they are off screen
-const vis=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('paused',!e.isIntersecting)),{rootMargin:'100px'});
-$$('.demo,.hero,.mq,.tbox,.wa').forEach(el=>vis.observe(el));
-document.addEventListener('visibilitychange',()=>document.body.classList.toggle('paused',document.hidden));
-
-if(fine&&!reduce){
-  // cursor: one rAF loop, eased ring
-  const dot=$('#dot'),ring=$('#ring');let mx=-100,my=-100,rx=-100,ry=-100,shown=false;
-  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(!shown){shown=true;rx=mx;ry=my;document.body.classList.add('cur')}},{passive:true});
-  document.addEventListener('mouseleave',()=>{document.body.classList.remove('cur');shown=false});
-  document.addEventListener('mouseover',e=>document.body.classList.toggle('hov',!!e.target.closest('a,button,input,summary,.demo,.col,.fi')));
-
-  // hero plan: eased tilt toward the mouse
-  const plan=$('#plan');let tx=0,ty=0,cx=0,cy=0;
-  addEventListener('mousemove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
-
-  (function loop(){
-    rx+=(mx-rx)*.18;ry+=(my-ry)*.18;
-    dot.style.transform=`translate3d(${mx}px,${my}px,0)`;
-    ring.style.transform=`translate3d(${rx}px,${ry}px,0)`;
-    if(scrollY<innerHeight){cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;plan.style.transform=`perspective(1200px) rotateY(${cx*10}deg) rotateX(${-cy*10}deg)`}
-    requestAnimationFrame(loop);
-  })();
-
-  // tilt + glow on demo cards
-  $$('.tilt').forEach(c=>{
-    c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-      c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');
-      c.style.transform=`perspective(900px) rotateY(${(x-.5)*6}deg) rotateX(${(.5-y)*6}deg)`});
-    c.addEventListener('mouseleave',()=>c.style.transform='')});
-
-  // magnetic buttons
-  $$('.mag').forEach(b=>{
-    b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.2}px,${(e.clientY-r.top-r.height/2)*.3}px)`});
-    b.addEventListener('mouseleave',()=>b.style.transform='')});
-}else{$('#dot').remove();$('#ring').remove();}
-
-// command finder
-const CMDS=[
- ["ELECTRICAL","SB","Click near a wall: switchboard tag snaps on, named from its elevation marker, room filled in"],
- ["ELECTRICAL","SBE","Edit a placed switchboard: tag, colour, contents, note"],
- ["ELECTRICAL","SBR","Renumber all switchboards room by room (keeps .1 sub boards)"],
- ["ELECTRICAL","SBS","Switchboard schedule with New / Relocated / Existing totals"],
- ["ELECTRICAL","SBEL","Draw switchboard plates on one elevation"],
- ["ELECTRICAL","SBELALL","Redraw every switchboard on its elevation"],
- ["ELECTRICAL","SBSET","Settings: text height, tag size, height to bottom or centre of board"],
- ["ELECTRICAL","ZONE","Name marker walls, e.g. 12-A, 13-B = KITCHEN - COOKTOP"],
- ["ELECTRICAL","LP","Light, fan, spot, wall light, smoke detector points, room-wise"],
- ["ELECTRICAL","LPS","Points schedule: room x point x New / Relocated / Existing"],
- ["ELECTRICAL","ECHECK","Checks every room: missing boards, wrong heights, no 15A, plate too small"],
- ["ELECTRICAL","EPT","Place electrical and ceiling points: light, fan, socket, AC, TV, wifi, DB"],
- ["ELECTRICAL","SBP","Real-size switchboard plate with height and modules"],
- ["ELECTRICAL","SBT","Switchboard schedule table from all plates"],
- ["ELECTRICAL","ELOOP","Wiring loop: pick a switch, then its points, get wiring arcs"],
- ["ELECTRICAL","ELEG","Legend with the quantity of every electrical point used"],
- ["FALSE CEILING","FCM","False ceiling maker: outline, levels, hatch, cove, lights, fan, lux check"],
- ["FALSE CEILING","FCWAVE","Organic, wavy cove ceiling shape"],
- ["FALSE CEILING","FCHATCH","Hatch every ceiling area from its LVL tag"],
- ["FALSE CEILING","FCSEC","False ceiling section details"],
- ["FALSE CEILING","FCLEG","Legend box from the levels used on the plan"],
- ["FALSE CEILING","FCBOQ","Quantity table: room, drop, sq ft, cove running ft, lights"],
- ["FALSE CEILING","SLEG","Symbol legend using the same blocks as the plan"],
- ["FALSE CEILING","FCMCLR","Clear ceiling and electrical work in a window, keep walls and furniture"],
- ["FURNITURE","UNIT","Wardrobe, loft, TV unit or table in plan, drawn on its elevation"],
- ["FURNITURE","UNITE","Edit a placed unit"],
- ["FURNITURE","UNITALL","Redraw all units after the plan changes"],
- ["FURNITURE","WDLOFT","Wardrobe and loft elevation maker"],
- ["FURNITURE","WDMARK","Wardrobe marker / tag"],
- ["FURNITURE","WALLTRIM","Wall trim and moulding panels"],
- ["FURNITURE","RAFTER","Wooden rafters on a ceiling or wall panel"],
- ["DRAWING","EIX","Elevation index: one marker per room, every wall numbered"],
- ["DRAWING","ELEV","Click a room: all 4 walls drawn as captioned elevations, codes matching the plan markers"],
- ["DRAWING","RINDEX","Room tags with size and area, plus a room index table"],
- ["DRAWING","SQFT","Click inside any area: sq ft written there, islands subtracted (FC border strips in one click)"],
- ["DRAWING","SQFTS","Select closed shapes for total sq ft"],
- ["DRAWING","SQFTB","Outer minus inner boundary: border / cove strip area"],
- ["DRAWING","SQFTH","Text height for SQFT and RFT"],
- ["DRAWING","RFT","Select lines and arcs: running feet for cove and profile lights"],
- ["DRAWING","RFTP","Pick points for running feet"],
- ["DRAWING","DIMTIDY","Dimensions on one layer and style, rows evenly spaced"],
- ["DRAWING","PPLOT","Batch plot every sheet to PDF, named by title"],
- ["DRAWING","SSI","Open the Silver Soul Studio panel"],
- ["DRAWING","SSHELP","Every command, explained, inside AutoCAD"]];
-const COL={"ELECTRICAL":"#ff7a8a","FALSE CEILING":"#5fd3ff","FURNITURE":"#e8b76a","DRAWING":"#6fe3b4"};
-const fq=$('#fq'),fl=$('#flist');let cat='';
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function renderF(){
-  const q=fq.value.trim().toLowerCase();
-  const rows=CMDS.filter(([c,k,d])=>(!cat||c===cat)&&(!q||k.toLowerCase().includes(q)||d.toLowerCase().includes(q)||c.toLowerCase().includes(q)));
-  fl.innerHTML=rows.length?rows.map(([c,k,d])=>`<div class="fi" style="--c:${COL[c]}"><code>${k}</code><span><small>${c}</small>${esc(d)}</span></div>`).join('')
-    :'<div class="fempty">No command for that yet. Ask for it on WhatsApp, it might be the next tool.</div>';
-}
-fq.addEventListener('input',renderF);
-$$('.chip').forEach(b=>b.addEventListener('click',()=>{$$('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');cat=b.dataset.cat;renderF()}));
-renderF();
 </script>
 </body>
 </html>
