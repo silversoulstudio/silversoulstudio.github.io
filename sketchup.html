@@ -32,7 +32,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 @media (hover:none){.lift:hover,.pc:hover,.btn:hover{transform:none!important}.btn:active{transform:scale(.97)!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-</head>
+<style>#dot,#ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;opacity:0;transition:opacity .3s;will-change:transform}body.cur #dot,body.cur #ring{opacity:1}#dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#e8b76a}#ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid rgba(232,183,106,.6);transition:width .25s,height .25s,margin .25s,background .25s,opacity .3s}body.hov #ring{width:70px;height:70px;margin:-35px 0 0 -35px;background:rgba(232,183,106,.08)}</style></head>
 <body>
 <div style="background:#07090d;color:#eef1f5;font-family:Inter,system-ui,sans-serif;overflow:hidden">
 
@@ -212,5 +212,6 @@ function draw(){
 draw();
 
 </script>
+<div id="dot"></div><div id="ring"></div><script>(()=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const d=document.getElementById('dot'),r=document.getElementById('ring');let mx=-100,my=-100,rx=-100,ry=-100,on=false;addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(!on){on=true;rx=mx;ry=my;document.body.classList.add('cur')}},{passive:true});document.addEventListener('mouseleave',()=>{document.body.classList.remove('cur');on=false});document.addEventListener('mouseover',e=>document.body.classList.toggle('hov',!!e.target.closest('a,button,summary,.lift')));(function l(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;d.style.transform=`translate3d(${mx}px,${my}px,0)`;r.style.transform=`translate3d(${rx}px,${ry}px,0)`;requestAnimationFrame(l)})()})()</script>
 </body>
 </html>
