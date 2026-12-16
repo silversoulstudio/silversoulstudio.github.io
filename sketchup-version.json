@@ -1,5 +1,5 @@
 {
-    "version":  "2.0.1",
+    "version":  "2.2.0",
     "url":  "https://github.com/silversoulstudio/silversoulstudio.github.io/releases/download/sketchup-plugin/SilverSoulStudio.rbz",
-    "notes":  "What\u0027s new: Bug fixes and improvements."
+    "notes":  "What\u0027s new: New: Curve Pull + Round (push/pull curved edges, Fillet Edges, Round Box) and False Ceiling detail tools."
 }
