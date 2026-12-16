@@ -2,451 +2,198 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Silver Soul Studio · AutoCAD tools for interior designers</title>
-<meta name="description" content="AutoCAD tools for interior designers: 44 commands on one ribbon tab. Switchboards, false ceilings with lux check, elevations and wardrobes from your plan, batch PDF. Free 21-day trial.">
-<meta name="theme-color" content="#07090d">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="description" content="AutoLISP tools for interior designers: switchboards, false ceilings, elevations and schedules in a few clicks. Try every tool free for 21 days.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07090d;--s1:#0c1016;--s2:#10151d;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--tx:#eef1f5;--mu:#8f99a8;--dim:#7c8798;--gold:#e8b76a;--gold2:#ffd9a0;--cyan:#5fd3ff;--ease:cubic-bezier(.2,.8,.2,1);--r:24px}
-*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font:400 17px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}img,video,svg{display:block;max-width:100%}
-.w{max-width:1200px;margin:0 auto;padding:0 24px}
-.mono{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
-.h1,.h2,.h3{font-family:Syne,sans-serif;font-weight:800;letter-spacing:-.02em;margin:0}
-.h1{font-size:clamp(46px,8.4vw,104px);line-height:.95}
-.h2{font-size:clamp(36px,5.6vw,68px);line-height:1}
-.h3{font-size:clamp(24px,2.6vw,30px);line-height:1.1}
-.lead{color:var(--mu);font-size:clamp(17px,1.6vw,20px);max-width:600px}
-.gold{color:var(--gold)}.mu{color:var(--mu)}
-.grad{background:linear-gradient(100deg,#fff 10%,var(--gold2) 45%,var(--gold) 70%,#fff 95%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 9s linear infinite}
-@keyframes shine{to{background-position:-250% 0}}
-section{padding:120px 0;position:relative}
-#free{overflow:hidden}
-.sh{margin-bottom:56px}.sh .h2{margin-top:16px}.sh .lead{margin-top:20px}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:100px;font-weight:600;font-size:16px;cursor:pointer;transition:transform .25s var(--ease),box-shadow .35s var(--ease),background .25s,border-color .25s,color .25s;position:relative;overflow:hidden;white-space:nowrap}
-.btn-g{background:var(--gold);color:#1a1206;box-shadow:0 10px 40px -10px rgba(232,183,106,.55)}
-.btn-g::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
-.btn-g:hover{transform:translateY(-2px);box-shadow:0 18px 50px -10px rgba(232,183,106,.7)}.btn-g:hover::after{transform:translateX(120%)}
-.btn-o{border:1px solid var(--line2);color:var(--tx)}.btn-o:hover{border-color:var(--gold);color:var(--gold2);transform:translateY(-2px)}
-.btn-c{background:var(--cyan);color:#06222e;box-shadow:0 10px 40px -10px rgba(95,211,255,.5)}.btn-c:hover{transform:translateY(-2px)}
-.btn .ar{transition:transform .3s var(--ease)}.btn:hover .ar{transform:translateX(4px)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
-.risk{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--dim);font-size:14px;margin-top:22px}
-.risk span::before{content:"✓ ";color:var(--gold)}
-
-/* nav */
-nav{position:sticky;top:0;z-index:50;background:rgba(7,9,13,.7);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
-nav .w{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
-.logo{font-family:Syne,sans-serif;font-weight:800;letter-spacing:.12em;font-size:15px;display:flex;align-items:center;gap:10px}
-.logo i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--gold),#7a5a2a,var(--gold2),var(--gold));display:inline-block}
-.nl{display:flex;gap:30px;font-size:14px;color:var(--mu)}.nl a:hover{color:var(--tx)}
-nav .btn{min-height:40px;padding:0 18px;font-size:14px}
-
-/* hero */
-header{position:relative;padding:90px 0 70px;overflow:hidden}
-.gridbg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 75%)}
-.orb{position:absolute;border-radius:50%;filter:blur(130px);pointer-events:none}
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:64px;justify-items:center;text-align:center}
-.hero .lead{margin-inline:auto}.hero .ctas,.hero .risk{justify-content:center}
-.hero .win{width:100%;max-width:880px;text-align:left}
-.hero .h1{margin:22px 0 26px}
-.ln{display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.1em}.ln>span{display:inline-block;animation:rise 1.1s var(--ease) both}
-.ln:nth-child(2)>span{animation-delay:.12s}
-@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
-.fi{animation:fade 1s var(--ease) both}
-@keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
-
-/* cad window */
-.win{background:linear-gradient(180deg,#0e131b,#0a0e14);border:1px solid var(--line2);border-radius:20px;box-shadow:0 40px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(232,183,106,.06),0 30px 90px -40px rgba(232,183,106,.35);overflow:hidden;position:relative}
-.wbar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
-.wbar b{width:10px;height:10px;border-radius:50%;background:#2a313c}.wbar em{margin-left:auto;font-style:normal;color:var(--gold)}
-.prompt{margin:14px;padding:12px 14px;border:1px solid rgba(232,183,106,.28);background:rgba(232,183,106,.05);border-radius:12px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.5;min-height:62px;color:#dfe4ea}
-.prompt .cu{display:inline-block;width:7px;height:14px;background:var(--gold);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.plan{padding:0 14px 14px}.plan svg{width:100%;height:auto;max-height:400px;margin:0 auto}
-.plan .d{stroke-dasharray:1;stroke-dashoffset:1}
-.run .d{animation:draw 1.4s var(--ease) forwards}
-.run .d2{animation-delay:.9s}.run .d3{animation-delay:1.6s}.run .d4{animation-delay:2.2s}
+body{margin:0;background:#07090d}
+a{color:#e8b76a;text-decoration:none}a:hover{color:#ffd9a0}
+@keyframes rise{from{transform:translateY(110%)}to{transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
-.plan .p{opacity:0;transform-box:fill-box;transform-origin:center}
-.run .p{animation:pop .5s var(--ease) forwards}
-@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
-.plan .t{opacity:0}.run .t{animation:tf .6s ease forwards}@keyframes tf{to{opacity:1}}
-.badge{position:absolute;right:18px;bottom:18px;background:rgba(7,9,13,.85);border:1px solid rgba(232,183,106,.4);border-radius:12px;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold2);opacity:0;transform:translateY(10px);transition:all .6s var(--ease)}
-.badge.on{opacity:1;transform:none}
-
-/* marquee */
-.marq{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-.marq div{display:flex;gap:44px;width:max-content;animation:marq 40s linear infinite;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.14em;color:var(--dim)}
-.marq span::before{content:"✦  ";color:var(--gold)}
+@keyframes glow{50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes marq{to{transform:translateX(-50%)}}
-
-/* pain rows */
-.rows{display:grid;gap:14px}
-.row{display:grid;grid-template-columns:200px minmax(0,1fr) 40px minmax(0,1fr);gap:24px;align-items:center;padding:26px 28px;border:1px solid var(--line);border-radius:20px;background:var(--s1)}
-.row .tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--dim)}
-.row .tag b{display:block;font-family:Syne,sans-serif;font-size:21px;letter-spacing:0;color:var(--tx);margin-top:6px;font-weight:700}
-.row .old{color:#6b7482;text-decoration:line-through;text-decoration-color:rgba(255,107,107,.55);text-decoration-thickness:1.5px}
-.row .arw{color:var(--gold);font-size:22px;text-align:center}
-.row .new{color:var(--tx)}.row .new b{color:var(--gold2);font-weight:600}
-
-/* proof */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.stat{background:var(--bg);padding:34px 28px}
-.stat .n{font-family:Syne,sans-serif;font-weight:800;font-size:clamp(40px,5vw,60px);line-height:1;letter-spacing:-.03em}
-.stat p{margin:12px 0 0;color:var(--mu);font-size:15px;line-height:1.5}
-.demo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:22px}
-.card{background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:32px;position:relative;overflow:hidden;transition:transform .5s var(--ease),border-color .4s,box-shadow .5s}
-.card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,-20%),rgba(232,183,106,.1),transparent 45%);opacity:0;transition:opacity .4s;pointer-events:none}
-.card:hover::before{opacity:1}
-.lift:hover{transform:translateY(-6px);border-color:rgba(232,183,106,.35);box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
-.vid{padding:0}.vid video{width:100%;aspect-ratio:16/10;object-fit:cover;background:#0a0e14}
-.vid .cap{padding:20px 24px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
-.chat{font-size:15px}
-.bub{border-radius:16px;padding:14px 16px;margin-bottom:12px;line-height:1.55}
-.bub.me{background:rgba(232,183,106,.09);border:1px solid rgba(232,183,106,.25);color:#ece3d4}
-.bub.ai{background:#0b0f15;border:1px solid var(--line);color:var(--mu);font-family:'JetBrains Mono',monospace;font-size:12.5px}
-.bub.ai b{color:#7ee2a8;font-weight:500}
-.icons{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.icons img{width:34px;height:34px;padding:6px;border-radius:9px;background:#e9edf2;image-rendering:auto}
-
-/* offer cards (Pankaj's premium style) */
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.pc{display:flex;flex-direction:column;border-radius:28px;padding:36px;background:var(--s2);border:1px solid rgba(232,183,106,.3)}
-.pc .h3{margin:12px 0 16px;font-size:clamp(26px,2.8vw,32px)}
-.pc ul{list-style:none;padding:0;margin:0 0 26px;color:var(--mu);line-height:1.6;flex:1}.pc li{padding:5px 0}
-.pc .b{display:flex;gap:12px;flex-wrap:wrap}
-.pc .spec{color:var(--dim);font-size:13px;margin:18px 0 0}
-.pc.feat{border-color:rgba(232,183,106,.6);box-shadow:0 30px 80px -30px rgba(232,183,106,.28);background:linear-gradient(180deg,rgba(232,183,106,.08),var(--s2) 40%)}
-.pc.cy{border-color:rgba(95,211,255,.3)}.pc.cy .mono{color:var(--cyan)}
-.ribbon{position:absolute;top:22px;right:22px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.16em;padding:6px 10px;border-radius:100px;background:var(--gold);color:#1a1206;font-weight:500}
-.ribbon+.mono{padding-right:96px}
-.was{color:var(--dim);text-decoration:line-through;font-size:.9em}
-
-/* capabilities */
-.caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.cap{padding:26px;border-radius:20px}
-.cap svg{width:28px;height:28px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:18px}
-.cap h4{margin:0 0 8px;font-size:17px;font-weight:600}.cap p{margin:0;color:var(--mu);font-size:14.5px;line-height:1.55}
-.kits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
-.kit .h3{margin:12px 0 10px}.kit p{color:var(--mu);margin:0 0 22px}
-.kit .lk{display:inline-flex;gap:8px;color:var(--gold);font-weight:600}.kit.cy .lk,.kit.cy .mono{color:var(--cyan)}
-.kit .lk:hover{color:var(--gold2)}
-
-/* pricing */
-.offer{display:inline-flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:var(--gold);background:rgba(232,183,106,.08);border:1px solid rgba(232,183,106,.3);padding:10px 16px;border-radius:100px;margin-bottom:40px}
-.offer .cd{color:var(--tx)}
-.aibar{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:26px 32px;border-radius:24px;border:1px dashed rgba(232,183,106,.35)}
-.aibar p{margin:4px 0 0;color:var(--mu);font-size:15px}
-.howbuy{color:var(--dim);font-size:14px;margin-top:22px;text-align:center}
-
-/* faq */
-.faq{max-width:840px}
-details{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:24px 0;font-size:clamp(17px,1.8vw,20px);font-weight:500}
-summary::-webkit-details-marker{display:none}
-summary i{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);position:relative;transition:transform .4s var(--ease),border-color .3s}
-summary i::before,summary i::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.5px;background:var(--gold);transform:translate(-50%,-50%)}
-summary i::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .4s var(--ease)}
-details[open] summary i{transform:rotate(180deg);border-color:var(--gold)}details[open] summary i::after{transform:translate(-50%,-50%) rotate(0)}
-.ans{overflow:hidden;color:var(--mu);padding:0 50px 24px 0;margin-top:-6px}
-
-/* final */
-.final{text-align:center;padding:140px 0;overflow:hidden}
-.final .h2{font-size:clamp(40px,7vw,92px)}
-.final .ctas{justify-content:center}
-footer{border-top:1px solid var(--line);padding:36px 0 40px;color:var(--dim);font-size:14px}
-footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer a:hover{color:var(--gold)}
-
-/* reveal */
-.rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
-.rv.in{opacity:1;transform:none}
-
-/* mobile sticky cta */
-.mcta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;border-radius:100px;background:rgba(16,21,29,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(232,183,106,.3);box-shadow:0 20px 50px rgba(0,0,0,.6);transform:translateY(140%);transition:transform .5s var(--ease)}
-.mcta.on{transform:none}.mcta small{font-size:13px;color:var(--mu);line-height:1.3}.mcta small b{color:var(--tx);display:block;font-size:14px}
-.mcta .btn{min-height:44px;padding:0 20px;font-size:15px}
-
-/* cursor (kept from live site) */
-#dot,#ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;opacity:0;transition:opacity .3s;will-change:transform}
-body.cur #dot,body.cur #ring{opacity:1}
-#dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#e8b76a}
-#ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid rgba(232,183,106,.6);transition:width .25s,height .25s,margin .25s,background .25s,opacity .3s}
-body.hov #ring{width:70px;height:70px;margin:-35px 0 0 -35px;background:rgba(232,183,106,.08)}
-
-@media (max-width:980px){
- .hero{gap:48px}
- .caps{grid-template-columns:repeat(2,minmax(0,1fr))}
- .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
- .demo{grid-template-columns:minmax(0,1fr)}
- .row{grid-template-columns:minmax(0,1fr);gap:8px}.row .arw{display:none}
- .row .new::before{content:"→ ";color:var(--gold)}
- .nl{display:none}
-}
-@media (max-width:760px){
- body{font-size:16px}
- section{padding:84px 0}.sh{margin-bottom:40px}
- header{padding:56px 0 48px}
- .w{padding:0 20px}
- .g2,.kits{grid-template-columns:minmax(0,1fr)}
- .pc{padding:28px 24px}.card{padding:26px 22px}.cap{padding:22px}
- .ctas .btn{flex:1 1 100%}
- .pc .b .btn{flex:1 1 auto}
- .stat{padding:26px 20px}
- .mcta{display:flex}
- .final{padding:100px 0 130px}
- footer{padding-bottom:110px}
- .ans{padding-right:0}
- .offer{border-radius:18px}
-}
-@media (max-width:420px){.caps{grid-template-columns:minmax(0,1fr)}nav .btn{display:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.plan .d{stroke-dashoffset:0}.plan .p,.plan .t{opacity:1}}
-</style>
-<style>
-.hero2{position:relative;text-align:center;display:grid;justify-items:center;gap:60px}
-.hero2 .lead{margin-inline:auto}.hero2 .ctas,.hero2 .risk{justify-content:center}
-.hero2 .win{width:100%;max-width:960px;text-align:left}
-.spec2{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;margin-top:18px}
-/* ribbon mock */
-.rtabs{display:flex;gap:22px;padding:12px 18px 0;font-size:13px;color:var(--dim);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
-.rtabs span{padding-bottom:10px}.rtabs .on{color:var(--gold2);border-bottom:2px solid var(--gold)}
-.rpanels{display:flex;gap:0;overflow-x:auto;padding:16px 8px 8px;scrollbar-width:none}.rpanels::-webkit-scrollbar{display:none}
-.rp{flex:none;padding:0 14px;border-right:1px solid var(--line)}.rp:last-child{border:0}
-.rp .ic{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:8px}
-.rp img{width:36px;height:36px;padding:6px;border-radius:9px;background:#e9edf2;opacity:0;transform:translateY(8px) scale(.8);animation:icon .6s var(--ease) forwards}
-@keyframes icon{to{opacity:1;transform:none}}
-.rp .pn{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--dim);text-align:center;margin-top:10px}
-.cmdl{margin:6px 14px 14px;padding:12px 14px;border-radius:12px;background:#0b0f15;border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:13px;color:#dfe4ea;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.cmdl .ok{color:#7ee2a8;opacity:0;transition:opacity .4s}.cmdl .ok.on{opacity:1}
-.cu{display:inline-block;width:7px;height:14px;background:var(--gold);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
-/* collections */
-.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.col .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:10px;box-shadow:0 0 18px currentColor}
-.col h3{margin:14px 0 18px;font-family:Syne,sans-serif;font-size:24px;font-weight:800}
-.col dl{margin:0;display:grid;gap:12px}.col dt{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--tx)}.col dd{margin:2px 0 0;color:var(--mu);font-size:14px;line-height:1.5}
-/* finder */
-.fbox{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:16px;padding:4px 18px;background:var(--s1);transition:border-color .3s,box-shadow .3s}
-.fbox:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(232,183,106,.12)}
-.fbox svg{width:20px;height:20px;stroke:var(--dim);fill:none;stroke-width:2;flex:none}
-.fbox input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font:500 17px Inter,sans-serif;height:52px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 26px}
-.chip{font:500 14px Inter,sans-serif;padding:9px 16px;border-radius:100px;border:1px solid var(--line2);background:transparent;color:var(--tx);cursor:pointer;transition:all .25s var(--ease)}
-.chip:hover{border-color:var(--gold)}.chip.on{border-color:var(--gold);background:rgba(232,183,106,.12);color:var(--gold2)}
-.cy .chip.on,.chip.c.on{border-color:var(--cyan);background:rgba(95,211,255,.12);color:#bfeeff}
-.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.fi2{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--s1);animation:fade .5s var(--ease) both}
-.fi2 b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:14px;min-width:84px}
-.fi2 span{color:var(--mu);font-size:15px;line-height:1.5}
-.fi2 small{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;margin-top:4px}
-.fcount{color:var(--dim);font-size:14px;margin-top:18px}
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.step .n{font-family:Syne,sans-serif;font-weight:800;font-size:56px;line-height:1;background:linear-gradient(180deg,var(--gold2),rgba(232,183,106,.15));-webkit-background-clip:text;background-clip:text;color:transparent}
-.step h3{font-family:Syne,sans-serif;font-size:22px;margin:16px 0 8px}.step p{margin:0;color:var(--mu);font-size:15px}
-.step code{font-family:'JetBrains Mono',monospace;color:var(--gold2);font-size:.92em}
-/* features */
-.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.feats.f2{grid-template-columns:repeat(2,minmax(0,1fr))}
-/* picker */
-.pick{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
-#picker svg{width:100%;height:auto;margin-top:8px;display:block}
-.pres{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-family:'JetBrains Mono',monospace;font-size:13px;margin-top:14px}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes dash{to{stroke-dashoffset:-22}}
-@keyframes glow{50%{opacity:.55}}
-.final .spec2{margin-top:26px}
-@media (max-width:980px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:minmax(0,1fr)}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:760px){.cols,.fgrid,.steps,.feats,.feats.f2{grid-template-columns:minmax(0,1fr)}.hero2{gap:44px}.step .n{font-size:44px}.wbar em{display:none}.wbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rtabs span:nth-child(n+2):not(.on){display:none}}
+@keyframes drift{50%{transform:translate(60px,-40px) scale(1.15)}}
+@keyframes shine{to{background-position:300% 0}}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes snap{0%,20%{transform:translate(-60px,40px);opacity:0}45%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+.lift{transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .4s}.lift:hover{transform:translateY(-10px);border-color:rgba(232,183,106,.6)!important}
+.btn{transition:transform .25s,box-shadow .25s}.btn:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(232,183,106,.35)}
+.rb{transition:transform .25s,background .25s}.rb:hover{transform:translateY(-4px);background:rgba(232,183,106,.14)!important}
+.chip{cursor:pointer;transition:all .25s}
+details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}details[open] .pl{transform:rotate(45deg)}
+@media (max-width:820px){.g2{grid-template-columns:minmax(0,1fr)!important}.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.g3{grid-template-columns:minmax(0,1fr)!important}nav>div{flex-wrap:wrap!important;row-gap:10px!important;padding:14px 18px 12px!important}nav>div>a:first-child{font-size:12px!important;letter-spacing:.05em!important;gap:8px!important}nav>div>a:first-child svg{width:28px;height:28px}nav>div>a.btn{padding:9px 14px!important;font-size:13px!important}.nl{order:3;width:100%;overflow-x:auto;gap:22px!important;font-size:13px!important;white-space:nowrap;scrollbar-width:none;padding-top:4px}.nl::-webkit-scrollbar{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<nav>
- <div class="w">
-  <a class="logo" href="index.html"><i></i>SILVER SOUL STUDIO</a>
-  <div class="nl"><a href="#collections">Collections</a><a href="#commands">Commands</a><a href="#install">Install</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="sketchup.html">SketchUp</a></div>
-  <a class="btn btn-g" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip">Free trial ↓</a>
- </div>
-</nav>
+<div style="background:#07090d;color:#eef1f5;font-family:Inter,system-ui,sans-serif;overflow:hidden">
 
-<header>
- <div class="gridbg" aria-hidden="true"></div>
- <div class="orb" aria-hidden="true" style="width:560px;height:560px;background:#e8b76a;opacity:.15;top:-180px;left:50%;transform:translateX(-50%)"></div>
- <div class="w hero2">
-  <div>
-   <div class="mono fi">AutoCAD 2018+ · 44 commands · one ribbon tab</div>
-   <h1 class="h1" style="margin:22px 0 26px"><span class="ln"><span>Working drawings,</span></span><span class="ln"><span class="grad">on autopilot.</span></span></h1>
-   <p class="lead fi" style="animation-delay:.3s">Switchboards that find their own wall. False ceilings with a lux check. Elevations that draw themselves from your plan. Made by an interior designer, on real Mumbai flats.</p>
-   <div class="ctas fi" style="animation-delay:.45s">
-    <a class="btn btn-g" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip">Try free for 21 days <span class="ar">↓</span></a>
-    <a class="btn btn-o" href="#commands">Find a command</a>
-   </div>
-   <div class="risk fi" style="animation-delay:.6s"><span>21 days, every tool</span><span>No card</span><span>No installer</span></div>
-  </div>
-  <div class="win fi" id="ribbon" style="animation-delay:.35s" aria-label="The Silver Soul Studio ribbon tab in AutoCAD">
-   <div class="wbar"><b></b><b></b><b></b><span style="margin-left:10px">AutoCAD · 3BHK-Andheri.dwg</span><em>● 44 commands</em></div>
-   <div class="rtabs"><span>Home</span><span>Insert</span><span>Annotate</span><span>View</span><span>Output</span><span class="on">Silver Soul Studio</span></div>
-   <div class="rpanels"><div class="rp"><div class="ic"><img src="img/ribbon/SS_SB_32.png" alt="SB" title="SB" style="animation-delay:0.50s"><img src="img/ribbon/SS_SBE_32.png" alt="SBE" title="SBE" style="animation-delay:0.55s"><img src="img/ribbon/SS_SBR_32.png" alt="SBR" title="SBR" style="animation-delay:0.60s"><img src="img/ribbon/SS_SBS_32.png" alt="SBS" title="SBS" style="animation-delay:0.65s"><img src="img/ribbon/SS_SBEL_32.png" alt="SBEL" title="SBEL" style="animation-delay:0.70s"><img src="img/ribbon/SS_SBELALL_32.png" alt="SBELALL" title="SBELALL" style="animation-delay:0.75s"><img src="img/ribbon/SS_LP_32.png" alt="LP" title="LP" style="animation-delay:0.80s"><img src="img/ribbon/SS_ECHECK_32.png" alt="ECHECK" title="ECHECK" style="animation-delay:0.85s"></div><div class="pn">ELECTRICAL</div></div><div class="rp"><div class="ic"><img src="img/ribbon/SS_FCM_32.png" alt="FCM" title="FCM" style="animation-delay:0.90s"><img src="img/ribbon/SS_FCWAVE_32.png" alt="FCWAVE" title="FCWAVE" style="animation-delay:0.95s"><img src="img/ribbon/SS_FCHATCH_32.png" alt="FCHATCH" title="FCHATCH" style="animation-delay:1.00s"><img src="img/ribbon/SS_FCSEC_32.png" alt="FCSEC" title="FCSEC" style="animation-delay:1.05s"><img src="img/ribbon/SS_FCLEG_32.png" alt="FCLEG" title="FCLEG" style="animation-delay:1.10s"><img src="img/ribbon/SS_FCBOQ_32.png" alt="FCBOQ" title="FCBOQ" style="animation-delay:1.15s"></div><div class="pn">FALSE CEILING</div></div><div class="rp"><div class="ic"><img src="img/ribbon/SS_UNIT_32.png" alt="UNIT" title="UNIT" style="animation-delay:1.20s"><img src="img/ribbon/SS_UNITE_32.png" alt="UNITE" title="UNITE" style="animation-delay:1.25s"><img src="img/ribbon/SS_UNITALL_32.png" alt="UNITALL" title="UNITALL" style="animation-delay:1.30s"><img src="img/ribbon/SS_WDLOFT_32.png" alt="WDLOFT" title="WDLOFT" style="animation-delay:1.35s"><img src="img/ribbon/SS_WDMARK_32.png" alt="WDMARK" title="WDMARK" style="animation-delay:1.40s"><img src="img/ribbon/SS_WALLTRIM_32.png" alt="WALLTRIM" title="WALLTRIM" style="animation-delay:1.45s"></div><div class="pn">FURNITURE</div></div><div class="rp"><div class="ic"><img src="img/ribbon/SS_EIX_32.png" alt="EIX" title="EIX" style="animation-delay:1.50s"><img src="img/ribbon/SS_RINDEX_32.png" alt="RINDEX" title="RINDEX" style="animation-delay:1.55s"><img src="img/ribbon/SS_ZONE_32.png" alt="ZONE" title="ZONE" style="animation-delay:1.60s"><img src="img/ribbon/SS_DIMTIDY_32.png" alt="DIMTIDY" title="DIMTIDY" style="animation-delay:1.65s"><img src="img/ribbon/SS_PPLOT_32.png" alt="PPLOT" title="PPLOT" style="animation-delay:1.70s"><img src="img/ribbon/SS_SSHELP_32.png" alt="SSHELP" title="SSHELP" style="animation-delay:1.75s"></div><div class="pn">DRAWING</div></div></div>
-   <div class="cmdl" aria-hidden="true"><span id="cmdt">Command: <span class="cu"></span></span><span class="ok" id="cmdok"></span></div>
-  </div>
- </div>
-</header>
+<nav style="position:sticky;top:0;z-index:20;background:rgba(7,9,13,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)">
+<div style="max-width:1240px;margin:0 auto;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px">
+<a href="index.html" style="display:flex;align-items:center;gap:12px;color:#eef1f5;font-family:Syne,sans-serif;font-weight:800;letter-spacing:.08em;font-size:15px"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#e8b76a" stroke-width="1.2" stroke-dasharray="4 3" style="transform-origin:20px 20px;animation:spin 14s linear infinite"></circle><text x="20" y="25" text-anchor="middle" font-family="Syne" font-weight="800" font-size="13" fill="#e8b76a">SS</text></svg>SILVER SOUL STUDIO</a>
+<div class="nl" style="display:flex;gap:30px;font-size:14px"><a href="#collections" style="color:#8a94a3">Collections</a><a href="#commands" style="color:#8a94a3">Commands</a><a href="#install" style="color:#8a94a3">Install</a><a href="#faq" style="color:#8a94a3">FAQ</a><a href="sketchup.html" style="color:#8a94a3">SketchUp tools</a></div>
+<a class="btn" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip" style="background:#e8b76a;color:#1a1206;padding:11px 20px;border-radius:100px;font-weight:600;font-size:14px">Free trial ↓</a>
+</div></nav>
 
-<div class="marq" aria-hidden="true"><div><span>SB</span><span>FCM</span><span>EIX</span><span>UNIT</span><span>ECHECK</span><span>SBELALL</span><span>WDLOFT</span><span>FCBOQ</span><span>RINDEX</span><span>PPLOT</span><span>LP</span><span>FCWAVE</span><span>SQFT</span><span>SB</span><span>FCM</span><span>EIX</span><span>UNIT</span><span>ECHECK</span><span>SBELALL</span><span>WDLOFT</span><span>FCBOQ</span><span>RINDEX</span><span>PPLOT</span><span>LP</span><span>FCWAVE</span><span>SQFT</span></div></div>
+<header style="position:relative;padding:110px 28px 100px">
+<div aria-hidden="true" style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px"></div>
+<div aria-hidden="true" style="position:absolute;width:520px;height:520px;border-radius:50%;background:#e8b76a;filter:blur(150px);opacity:.18;top:-140px;right:-60px;animation:drift 14s ease-in-out infinite"></div>
+<div aria-hidden="true" style="position:absolute;width:400px;height:400px;border-radius:50%;background:#ff7a8a;filter:blur(140px);opacity:.1;bottom:-160px;left:-100px;animation:drift 18s ease-in-out infinite reverse"></div>
+<div class="g2" style="position:relative;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center">
+<div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#e8b76a;animation:fade .8s both">AUTOCAD 2018+ · 44 COMMANDS · ONE RIBBON TAB</div>
+<h1 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(52px,7.4vw,104px);line-height:.98;letter-spacing:-.03em;margin:22px 0 0">
+<span style="display:block;overflow:hidden"><span style="display:block;animation:rise 1s cubic-bezier(.2,.8,.2,1) both">Working drawings,</span></span>
+<span style="display:block;overflow:hidden"><span style="display:block;animation:rise 1s .15s cubic-bezier(.2,.8,.2,1) both,shine 6s linear infinite;background:linear-gradient(90deg,#e8b76a,#ffd9a0,#ff7a8a,#e8b76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent">on autopilot.</span></span></h1>
+<p style="font-size:18px;line-height:1.65;color:#8a94a3;max-width:520px;margin:28px 0 0;animation:fade 1s .5s both">Switchboards that find their own wall. False ceilings with a lux check. Elevations that draw themselves from your plan. Made by an interior designer, on real Mumbai flats.</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:36px;animation:fade 1s .7s both">
+<a class="btn" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip" style="background:#e8b76a;color:#1a1206;padding:16px 28px;border-radius:100px;font-weight:600">Try free for 21 days ↓</a>
+<a class="btn" href="#commands" style="border:1px solid rgba(255,255,255,.16);color:#eef1f5;padding:16px 28px;border-radius:100px">Find a command</a>
+</div></div>
+<div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:30px;padding:30px;animation:float 7s ease-in-out infinite">
+<div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:12px;color:#8a94a3"><span>Command: <b style="color:#e8b76a">SB</b></span><span style="color:#6fe3b4">● SNAPPED</span></div>
+<svg viewBox="0 0 440 300" role="img" aria-label="Switchboard tags snapping onto walls with heights and elevation codes" style="width:100%;height:auto;margin-top:12px">
+<path d="M30 270 H410 V30 H30 Z M220 30 V120 M220 170 V270 M30 160 H130" fill="none" stroke="#eef1f5" stroke-width="5" stroke-dasharray="1700" stroke-dashoffset="1700" style="animation:draw 2s .3s ease forwards"></path>
+<g style="animation:snap 4s 1.6s infinite"><rect x="398" y="90" width="12" height="36" rx="2" fill="#ff7a8a"></rect><text x="390" y="84" text-anchor="end" font-size="12" fill="#eef1f5" font-family="JetBrains Mono">SB-3 · 13-B · +1350</text></g>
+<g style="animation:snap 4s 2.4s infinite"><rect x="30" y="200" width="12" height="36" rx="2" fill="#ff7a8a"></rect><text x="50" y="222" font-size="12" fill="#eef1f5" font-family="JetBrains Mono">SB-1 · 1-A · +750</text></g>
+<g style="animation:pop .6s 3s both"><circle cx="120" cy="90" r="22" fill="none" stroke="#e8b76a" stroke-width="1.5"></circle><text x="120" y="94" text-anchor="middle" font-size="11" fill="#e8b76a" font-family="JetBrains Mono">5-B</text></g>
+<text x="315" y="200" text-anchor="middle" fill="#8a94a3" font-size="12" font-family="JetBrains Mono" letter-spacing="2">MASTER BEDROOM</text><text x="120" y="230" text-anchor="middle" fill="#8a94a3" font-size="12" font-family="JetBrains Mono" letter-spacing="2">LIVING</text>
+</svg></div>
+</div></header>
 
-<section id="collections">
- <div class="w">
-  <div class="sh rv"><div class="mono">The collections</div><h2 class="h2">Your whole drawing set,<br><span class="mu">covered.</span></h2><p class="lead">Four groups on one ribbon tab. It loads itself in every drawing; hover any button to see what it does.</p></div>
-  <div class="cols"><div class="card col lift rv" style="--d:0.00s"><span class="mono" style="color:#ff7a8a"><span class="dot" style="background:#ff7a8a;color:#ff7a8a"></span>16 commands</span><h3>Electrical</h3><dl><div><dt>SB</dt><dd>Click near a wall: switchboard tag snaps on, named from its elevation marker</dd></div><div><dt>SBS</dt><dd>Switchboard schedule with New / Relocated / Existing totals</dd></div><div><dt>LP</dt><dd>Light, fan, spot, wall light and smoke detector points</dd></div><div><dt>ECHECK</dt><dd>Checks every room: missing boards, wrong heights, no 15A</dd></div><div><dt>SBELALL</dt><dd>Redraw every switchboard on its elevation</dd></div></dl></div><div class="card col lift rv" style="--d:0.06s"><span class="mono" style="color:#5fd3ff"><span class="dot" style="background:#5fd3ff;color:#5fd3ff"></span>8 commands</span><h3>False Ceiling</h3><dl><div><dt>FCM</dt><dd>False ceiling maker: levels, hatch, cove, lights, fan, lux check</dd></div><div><dt>FCWAVE</dt><dd>Organic, wavy cove ceiling shape</dd></div><div><dt>FCHATCH</dt><dd>Hatch every ceiling area from its LVL tag</dd></div><div><dt>FCSEC</dt><dd>False ceiling section details</dd></div><div><dt>FCBOQ</dt><dd>Quantity table: room, drop, sq ft, cove rft, lights</dd></div></dl></div><div class="card col lift rv" style="--d:0.12s"><span class="mono" style="color:#e8b76a"><span class="dot" style="background:#e8b76a;color:#e8b76a"></span>7 commands</span><h3>Furniture</h3><dl><div><dt>UNIT</dt><dd>Wardrobe, loft, TV unit or table in plan, drawn on its elevation</dd></div><div><dt>UNITALL</dt><dd>Redraw all units after the plan changes</dd></div><div><dt>WDLOFT</dt><dd>Wardrobe and loft elevation maker</dd></div><div><dt>WALLTRIM</dt><dd>Wall trim and moulding panels</dd></div><div><dt>RAFTER</dt><dd>Wooden rafters on a ceiling or wall</dd></div></dl></div><div class="card col lift rv" style="--d:0.18s"><span class="mono" style="color:#6fe3b4"><span class="dot" style="background:#6fe3b4;color:#6fe3b4"></span>13 commands</span><h3>Drawing</h3><dl><div><dt>EIX</dt><dd>Elevation index: one marker per room, every wall numbered</dd></div><div><dt>ELEV</dt><dd>Click a room: all 4 walls drawn as captioned elevations</dd></div><div><dt>RINDEX</dt><dd>Room tags with size and area, plus a room index</dd></div><div><dt>SQFT</dt><dd>Click inside any area: sq ft written there</dd></div><div><dt>PPLOT</dt><dd>Batch plot every sheet to PDF, named by title</dd></div></dl></div></div>
- </div>
-</section>
+<div style="border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);padding:22px 0;overflow:hidden">
+<div style="display:flex;width:max-content;animation:marq 34s linear infinite;font-family:Syne,sans-serif;font-weight:800;font-size:30px;color:rgba(238,241,245,.18)">
+<span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>SB</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FCM</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>EIX</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>UNIT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>ECHECK</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>SBELALL</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>WDLOFT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FCBOQ</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>RINDEX</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>PPLOT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>LP</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FCWAVE</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>SQFT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>SB</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FCM</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>EIX</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>UNIT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>ECHECK</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>SBELALL</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>WDLOFT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FCBOQ</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>RINDEX</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>PPLOT</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>LP</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>FCWAVE</span><span style="padding:0 30px;white-space:nowrap"><span style="color:#e8b76a;margin-right:30px">✦</span>SQFT</span>
+</div></div>
 
-<section id="commands" style="padding-top:40px">
- <div class="w">
-  <div class="sh rv"><div class="mono">Command finder</div><h2 class="h2">Every command,<br><span class="grad">one search away.</span></h2></div>
-  <div class="rv">
-   <label class="fbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cq" type="search" placeholder="Type what you want to draw: ceiling, wardrobe, sq ft…" aria-label="Search commands"></label>
-   <div class="chips" id="fcats"></div>
-   <div class="fgrid" id="fgrid"></div>
-   <p class="fcount" id="fcount"></p>
-  </div>
- </div>
-</section>
+<section id="collections" style="padding:120px 28px">
+<div style="max-width:1240px;margin:0 auto">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#e8b76a">THE COLLECTIONS</div>
+<h2 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(40px,5vw,64px);line-height:1;margin:18px 0 50px">Your whole drawing set, covered.</h2>
+<div class="g4" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px">
+<div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px 24px;position:relative;overflow:hidden;animation:fade .8s 0s both">
+<div aria-hidden="true" style="position:absolute;width:160px;height:160px;border-radius:50%;background:#ff7a8a;filter:blur(70px);opacity:.25;right:-60px;top:-60px;animation:glow 5s infinite"></div>
+<div style="width:46px;height:46px;border-radius:14px;background:#ff7a8a26;display:grid;place-items:center;font-family:Syne,sans-serif;font-weight:800;color:#ff7a8a">EL</div>
+<h3 style="font-family:Syne,sans-serif;font-size:24px;margin:20px 0 12px">Electrical</h3>
+<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#ff7a8a;min-width:70px;font-size:12px">SB</code>Click near a wall</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#ff7a8a;min-width:70px;font-size:12px">SBE</code>Edit a placed switchboard</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#ff7a8a;min-width:70px;font-size:12px">SBR</code>Renumber all switchboards room by room</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#ff7a8a;min-width:70px;font-size:12px">SBS</code>Switchboard schedule with New / Relocated / Existing totals</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#ff7a8a;min-width:70px;font-size:12px">SBEL</code>Draw switchboard plates on one elevation</div>
+</div><div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px 24px;position:relative;overflow:hidden;animation:fade .8s 0.12s both">
+<div aria-hidden="true" style="position:absolute;width:160px;height:160px;border-radius:50%;background:#5fd3ff;filter:blur(70px);opacity:.25;right:-60px;top:-60px;animation:glow 5s infinite"></div>
+<div style="width:46px;height:46px;border-radius:14px;background:#5fd3ff26;display:grid;place-items:center;font-family:Syne,sans-serif;font-weight:800;color:#5fd3ff">FC</div>
+<h3 style="font-family:Syne,sans-serif;font-size:24px;margin:20px 0 12px">False Ceiling</h3>
+<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#5fd3ff;min-width:70px;font-size:12px">FCM</code>False ceiling maker</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#5fd3ff;min-width:70px;font-size:12px">FCWAVE</code>Organic</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#5fd3ff;min-width:70px;font-size:12px">FCHATCH</code>Hatch every ceiling area from its LVL tag</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#5fd3ff;min-width:70px;font-size:12px">FCSEC</code>False ceiling section details</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#5fd3ff;min-width:70px;font-size:12px">FCLEG</code>Legend box from the levels used</div>
+</div><div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px 24px;position:relative;overflow:hidden;animation:fade .8s 0.24s both">
+<div aria-hidden="true" style="position:absolute;width:160px;height:160px;border-radius:50%;background:#e8b76a;filter:blur(70px);opacity:.25;right:-60px;top:-60px;animation:glow 5s infinite"></div>
+<div style="width:46px;height:46px;border-radius:14px;background:#e8b76a26;display:grid;place-items:center;font-family:Syne,sans-serif;font-weight:800;color:#e8b76a">UN</div>
+<h3 style="font-family:Syne,sans-serif;font-size:24px;margin:20px 0 12px">Furniture</h3>
+<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#e8b76a;min-width:70px;font-size:12px">UNIT</code>Wardrobe</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#e8b76a;min-width:70px;font-size:12px">UNITE</code>Edit a placed unit</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#e8b76a;min-width:70px;font-size:12px">UNITALL</code>Redraw all units after the plan changes</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#e8b76a;min-width:70px;font-size:12px">WDLOFT</code>Wardrobe and loft elevation maker</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#e8b76a;min-width:70px;font-size:12px">WDMARK</code>Wardrobe marker / tag</div>
+</div><div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px 24px;position:relative;overflow:hidden;animation:fade .8s 0.36s both">
+<div aria-hidden="true" style="position:absolute;width:160px;height:160px;border-radius:50%;background:#6fe3b4;filter:blur(70px);opacity:.25;right:-60px;top:-60px;animation:glow 5s infinite"></div>
+<div style="width:46px;height:46px;border-radius:14px;background:#6fe3b426;display:grid;place-items:center;font-family:Syne,sans-serif;font-weight:800;color:#6fe3b4">DW</div>
+<h3 style="font-family:Syne,sans-serif;font-size:24px;margin:20px 0 12px">Drawing</h3>
+<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#6fe3b4;min-width:70px;font-size:12px">EIX</code>Elevation index</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#6fe3b4;min-width:70px;font-size:12px">ELEV</code>Click a room</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#6fe3b4;min-width:70px;font-size:12px">RINDEX</code>Room tags with size and area</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#6fe3b4;min-width:70px;font-size:12px">SQFT</code>Click inside any area</div><div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;color:#8a94a3"><code style="font-family:'JetBrains Mono',monospace;color:#6fe3b4;min-width:70px;font-size:12px">SQFTS</code>Total sq ft of selected shapes</div>
+</div>
+</div></div></section>
 
-<section id="install">
- <div class="w">
-  <div class="sh rv"><div class="mono">Install</div><h2 class="h2">Ready in<br><span class="grad">three steps.</span></h2></div>
-  <div class="steps">
-   <div class="card step lift rv"><div class="n">01</div><h3>Download</h3><p>Unzip the trial pack to <code>C:\SilverSoulStudio</code></p></div>
-   <div class="card step lift rv" style="--d:.08s"><div class="n">02</div><h3>Load once</h3><p>Type <code>APPLOAD</code> in AutoCAD and pick <code>SilverSoulStudio.fas</code></p></div>
-   <div class="card step lift rv" style="--d:.16s"><div class="n">03</div><h3>Draw</h3><p>Click the Silver Soul Studio ribbon tab, or type <code>SSHELP</code> for every command.</p></div>
-  </div>
- </div>
-</section>
+<section id="ribbon" style="padding:0 28px 120px">
+<div style="max-width:1240px;margin:0 auto;background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:30px;padding:30px;overflow-x:auto">
+<div style="display:flex;gap:22px;font-size:13px;color:#8a94a3;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:12px"><span>Home</span><span>Insert</span><span>Annotate</span><span>View</span><span>Output</span><b style="color:#e8b76a;border-bottom:2px solid #e8b76a;padding-bottom:10px;margin-bottom:-14px">Silver Soul Studio</b></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0s both">SB</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.03s both">SBE</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.06s both">SBR</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.09s both">SBS</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.12s both">SBEL</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.15s both">SBELALL</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.18s both">SBSET</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.21s both">ZONE</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.24s both">LP</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.27s both">LPS</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.3s both">ECHECK</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.32999999999999996s both">EPT</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.36s both">SBP</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.39s both">SBT</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.42s both">ELOOP</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ff7a8a;animation:pop .4s 0.44999999999999996s both">ELEG</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#5fd3ff;animation:pop .4s 0.48s both">FCM</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#5fd3ff;animation:pop .4s 0.51s both">FCWAVE</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#5fd3ff;animation:pop .4s 0.54s both">FCHATCH</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#5fd3ff;animation:pop .4s 0.57s both">FCSEC</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#5fd3ff;animation:pop .4s 0.6s both">FCLEG</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#5fd3ff;animation:pop .4s 0.63s both">FCBOQ</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#5fd3ff;animation:pop .4s 0.6599999999999999s both">SLEG</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#5fd3ff;animation:pop .4s 0.69s both">FCMCLR</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#e8b76a;animation:pop .4s 0.72s both">UNIT</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#e8b76a;animation:pop .4s 0.75s both">UNITE</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#e8b76a;animation:pop .4s 0.78s both">UNITALL</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#e8b76a;animation:pop .4s 0.8099999999999999s both">WDLOFT</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#e8b76a;animation:pop .4s 0.84s both">WDMARK</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#e8b76a;animation:pop .4s 0.87s both">WALLTRIM</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#e8b76a;animation:pop .4s 0.8999999999999999s both">RAFTER</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 0.9299999999999999s both">EIX</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 0.96s both">ELEV</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 0.99s both">RINDEX</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 1.02s both">SQFT</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 1.05s both">SQFTS</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 1.08s both">SQFTB</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 1.1099999999999999s both">SQFTH</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 1.14s both">RFT</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 1.17s both">RFTP</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 1.2s both">DIMTIDY</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 1.23s both">PPLOT</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 1.26s both">SSI</span><span class="rb" style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#6fe3b4;animation:pop .4s 1.29s both">SSHELP</span></div>
+<p style="color:#8a94a3;margin:20px 0 0;font-size:14px">Your own Silver Soul Studio tab in AutoCAD. One tab loads itself in every drawing; hover any button to see what it does.</p>
+</div></section>
 
-<!-- PRICING -->
-<section id="pricing">
- <div class="w">
-  <div class="sh rv"><div class="mono">Pricing</div><h2 class="h2">Pay once.<br><span class="grad">Updated forever.</span></h2><p class="lead">No subscription. One payment, lifetime use and every future update. Less than one month of SketchUp Pro.</p></div>
-  <div class="offer rv"><span>Launch offer · up to 67% off till 31 Jan 2027</span><span class="cd" id="cd"></span><span>Students: extra 50% off</span></div>
-  <div class="g2">
-   <div class="pc lift rv">
-    <div class="mono">AutoCAD tools · ₹1,999 one-time</div>
-    <h3 class="h3">Your drawing set, on autopilot.</h3>
-    <ul><li>⏱ Hours of drafting → minutes</li><li>🏠 False ceiling, switchboards, elevations in clicks</li><li>🖨 40 sheets to PDF in 1 click</li><li>🧩 44 commands on one ribbon tab</li></ul>
-    <div class="b"><a class="btn btn-g" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip">Try free for 21 days</a><a class="btn btn-o" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20to%20buy%20the%20Silver%20Soul%20Studio%20AutoCAD%20tools%20%28%E2%82%B91%2C999%2C%20one-time%2C%20lifetime%20updates%29" target="_blank" rel="noopener">Buy · ₹1,999</a></div>
-    <p class="spec"><span class="was">₹4,999</span> · 60% off · 1 PC · AutoCAD 2018+ (not LT)</p>
-   </div>
-   <div class="pc cy lift rv" style="--d:.08s">
-    <div class="mono">SketchUp plugin · ₹1,499 one-time</div>
-    <h3 class="h3">Plan to 3D room in minutes.</h3>
-    <ul><li>🧱 CAD plan → 3D room, walls and openings</li><li>💡 False ceiling with auto lights and fan</li><li>🔆 Lux check tells you if a room is dull</li><li>✍️ No more modelling from scratch</li></ul>
-    <div class="b"><a class="btn btn-c" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/download/sketchup-plugin/SilverSoulStudio.rbz">Try free for 21 days</a><a class="btn btn-o" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20to%20buy%20the%20Silver%20Soul%20Studio%20SketchUp%20plugin%20%28%E2%82%B91%2C499%2C%20one-time%2C%20lifetime%20updates%29" target="_blank" rel="noopener">Buy · ₹1,499</a></div>
-    <p class="spec"><span class="was">₹3,999</span> · 62% off · 1 PC · SketchUp 2017+</p>
-   </div>
-   <div class="pc feat lift rv" style="position:relative">
-    <span class="ribbon">BEST VALUE</span>
-    <div class="mono">Bundle · ₹2,999 one-time</div>
-    <h3 class="h3">AutoCAD + SketchUp. Done.</h3>
-    <ul><li>🎁 Every AutoCAD tool + the SketchUp plugin</li><li>🚀 Every future tool in both, free</li><li>♾ Lifetime updates</li><li>💸 Save ₹499 vs buying separately</li></ul>
-    <div class="b"><a class="btn btn-g" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip">Try both free</a><a class="btn btn-o" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20to%20buy%20the%20Silver%20Soul%20Studio%20Bundle%20%28%E2%82%B92%2C999%2C%20one-time%2C%20lifetime%20updates%29" target="_blank" rel="noopener">Buy · ₹2,999</a></div>
-    <p class="spec"><span class="was">₹7,999</span> · 62% off · 1 PC</p>
-   </div>
-   <div class="pc lift rv" style="--d:.08s">
-    <div class="mono">Studio pack · for offices · ₹9,999 one-time</div>
-    <h3 class="h3">Your whole team, faster.</h3>
-    <ul><li>🏢 Full bundle on 5 PCs</li><li>📞 Priority support on WhatsApp</li><li>👀 Free demo on your own drawings</li><li>♾ Lifetime updates</li></ul>
-    <div class="b"><a class="btn btn-g" href="https://wa.me/917040982521?text=Hi%20Pankaj%2C%20I%20run%20an%20interior%20firm%20and%20would%20like%20a%20demo%20of%20the%20Silver%20Soul%20Studio%20tools%20for%20our%20team." target="_blank" rel="noopener">Ask for a demo</a><a class="btn btn-o" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20to%20buy%20the%20Silver%20Soul%20Studio%20Studio%20pack%20%28%E2%82%B99%2C999%2C%20one-time%2C%20lifetime%20updates%29" target="_blank" rel="noopener">Buy · ₹9,999</a></div>
-    <p class="spec"><span class="was">₹29,999</span> · 67% off · 5 PCs</p>
-   </div>
-  </div>
-  <div class="aibar rv">
-   <div><div class="mono">Silver Soul AI for AutoCAD · $19 one-time</div><p>Talk to AutoCAD in plain words. Windows · full AutoCAD · 1 licence = 2 PCs.</p></div>
-   <div class="b" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-o" style="border-color:rgba(232,183,106,.5);color:var(--gold2)" href="https://silversoulstudio.gumroad.com/l/omnwgl" target="_blank" rel="noopener">Try 7 days free</a><a class="btn btn-o" href="https://silversoulstudio.gumroad.com/l/shgxkv" target="_blank" rel="noopener">Buy · $19</a></div>
-  </div>
-  <p class="howbuy rv">Start with the free trial. When you buy, send your Machine ID (in About) and get your licence key on WhatsApp.</p>
- </div>
-</section>
+<section id="commands" style="padding:120px 28px;background:#0d1117">
+<div style="max-width:1000px;margin:0 auto">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#e8b76a">COMMAND FINDER</div>
+<h2 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(40px,5vw,64px);line-height:1;margin:18px 0 30px">Every command,<br>one search away.</h2>
+<label for="cq" style="display:block;font-size:13px;color:#8a94a3;margin-bottom:8px">Type what you want to draw</label>
+<input id="cq" type="search" value="" placeholder="Try: ceiling, wardrobe, schedule, PDF…" style="width:100%;box-sizing:border-box;font:16px Inter,sans-serif;padding:18px 22px;border-radius:18px;border:1px solid rgba(232,183,106,.4);background:#07090d;color:#eef1f5;outline:none">
+<div id="fcats" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 24px"><button class="chip" type="button" style="font:500 13px Inter,sans-serif;padding:9px 15px;border-radius:100px;border:1px solid #e8b76a;background:rgba(232,183,106,.12);color:#eef1f5">All</button><button class="chip" type="button" style="font:500 13px Inter,sans-serif;padding:9px 15px;border-radius:100px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#eef1f5">Electrical</button><button class="chip" type="button" style="font:500 13px Inter,sans-serif;padding:9px 15px;border-radius:100px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#eef1f5">False ceiling</button><button class="chip" type="button" style="font:500 13px Inter,sans-serif;padding:9px 15px;border-radius:100px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#eef1f5">Furniture</button><button class="chip" type="button" style="font:500 13px Inter,sans-serif;padding:9px 15px;border-radius:100px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#eef1f5">Drawing</button></div>
+<div id="flist" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 18px;border-radius:14px;background:#10151d;border:1px solid rgba(255,255,255,.06)"><code style="font-family:'JetBrains Mono',monospace;font-weight:500;color:#ff7a8a">SB</code><span style="color:#b4bcc8;font-size:15px"><small style="display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#8a94a3;margin-bottom:3px">ELECTRICAL</small>Click near a wall: switchboard tag snaps on, named from its elevation marker</span></div><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 18px;border-radius:14px;background:#10151d;border:1px solid rgba(255,255,255,.06)"><code style="font-family:'JetBrains Mono',monospace;font-weight:500;color:#ff7a8a">SBE</code><span style="color:#b4bcc8;font-size:15px"><small style="display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#8a94a3;margin-bottom:3px">ELECTRICAL</small>Edit a placed switchboard</span></div><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 18px;border-radius:14px;background:#10151d;border:1px solid rgba(255,255,255,.06)"><code style="font-family:'JetBrains Mono',monospace;font-weight:500;color:#ff7a8a">SBR</code><span style="color:#b4bcc8;font-size:15px"><small style="display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#8a94a3;margin-bottom:3px">ELECTRICAL</small>Renumber all switchboards room by room</span></div><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 18px;border-radius:14px;background:#10151d;border:1px solid rgba(255,255,255,.06)"><code style="font-family:'JetBrains Mono',monospace;font-weight:500;color:#ff7a8a">SBS</code><span style="color:#b4bcc8;font-size:15px"><small style="display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#8a94a3;margin-bottom:3px">ELECTRICAL</small>Switchboard schedule with New / Relocated / Existing totals</span></div><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 18px;border-radius:14px;background:#10151d;border:1px solid rgba(255,255,255,.06)"><code style="font-family:'JetBrains Mono',monospace;font-weight:500;color:#ff7a8a">SBEL</code><span style="color:#b4bcc8;font-size:15px"><small style="display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#8a94a3;margin-bottom:3px">ELECTRICAL</small>Draw switchboard plates on one elevation</span></div><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 18px;border-radius:14px;background:#10151d;border:1px solid rgba(255,255,255,.06)"><code style="font-family:'JetBrains Mono',monospace;font-weight:500;color:#ff7a8a">SBELALL</code><span style="color:#b4bcc8;font-size:15px"><small style="display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#8a94a3;margin-bottom:3px">ELECTRICAL</small>Redraw every switchboard on its elevation</span></div><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 18px;border-radius:14px;background:#10151d;border:1px solid rgba(255,255,255,.06)"><code style="font-family:'JetBrains Mono',monospace;font-weight:500;color:#ff7a8a">SBSET</code><span style="color:#b4bcc8;font-size:15px"><small style="display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#8a94a3;margin-bottom:3px">ELECTRICAL</small>Text height, tag size, board height settings</span></div><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 18px;border-radius:14px;background:#10151d;border:1px solid rgba(255,255,255,.06)"><code style="font-family:'JetBrains Mono',monospace;font-weight:500;color:#ff7a8a">ZONE</code><span style="color:#b4bcc8;font-size:15px"><small style="display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#8a94a3;margin-bottom:3px">ELECTRICAL</small>Name marker walls, e.g. 13-B = KITCHEN - COOKTOP</span></div>
+<div style="color:#8a94a3;padding:12px 4px;font-size:14px">Showing 8 of 44. Type or pick a group to see the rest.</div>
 
+</div></div></section>
 
-<section id="faq" style="padding-top:60px">
- <div class="w">
-  <div class="sh rv"><div class="mono">Questions</div><h2 class="h2">Good questions.</h2></div>
-  <div class="faq rv">
-   <details><summary>Which AutoCAD do I need?<i></i></summary><div class="ans">Full AutoCAD 2018 or newer on Windows. AutoCAD LT and AutoCAD for Mac are not supported.</div></details>
-   <details><summary>How does the 21-day trial work?<i></i></summary><div class="ans">Load it once and every tool works fully for 21 days from first use. After that the commands show how to get the full version. Your drawings stay normal DWG files.</div></details>
-   <details><summary>Do I have to install anything?<i></i></summary><div class="ans">No installer. Unzip, APPLOAD once, and the tools load themselves in every drawing.</div></details>
-   <details><summary>What units does it work in?<i></i></summary><div class="ans">Millimetre drawings, the way residential interiors are usually drawn. Each tool works on its own clearly named layers.</div></details>
-   <details><summary>What if I change my PC?<i></i></summary><div class="ans">Just reach out to me on <a class="gold" href="https://wa.me/917040982521" target="_blank" rel="noopener">WhatsApp</a> or <a class="gold" href="mailto:reachpankajrao@gmail.com">email</a> and I'll help you move your licence to the new device.</div></details>
-   <details><summary>How do I get the full version?<i></i></summary><div class="ans">Pick a plan above and tap Buy, or message on <a class="gold" href="https://wa.me/917040982521" target="_blank" rel="noopener">WhatsApp</a> (+91 70409 82521). Send your Machine ID (in About) and get your licence key, with direct support from the maker.</div></details>
-  </div>
- </div>
-</section>
+<section id="install" style="padding:120px 28px">
+<div style="max-width:1240px;margin:0 auto">
+<h2 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(40px,5vw,64px);line-height:1;margin:0 0 50px">Ready in three steps.</h2>
+<div class="g3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+<div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:34px 30px"><div style="font-family:Syne,sans-serif;font-weight:800;font-size:56px;color:transparent;-webkit-text-stroke:1.5px #e8b76a">01</div><h3 style="font-family:Syne,sans-serif;font-size:24px;margin:10px 0 8px">Download</h3><p style="color:#8a94a3;line-height:1.6;margin:0">Unzip the trial pack to C:\SilverSoulStudio</p></div><div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:34px 30px"><div style="font-family:Syne,sans-serif;font-weight:800;font-size:56px;color:transparent;-webkit-text-stroke:1.5px #e8b76a">02</div><h3 style="font-family:Syne,sans-serif;font-size:24px;margin:10px 0 8px">Load once</h3><p style="color:#8a94a3;line-height:1.6;margin:0">Type APPLOAD in AutoCAD and pick SilverSoulStudio.fas</p></div><div class="lift" style="background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:34px 30px"><div style="font-family:Syne,sans-serif;font-weight:800;font-size:56px;color:transparent;-webkit-text-stroke:1.5px #e8b76a">03</div><h3 style="font-family:Syne,sans-serif;font-size:24px;margin:10px 0 8px">Draw</h3><p style="color:#8a94a3;line-height:1.6;margin:0">Click the Silver Soul Studio ribbon tab, or type SSHELP for every command</p></div>
+</div>
+<div style="margin-top:70px;text-align:center;background:radial-gradient(circle at 50% 0,rgba(232,183,106,.2),transparent 60%),#10151d;border:1px solid rgba(232,183,106,.3);border-radius:36px;padding:80px 40px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#e8b76a">FREE FOR 21 DAYS</div>
+<h2 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(44px,6vw,80px);line-height:1;margin:18px 0">Every tool.<br>Zero cost.</h2>
+<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-top:30px"><a class="btn" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip" style="background:#e8b76a;color:#1a1206;padding:18px 32px;border-radius:100px;font-weight:600">Download the trial ↓</a><a class="btn" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20the%20full%20version%20of%20Silver%20Soul%20Studio%20AutoCAD%20tools" style="border:1px solid rgba(255,255,255,.16);color:#eef1f5;padding:18px 32px;border-radius:100px">WhatsApp for price →</a></div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#8a94a3;margin-top:22px">v1.1 · 44 commands · 260 KB · AutoCAD 2018+ · Windows</div>
+</div></div></section>
 
-<section class="final">
- <div class="orb" aria-hidden="true" style="width:700px;height:420px;background:#e8b76a;opacity:.13;left:50%;top:50%;transform:translate(-50%,-50%)"></div>
- <div class="w" style="position:relative">
-  <div class="mono rv">Free for 21 days</div>
-  <h2 class="h2 rv" style="margin:20px 0 22px">Every tool.<br><span class="grad">Zero cost.</span></h2>
-  <div class="ctas rv">
-   <a class="btn btn-g" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip">Download the trial <span class="ar">↓</span></a>
-   <a class="btn btn-o" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20the%20full%20version%20of%20Silver%20Soul%20Studio%20AutoCAD%20tools" target="_blank" rel="noopener">Ask on WhatsApp</a>
-  </div>
-  <div class="spec2 rv">v1.1 · 44 commands · 260 KB · AutoCAD 2018+ · Windows</div>
- </div>
-</section>
+<section id="pricing" style="padding:110px 28px">
+<style>.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.pc{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.pc:hover{transform:translateY(-10px)}@media (max-width:1000px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:600px){.pgrid{grid-template-columns:minmax(0,1fr)}}</style>
+<div style="max-width:1240px;margin:0 auto">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#e8b76a">PRICING</div>
+<h2 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(40px,5.5vw,72px);line-height:1;letter-spacing:-.02em;margin:16px 0 14px">Pay once.<br><span style="background:linear-gradient(90deg,#e8b76a,#ffd9a0,#5fd3ff,#e8b76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite">Updated forever.</span></h2>
+<p style="color:#8a94a3;font-size:17px;margin:0 0 14px;max-width:640px">No subscription. One payment, lifetime use and every future update, free. Less than one month of SketchUp Pro.</p>
+<div style="display:inline-block;font-family:'JetBrains Mono',monospace;font-size:12px;color:#ffd9a0;background:rgba(232,183,106,.1);border:1px solid rgba(232,183,106,.3);padding:8px 14px;border-radius:100px;margin-bottom:44px">LAUNCH OFFER · UP TO 67% OFF TILL 31 JAN 2027 · STUDENTS GET AN EXTRA 50% OFF</div>
+<div class="pgrid"><div class="pc" style="position:relative;background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:34px 28px;display:flex;flex-direction:column;">
+<div style="font-family:Syne,sans-serif;font-weight:800;font-size:24px">AutoCAD tools</div><div style="color:#8a94a3;font-size:14px;margin-top:6px">44 commands · ribbon tab</div>
+<div style="margin:22px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-family:Syne,sans-serif;font-weight:800;font-size:44px;color:#e8b76a">₹1,999</span><s style="color:#64748b;font-size:17px">₹4,999</s><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#06120c;background:#6fe3b4;padding:4px 9px;border-radius:100px">60% OFF</span></div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:#8a94a3">ONE-TIME · LIFETIME UPDATES</div>
+<ul style="list-style:none;padding:0;margin:20px 0 26px"><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#e8b76a;margin-right:10px">✦</span>Every AutoCAD command</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#e8b76a;margin-right:10px">✦</span>False ceiling, switchboards, elevations</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#e8b76a;margin-right:10px">✦</span>Lifetime updates</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#e8b76a;margin-right:10px">✦</span>1 PC</li></ul>
+<a class="btn" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20to%20buy%20the%20Silver%20Soul%20Studio%20AutoCAD%20tools%20%28%E2%82%B91%2C999%2C%20one-time%2C%20lifetime%20updates%29" target="_blank" rel="noopener" style="margin-top:auto;text-align:center;background:transparent;color:#eef1f5;border:1px solid #e8b76a;padding:14px 20px;border-radius:100px;font-weight:600">Buy on WhatsApp →</a></div><div class="pc" style="position:relative;background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:34px 28px;display:flex;flex-direction:column;">
+<div style="font-family:Syne,sans-serif;font-weight:800;font-size:24px">SketchUp plugin</div><div style="color:#8a94a3;font-size:14px;margin-top:6px">CAD to 3D Room + False Ceiling + Curve Pull</div>
+<div style="margin:22px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-family:Syne,sans-serif;font-weight:800;font-size:44px;color:#5fd3ff">₹1,499</span><s style="color:#64748b;font-size:17px">₹3,999</s><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#06120c;background:#6fe3b4;padding:4px 9px;border-radius:100px">62% OFF</span></div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:#8a94a3">ONE-TIME · LIFETIME UPDATES</div>
+<ul style="list-style:none;padding:0;margin:20px 0 26px"><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#5fd3ff;margin-right:10px">✦</span>All 3 SketchUp tools</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#5fd3ff;margin-right:10px">✦</span>Auto lights, fan and lux check</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#5fd3ff;margin-right:10px">✦</span>Lifetime updates</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#5fd3ff;margin-right:10px">✦</span>1 PC</li></ul>
+<a class="btn" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20to%20buy%20the%20Silver%20Soul%20Studio%20SketchUp%20plugin%20%28%E2%82%B91%2C499%2C%20one-time%2C%20lifetime%20updates%29" target="_blank" rel="noopener" style="margin-top:auto;text-align:center;background:transparent;color:#eef1f5;border:1px solid #5fd3ff;padding:14px 20px;border-radius:100px;font-weight:600">Buy on WhatsApp →</a></div><div class="pc" style="position:relative;background:linear-gradient(160deg,#1d1a12,#10151d 60%);border:1px solid #ffd9a0;border-radius:26px;padding:34px 28px;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(232,183,106,.18);"><span style="position:absolute;top:18px;right:18px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;background:#ffd9a0;color:#1a1206;padding:5px 11px;border-radius:100px;font-weight:600">BEST VALUE</span>
+<div style="font-family:Syne,sans-serif;font-weight:800;font-size:24px">Bundle</div><div style="color:#8a94a3;font-size:14px;margin-top:6px">AutoCAD + SketchUp</div>
+<div style="margin:22px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-family:Syne,sans-serif;font-weight:800;font-size:44px;color:#ffd9a0">₹2,999</span><s style="color:#64748b;font-size:17px">₹7,999</s><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#06120c;background:#6fe3b4;padding:4px 9px;border-radius:100px">62% OFF</span></div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:#8a94a3">ONE-TIME · LIFETIME UPDATES</div>
+<ul style="list-style:none;padding:0;margin:20px 0 26px"><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#ffd9a0;margin-right:10px">✦</span>Everything above</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#ffd9a0;margin-right:10px">✦</span>Every future tool in both</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#ffd9a0;margin-right:10px">✦</span>Lifetime updates</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#ffd9a0;margin-right:10px">✦</span>1 PC</li></ul>
+<a class="btn" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20to%20buy%20the%20Silver%20Soul%20Studio%20Bundle%20%28%E2%82%B92%2C999%2C%20one-time%2C%20lifetime%20updates%29" target="_blank" rel="noopener" style="margin-top:auto;text-align:center;background:#ffd9a0;color:#1a1206;border:1px solid #ffd9a0;padding:14px 20px;border-radius:100px;font-weight:600">Buy on WhatsApp →</a></div><div class="pc" style="position:relative;background:#10151d;border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:34px 28px;display:flex;flex-direction:column;">
+<div style="font-family:Syne,sans-serif;font-weight:800;font-size:24px">Studio pack</div><div style="color:#8a94a3;font-size:14px;margin-top:6px">Bundle for your office</div>
+<div style="margin:22px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-family:Syne,sans-serif;font-weight:800;font-size:44px;color:#6fe3b4">₹9,999</span><s style="color:#64748b;font-size:17px">₹29,999</s><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#06120c;background:#6fe3b4;padding:4px 9px;border-radius:100px">67% OFF</span></div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:#8a94a3">ONE-TIME · LIFETIME UPDATES</div>
+<ul style="list-style:none;padding:0;margin:20px 0 26px"><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#6fe3b4;margin-right:10px">✦</span>Bundle on 5 PCs</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#6fe3b4;margin-right:10px">✦</span>Priority support on WhatsApp</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#6fe3b4;margin-right:10px">✦</span>Lifetime updates</li><li style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#b4bcc8;font-size:14px"><span style="color:#6fe3b4;margin-right:10px">✦</span>5 PCs</li></ul>
+<a class="btn" href="https://wa.me/917040982521?text=Hi%2C%20I%20want%20to%20buy%20the%20Silver%20Soul%20Studio%20Studio%20pack%20%28%E2%82%B99%2C999%2C%20one-time%2C%20lifetime%20updates%29" target="_blank" rel="noopener" style="margin-top:auto;text-align:center;background:transparent;color:#eef1f5;border:1px solid #6fe3b4;padding:14px 20px;border-radius:100px;font-weight:600">Buy on WhatsApp →</a></div></div>
+<p style="color:#64748b;font-size:13px;margin:22px 0 0">Start with the free 21-day trial. When you buy, send your Machine ID (in About) and get your licence key on WhatsApp.</p>
+</div></section>
+<section id="faq" style="padding:0 28px 120px">
+<div style="max-width:900px;margin:0 auto">
+<h2 style="font-family:Syne,sans-serif;font-weight:800;font-size:clamp(36px,4.5vw,56px);margin:0 0 30px">Good questions.</h2>
+<details style="border-bottom:1px solid rgba(255,255,255,.08);padding:22px 0"><summary style="display:flex;justify-content:space-between;gap:20px;font-family:Syne,sans-serif;font-weight:700;font-size:20px">Which AutoCAD do I need?<span class="pl" style="color:#e8b76a;transition:transform .3s">+</span></summary><p style="color:#8a94a3;line-height:1.65;margin:14px 0 0">Full AutoCAD 2018 or newer on Windows. AutoCAD LT and AutoCAD for Mac are not supported.</p></details><details style="border-bottom:1px solid rgba(255,255,255,.08);padding:22px 0"><summary style="display:flex;justify-content:space-between;gap:20px;font-family:Syne,sans-serif;font-weight:700;font-size:20px">How does the 21-day trial work?<span class="pl" style="color:#e8b76a;transition:transform .3s">+</span></summary><p style="color:#8a94a3;line-height:1.65;margin:14px 0 0">Load it once and every tool works fully for 21 days from first use. After that the commands show how to get the full version. Your drawings stay normal DWG files.</p></details><details style="border-bottom:1px solid rgba(255,255,255,.08);padding:22px 0"><summary style="display:flex;justify-content:space-between;gap:20px;font-family:Syne,sans-serif;font-weight:700;font-size:20px">Do I have to install anything?<span class="pl" style="color:#e8b76a;transition:transform .3s">+</span></summary><p style="color:#8a94a3;line-height:1.65;margin:14px 0 0">No installer. Unzip, APPLOAD once, and the tools load themselves in every drawing.</p></details><details style="border-bottom:1px solid rgba(255,255,255,.08);padding:22px 0"><summary style="display:flex;justify-content:space-between;gap:20px;font-family:Syne,sans-serif;font-weight:700;font-size:20px">What units does it work in?<span class="pl" style="color:#e8b76a;transition:transform .3s">+</span></summary><p style="color:#8a94a3;line-height:1.65;margin:14px 0 0">Millimetre drawings, the way residential interiors are usually drawn. Each tool works on its own clearly named layers.</p></details><details style="border-bottom:1px solid rgba(255,255,255,.08);padding:22px 0"><summary style="display:flex;justify-content:space-between;gap:20px;font-family:Syne,sans-serif;font-weight:700;font-size:20px">How do I get the full version?<span class="pl" style="color:#e8b76a;transition:transform .3s">+</span></summary><p style="color:#8a94a3;line-height:1.65;margin:14px 0 0">Message on WhatsApp (+91 70409 82521), email or Instagram for the current price and the full pack, with direct support from the maker.</p></details>
+</div></section>
 
-<footer>
- <div class="w">
-  <a class="logo" href="index.html"><i></i>SILVER SOUL STUDIO</a>
-  <div><a href="index.html">Home</a> · <a href="autocad.html">AutoCAD</a> · <a href="sketchup.html">SketchUp</a> · <a href="mailto:reachpankajrao@gmail.com">reachpankajrao@gmail.com</a> · <a href="https://wa.me/917040982521" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://www.instagram.com/silversoul.studioo/" target="_blank" rel="noopener">Instagram</a> · © 2026</div>
- </div>
+<footer style="border-top:1px solid rgba(255,255,255,.07);padding:30px 28px">
+<div style="max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:#8a94a3"><a href="index.html" style="font-family:Syne,sans-serif;font-weight:800;color:#eef1f5">SILVER SOUL STUDIO</a><span>Support · <a href="mailto:reachpankajrao@gmail.com">reachpankajrao@gmail.com</a> · <a href="https://www.instagram.com/silversoul.studioo/">Instagram</a></span><span>© 2026</span></div>
 </footer>
-
-<div class="mcta" id="mcta"><small><b>21 days free</b>Every tool · no card</small><a class="btn btn-g" href="https://github.com/silversoulstudio/silversoulstudio.github.io/releases/latest/download/SilverSoulStudio-Trial.zip">Try free ↓</a></div>
-<div id="dot"></div><div id="ring"></div>
-<script>(()=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const d=document.getElementById('dot'),r=document.getElementById('ring');let mx=-100,my=-100,rx=-100,ry=-100,on=false;addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(!on){on=true;rx=mx;ry=my;document.body.classList.add('cur')}},{passive:true});document.addEventListener('mouseleave',()=>{document.body.classList.remove('cur');on=false});document.addEventListener('mouseover',e=>document.body.classList.toggle('hov',!!e.target.closest('a,button,summary,.lift')));(function l(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;d.style.transform=`translate3d(${mx}px,${my}px,0)`;r.style.transform=`translate3d(${rx}px,${ry}px,0)`;requestAnimationFrame(l)})()})()</script>
+</div>
 <script>
-(()=>{
+
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RED=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
-$$('.rv').forEach(el=>io.observe(el));
-$$('.card,.pc').forEach(c=>c.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-b.left)+'px');c.style.setProperty('--my',(e.clientY-b.top)+'px')}));
-$$('video').forEach(v=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{threshold:.3}).observe(v));
-const end=new Date('2027-01-31T23:59:59+05:30'),cd=$('#cd');
-if(cd){const tick=()=>{const ms=end-Date.now();if(ms<=0){cd.textContent='';return}cd.textContent=`· ends in ${Math.floor(ms/864e5)}d ${Math.floor(ms/36e5)%24}h`};tick();setInterval(tick,6e4)}
-const m=$('#mcta');let past=false,hide=0;const upd=()=>m.classList.toggle('on',past&&!hide);
-new IntersectionObserver(([e])=>{past=!e.isIntersecting&&e.boundingClientRect.top<0;upd()}).observe($('header'));
-$$('#pricing,.final').forEach(el=>new IntersectionObserver(es=>{es.forEach(e=>hide+=e.isIntersecting?1:-1);hide=Math.max(0,hide);upd()}).observe(el));
-window.__RED=RED;
-})();
-</script>
-<script>
-(()=>{
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const ALL=[{"cat": "ELECTRICAL", "k": "SB", "d": "Click near a wall: switchboard tag snaps on, named from its elevation marker"}, {"cat": "ELECTRICAL", "k": "SBE", "d": "Edit a placed switchboard"}, {"cat": "ELECTRICAL", "k": "SBR", "d": "Renumber all switchboards room by room"}, {"cat": "ELECTRICAL", "k": "SBS", "d": "Switchboard schedule with New / Relocated / Existing totals"}, {"cat": "ELECTRICAL", "k": "SBEL", "d": "Draw switchboard plates on one elevation"}, {"cat": "ELECTRICAL", "k": "SBELALL", "d": "Redraw every switchboard on its elevation"}, {"cat": "ELECTRICAL", "k": "SBSET", "d": "Text height, tag size, board height settings"}, {"cat": "ELECTRICAL", "k": "ZONE", "d": "Name marker walls, e.g. 13-B = KITCHEN - COOKTOP"}, {"cat": "ELECTRICAL", "k": "LP", "d": "Light, fan, spot, wall light and smoke detector points"}, {"cat": "ELECTRICAL", "k": "LPS", "d": "Points schedule, room by point"}, {"cat": "ELECTRICAL", "k": "ECHECK", "d": "Checks every room: missing boards, wrong heights, no 15A"}, {"cat": "ELECTRICAL", "k": "EPT", "d": "Place light, fan, socket, AC, TV, wifi and DB points"}, {"cat": "ELECTRICAL", "k": "SBP", "d": "Real-size switchboard plate with height and modules"}, {"cat": "ELECTRICAL", "k": "SBT", "d": "Switchboard schedule table from all plates"}, {"cat": "ELECTRICAL", "k": "ELOOP", "d": "Wiring loop arcs from a switch to its points"}, {"cat": "ELECTRICAL", "k": "ELEG", "d": "Legend with the quantity of every point"}, {"cat": "FALSE CEILING", "k": "FCM", "d": "False ceiling maker: levels, hatch, cove, lights, fan, lux check"}, {"cat": "FALSE CEILING", "k": "FCWAVE", "d": "Organic, wavy cove ceiling shape"}, {"cat": "FALSE CEILING", "k": "FCHATCH", "d": "Hatch every ceiling area from its LVL tag"}, {"cat": "FALSE CEILING", "k": "FCSEC", "d": "False ceiling section details"}, {"cat": "FALSE CEILING", "k": "FCLEG", "d": "Legend box from the levels used"}, {"cat": "FALSE CEILING", "k": "FCBOQ", "d": "Quantity table: room, drop, sq ft, cove rft, lights"}, {"cat": "FALSE CEILING", "k": "SLEG", "d": "Symbol legend from the plan blocks"}, {"cat": "FALSE CEILING", "k": "FCMCLR", "d": "Clear ceiling and electrical work in a window"}, {"cat": "FURNITURE", "k": "UNIT", "d": "Wardrobe, loft, TV unit or table in plan, drawn on its elevation"}, {"cat": "FURNITURE", "k": "UNITE", "d": "Edit a placed unit"}, {"cat": "FURNITURE", "k": "UNITALL", "d": "Redraw all units after the plan changes"}, {"cat": "FURNITURE", "k": "WDLOFT", "d": "Wardrobe and loft elevation maker"}, {"cat": "FURNITURE", "k": "WDMARK", "d": "Wardrobe marker / tag"}, {"cat": "FURNITURE", "k": "WALLTRIM", "d": "Wall trim and moulding panels"}, {"cat": "FURNITURE", "k": "RAFTER", "d": "Wooden rafters on a ceiling or wall"}, {"cat": "DRAWING", "k": "EIX", "d": "Elevation index: one marker per room, every wall numbered"}, {"cat": "DRAWING", "k": "ELEV", "d": "Click a room: all 4 walls drawn as captioned elevations"}, {"cat": "DRAWING", "k": "RINDEX", "d": "Room tags with size and area, plus a room index"}, {"cat": "DRAWING", "k": "SQFT", "d": "Click inside any area: sq ft written there"}, {"cat": "DRAWING", "k": "SQFTS", "d": "Total sq ft of selected shapes"}, {"cat": "DRAWING", "k": "SQFTB", "d": "Border / cove strip area, outer minus inner"}, {"cat": "DRAWING", "k": "SQFTH", "d": "Text height for SQFT and RFT"}, {"cat": "DRAWING", "k": "RFT", "d": "Running feet for cove and profile lights"}, {"cat": "DRAWING", "k": "RFTP", "d": "Running feet by picked points"}, {"cat": "DRAWING", "k": "DIMTIDY", "d": "Dimensions on one layer and style, evenly spaced"}, {"cat": "DRAWING", "k": "PPLOT", "d": "Batch plot every sheet to PDF, named by title"}, {"cat": "DRAWING", "k": "SSI", "d": "Open the Silver Soul Studio panel"}, {"cat": "DRAWING", "k": "SSHELP", "d": "Every command, explained, inside AutoCAD"}];
-const C={"ELECTRICAL": "#ff7a8a", "FALSE CEILING": "#5fd3ff", "FURNITURE": "#e8b76a", "DRAWING": "#6fe3b4"};
+// count-up numbers when they scroll into view
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const el=e.target,to=+el.dataset.to,t0=performance.now();
+  if(RED){el.textContent=to;return}(function f(t){const k=Math.min(1,(t-t0)/1600);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}),{threshold:.4});
+$$('.cnt').forEach(el=>{el.textContent='0';cio.observe(el)});
+
+// command finder
+const ALL=[{"cat": "ELECTRICAL", "k": "SB", "d": "Click near a wall: switchboard tag snaps on, named from its elevation marker", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "SBE", "d": "Edit a placed switchboard", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "SBR", "d": "Renumber all switchboards room by room", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "SBS", "d": "Switchboard schedule with New / Relocated / Existing totals", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "SBEL", "d": "Draw switchboard plates on one elevation", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "SBELALL", "d": "Redraw every switchboard on its elevation", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "SBSET", "d": "Text height, tag size, board height settings", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "ZONE", "d": "Name marker walls, e.g. 13-B = KITCHEN - COOKTOP", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "LP", "d": "Light, fan, spot, wall light and smoke detector points", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "LPS", "d": "Points schedule, room by point", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "ECHECK", "d": "Checks every room: missing boards, wrong heights, no 15A", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "EPT", "d": "Place light, fan, socket, AC, TV, wifi and DB points", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "SBP", "d": "Real-size switchboard plate with height and modules", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "SBT", "d": "Switchboard schedule table from all plates", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "ELOOP", "d": "Wiring loop arcs from a switch to its points", "c": "#ff7a8a"}, {"cat": "ELECTRICAL", "k": "ELEG", "d": "Legend with the quantity of every point", "c": "#ff7a8a"}, {"cat": "FALSE CEILING", "k": "FCM", "d": "False ceiling maker: levels, hatch, cove, lights, fan, lux check", "c": "#5fd3ff"}, {"cat": "FALSE CEILING", "k": "FCWAVE", "d": "Organic, wavy cove ceiling shape", "c": "#5fd3ff"}, {"cat": "FALSE CEILING", "k": "FCHATCH", "d": "Hatch every ceiling area from its LVL tag", "c": "#5fd3ff"}, {"cat": "FALSE CEILING", "k": "FCSEC", "d": "False ceiling section details", "c": "#5fd3ff"}, {"cat": "FALSE CEILING", "k": "FCLEG", "d": "Legend box from the levels used", "c": "#5fd3ff"}, {"cat": "FALSE CEILING", "k": "FCBOQ", "d": "Quantity table: room, drop, sq ft, cove rft, lights", "c": "#5fd3ff"}, {"cat": "FALSE CEILING", "k": "SLEG", "d": "Symbol legend from the plan blocks", "c": "#5fd3ff"}, {"cat": "FALSE CEILING", "k": "FCMCLR", "d": "Clear ceiling and electrical work in a window", "c": "#5fd3ff"}, {"cat": "FURNITURE", "k": "UNIT", "d": "Wardrobe, loft, TV unit or table in plan, drawn on its elevation", "c": "#e8b76a"}, {"cat": "FURNITURE", "k": "UNITE", "d": "Edit a placed unit", "c": "#e8b76a"}, {"cat": "FURNITURE", "k": "UNITALL", "d": "Redraw all units after the plan changes", "c": "#e8b76a"}, {"cat": "FURNITURE", "k": "WDLOFT", "d": "Wardrobe and loft elevation maker", "c": "#e8b76a"}, {"cat": "FURNITURE", "k": "WDMARK", "d": "Wardrobe marker / tag", "c": "#e8b76a"}, {"cat": "FURNITURE", "k": "WALLTRIM", "d": "Wall trim and moulding panels", "c": "#e8b76a"}, {"cat": "FURNITURE", "k": "RAFTER", "d": "Wooden rafters on a ceiling or wall", "c": "#e8b76a"}, {"cat": "DRAWING", "k": "EIX", "d": "Elevation index: one marker per room, every wall numbered", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "ELEV", "d": "Click a room: all 4 walls drawn as captioned elevations", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "RINDEX", "d": "Room tags with size and area, plus a room index", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "SQFT", "d": "Click inside any area: sq ft written there", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "SQFTS", "d": "Total sq ft of selected shapes", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "SQFTB", "d": "Border / cove strip area, outer minus inner", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "SQFTH", "d": "Text height for SQFT and RFT", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "RFT", "d": "Running feet for cove and profile lights", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "RFTP", "d": "Running feet by picked points", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "DIMTIDY", "d": "Dimensions on one layer and style, evenly spaced", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "PPLOT", "d": "Batch plot every sheet to PDF, named by title", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "SSI", "d": "Open the Silver Soul Studio panel", "c": "#6fe3b4"}, {"cat": "DRAWING", "k": "SSHELP", "d": "Every command, explained, inside AutoCAD", "c": "#6fe3b4"}];
 const CATS=[['','All'],['ELECTRICAL','Electrical'],['FALSE CEILING','False ceiling'],['FURNITURE','Furniture'],['DRAWING','Drawing']];
-let cat='';const q=$('#cq'),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let cat='';const q=$('#cq');const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function rf(){const t=q.value.trim().toLowerCase();
  const f=ALL.filter(x=>(!cat||x.cat===cat)&&(!t||(x.k+' '+x.d+' '+x.cat).toLowerCase().includes(t)));
  const show=(t||cat)?f:f.slice(0,8);
- $('#fcats').innerHTML=CATS.map(([k,n])=>`<button class="chip${k===cat?' on':''}" type="button" data-c="${k}">${n}</button>`).join('');
+ $('#fcats').innerHTML=CATS.map(([k,n])=>`<button class="chip" type="button" data-c="${k}" style="font:500 13px Inter,sans-serif;padding:9px 15px;border-radius:100px;border:1px solid ${k===cat?'#e8b76a':'rgba(255,255,255,.14)'};background:${k===cat?'rgba(232,183,106,.12)':'transparent'};color:#eef1f5">${n}</button>`).join('');
  $$('#fcats [data-c]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.c;rf()}));
- $('#fgrid').innerHTML=show.map((x,i)=>`<div class="fi2" style="animation-delay:${Math.min(i,12)*.03}s"><b style="color:${C[x.cat]}">${x.k}</b><span>${esc(x.d)}<small style="color:${C[x.cat]}">${x.cat}</small></span></div>`).join('')||'<p class="mu">No command matches. Try "ceiling", "board" or "sq ft".</p>';
- $('#fcount').textContent=(t||cat)?`${f.length} of 44 commands`:'Showing 8 of 44. Type or pick a group to see the rest.';}
+ $('#flist').innerHTML=show.map(x=>`<div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 18px;border-radius:14px;background:#10151d;border:1px solid rgba(255,255,255,.06)"><code style="font-family:'JetBrains Mono',monospace;font-weight:500;color:${x.c}">${x.k}</code><span style="color:#b4bcc8;font-size:15px"><small style="display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:#8a94a3;margin-bottom:3px">${x.cat}</small>${esc(x.d)}</span></div>`).join('')
+  +(!(t||cat)?'<div style="color:#8a94a3;padding:12px 4px;font-size:14px">Showing 8 of 44. Type or pick a group to see the rest.</div>':'')
+  +(f.length?'':'<div style="color:#8a94a3;padding:20px">No command for that yet. Ask for it on WhatsApp, it might be the next tool.</div>');}
 q.addEventListener('input',rf);rf();
-const L=[['SB','● SNAPPED · SB-3 · 13-B · +1350'],['FCM','✓ 6 lights · 242 lux'],['UNITALL','✓ 7 units redrawn on elevations'],['PPLOT','✓ 40 sheets → PDF'],['EIX','✓ 4 walls numbered']];
-const ct=$('#cmdt'),ok=$('#cmdok'),sl=ms=>new Promise(f=>setTimeout(f,ms)),sh=t=>ct.innerHTML='Command: '+t+'<span class="cu"></span>';
-(async()=>{if(window.__RED){sh('SB');ok.textContent=L[0][1];ok.classList.add('on');return}await sl(1600);
- for(let i=0;;i++){const[c,r]=L[i%L.length];ok.classList.remove('on');for(let k=0;k<=c.length;k++){sh(c.slice(0,k));await sl(110)}
-  await sl(350);ok.textContent=r;ok.classList.add('on');await sl(2600);sh('');}})();
-})();
+
 </script>
 </body>
 </html>
