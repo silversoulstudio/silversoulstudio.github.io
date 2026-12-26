@@ -127,7 +127,7 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
 let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', busy3 = false, cur3 = null;
-let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=8').then(m => lib3d = m).catch(e => { lib = null; throw e; });
+let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=9').then(m => lib3d = m).catch(e => { lib = null; throw e; });
 // styles, mehrab, handles and details are applied in the browser, so changing them never uses up a model
 const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice' };
 const ARCHES = { scalloped: 'Scalloped', multifoil: 'Mughal', round: 'Round', pointed: 'Pointed', ogee: 'Ogee', trefoil: 'Trefoil', angular: 'Angular', none: 'None' };
@@ -137,6 +137,7 @@ const details = s => Object.keys(PARTS).filter(k => want[k] ?? (s.mandir.details
 const styled = s => {
   if (!s.mandir) return s;
   for (const [id, kind] of [['sh3', 'shutters'], ['dr3', 'drawer']]) if ($(id).value !== '') s = { ...s, mandir: lib3d.setCount(s.mandir, kind, +$(id).value) };
+  if ($('tr3').value) s = { ...s, mandir: lib3d.setTray(s.mandir, $('tr3').value === 'yes') };
   const own = {}; for (const k in designs) if (k !== 'mehrab') own[k] = designs[k].shape;
   return { ...s, mandir: { ...s.mandir, ...(arch && arch !== 'mine' ? { arch } : {}), ...(jali ? { back_jali: jali } : {}), mehrab: arch === 'mine' ? { ...designs.mehrab.shape, d: designs.mehrab.thick } : undefined, own, details: details(s), handle: $('hs3').value, handle_color: $('hc3').value } };
 };
@@ -157,7 +158,7 @@ async function options() {
 function pick(k) { style = k; want = {}; if (arch !== 'mine') arch = ''; if (jali !== 'mine') jali = ''; restyle(); }
 function sizes(s, m) { // say what was built, from the real parts
   const p = m.mandir(s.mandir).flatMap(o => o.parts), t = [['Shutter', 'shutter'], ['Drawer', 'drawer'], ['Tray', 'tray']].map(([k, n]) => { const f = p.filter(q => new RegExp('^' + k + ' \\d+$').test(q.name)); return f.length ? `${f.length} ${n}${f.length > 1 ? 's' : ''}, ${Math.round(f[0].w)} mm wide` : ''; }).filter(Boolean);
-  $('sz3').textContent = t.length ? `At ${s.mandir.width} mm: ${t.join('; ')}.` : '';
+  $('sz3').textContent = (t.length ? `At ${s.mandir.width} mm: ${t.join('; ')}.` : '') + ($('tr3').value === 'yes' && !p.some(q => /^Tray/.test(q.name)) ? ' No room for a tray in this one.' : '');
 }
 async function restyle() {
   if (sub !== 'mandir') return; const f = document.activeElement?.closest?.('.tiles,.chips'), i = f ? [...f.children].indexOf(document.activeElement) : -1;
@@ -165,12 +166,13 @@ async function restyle() {
   const s = styled(await picked()); await options(); if (i >= 0) f.children[i]?.focus({ preventScroll: true });
   sizes(s, m); await view3('v3', s); if (style || cur3) save3(s);
 }
-$('sh3').onchange = $('dr3').onchange = $('hs3').onchange = $('hc3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
+$('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('hc3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
 $('w3').onchange = $('h3').onchange = () => { if (style) restyle(); };
 
 // your own design for one part: trace it, tap to correct, use it
-let cutter = null; const cut3 = () => cutter ||= import('./mehrab.js?v=1').catch(e => { cutter = null; throw e; });
+let cutter = null; const cut3 = () => cutter ||= import('./mehrab.js?v=2').catch(e => { cutter = null; throw e; });
 $('ow3').onchange = () => drawOwn();
+const NOSHAPE = "Couldn't find a shape in that picture. Crop it to just the design, or take a screenshot of it, and try again.";
 async function loadOwn(f) {
   if (!f) return; const k = $('ow3').value, bad = t => drawOwn(t);
   try {
@@ -185,15 +187,15 @@ async function loadOwn(f) {
       else { // open or overlapping lines: draw them, then trace like a picture
         const W = 1000, H = Math.min(2000, Math.max(50, Math.round(W * x.paper.h))), c = el('canvas', { width: W + 20, height: H + 20 }), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W + 20, H + 20); g.lineWidth = 2.5;
         for (const p of x.paper.paths) { g.beginPath(); p.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](10 + a * W, 10 + (x.paper.h - b) * W)); g.stroke(); }
-        D = { d: m.readPicture(g.getImageData(0, 0, W + 20, H + 20), k !== 'mehrab'), width: Math.round(x.width), traced: true };
-        if (D.d && !D.d.lines) { D.d.lines = true; m.guess(D.d); }
+        D = { d: m.readDesign(g.getImageData(0, 0, W + 20, H + 20), k), width: Math.round(x.width), traced: true };
+        if (k === 'mehrab' && D.d && !D.d.lines) { D.d.lines = true; m.guess(D.d); }
       }
     } else {
-      const bmp = await createImageBitmap(f), q = Math.min(1, 1000 / Math.max(bmp.width, bmp.height)), c = el('canvas', { width: Math.max(1, Math.round(bmp.width * q)), height: Math.max(1, Math.round(bmp.height * q)) }), g = c.getContext('2d', { willReadFrequently: true });
-      g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height); D = { d: m.readPicture(g.getImageData(0, 0, c.width, c.height), k !== 'mehrab'), pic: c };
+      const bmp = await createImageBitmap(f), q = Math.min(4, 1000 / Math.max(bmp.width, bmp.height)), c = el('canvas', { width: Math.max(1, Math.round(bmp.width * q)), height: Math.max(1, Math.round(bmp.height * q)) }), g = c.getContext('2d', { willReadFrequently: true });
+      g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height); D = { d: m.readDesign(g.getImageData(0, 0, c.width, c.height), k), pic: c };
     }
-    if (!D.x && !D.d) return bad("Couldn't see a clear design. Try a black shape on a white background.");
-    designs[k] = { ...designs[k], thick: designs[k]?.thick || 18, width: 0, ...D }; if (!recut(k, m)) { delete designs[k]; if (k === 'mehrab' && arch === 'mine') arch = ''; if (k === 'jali' && jali === 'mine') jali = ''; return bad("Couldn't see a clear design. Try a black shape on a white background."); }
+    if (!D.x && !D.d) return bad(NOSHAPE);
+    designs[k] = { ...designs[k], thick: designs[k]?.thick || 18, width: 0, ...D }; if (!recut(k, m)) { delete designs[k]; if (k === 'mehrab' && arch === 'mine') arch = ''; if (k === 'jali' && jali === 'mine') jali = ''; return bad(NOSHAPE); }
     if (k === 'mehrab') arch = 'mine'; else if (k === 'jali') jali = 'mine'; else want[k] = true;
     drawOwn(); restyle();
   } catch { bad("Couldn't open that file. Try a JPG, PNG or DXF."); }
@@ -201,16 +203,16 @@ async function loadOwn(f) {
 function recut(k, m) { const D = designs[k], s = D.x ? m.cutDxf(D.x) : m.tracePicture(D.d, !PANELS.includes(k)); if (s) D.shape = s; return !!s; }
 function drawOwn(err) {
   const k = $('ow3').value, D = designs[k], box = $('own3'), name = $('ow3').selectedOptions[0].textContent;
-  if (!D) { const s = slot('ph4', `Add your ${name}`, PANELS.includes(k) ? 'Add or paste a picture, or add a DXF' : 'Add or paste a picture, front view', null, loadOwn); s.querySelector('input').accept = PANELS.includes(k) ? 'image/*,.dxf' : 'image/*'; box.replaceChildren(s, el('p', { className: 'msg' + (err ? ' bad' : ''), textContent: err || '' })); return; }
+  if (!D) { const s = slot('ph4', `Add your ${name}`, PANELS.includes(k) ? 'Add or paste a picture, or add a DXF' : 'Add or paste a picture, front view', null, loadOwn); s.querySelector('input').accept = PANELS.includes(k) ? 'image/*,.dxf' : 'image/*'; box.replaceChildren(s, el('div', { className: 'row3' }, pasteB()), el('p', { className: 'msg' + (err ? ' bad' : ''), textContent: err || '' })); return; }
   const s = D.shape, W = 800, ratio = D.x ? s.h : D.d.H / D.d.W, H = Math.max(40, Math.round(W * ratio)), c = el('canvas', { width: W, height: H }), g = c.getContext('2d'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Your ${name} design. Brown is solid.`);
-  const redo = async f => { const m = await cut3(), old = D.x ? new Set(D.x.off) : D.d.solid.slice(), lines = D.d?.lines; f(m); if (!recut(k, m)) { if (D.x) D.x.off = old; else { D.d.solid = old; D.d.lines = lines; } } drawOwn(); restyle(); };
+  const redo = async f => { const m = await cut3(), was = D.d, old = D.x ? new Set(D.x.off) : D.d.solid.slice(), lines = D.d?.lines; f(m); if (!recut(k, m)) { if (D.x) D.x.off = old; else { D.d = was; D.d.solid = old; D.d.lines = lines; } } drawOwn(); restyle(); };
   if (D.pic) { g.globalAlpha = .3; g.drawImage(D.pic, D.d.X0, D.d.Y0, D.d.W, D.d.H, 0, 0, W, H); g.globalAlpha = 1; }
   g.beginPath(); for (const l of D.x ? [s.poly, ...s.holes] : s.view) { l.forEach(([a, b], i) => { const X = D.x ? a * W : (a - 2 / D.d.W) * W, Y = D.x ? H - b * W : (-b - 2 / D.d.W) * W; g[i ? 'lineTo' : 'moveTo'](X, Y); }); g.closePath(); } g.fillStyle = 'rgba(122,82,20,.85)'; g.fill('evenodd');
   c.onclick = e => { const r = c.getBoundingClientRect(), z = Math.min(r.width / W, r.height / H), x = (e.clientX - r.left - (r.width - W * z) / 2) / z / W, y = (e.clientY - r.top - (r.height - H * z) / 2) / z / W; redo(m => { if (D.x) { const i = m.holeAt(D.x, x, s.h - y); if (i >= 0) D.x.off.has(i) ? D.x.off.delete(i) : D.x.off.add(i); } else { const i = m.areaAt(D.d, x * D.d.W, y * D.d.W); if (i >= 0) D.d.solid[i] = !D.d.solid[i]; } }); };
   const b = (t, f) => el('button', { type: 'button', className: 'quiet', textContent: t, onclick: f });
   const note = [D.x ? 'Using the real lines from your DXF.' : D.traced ? 'Traced from your DXF, because its lines overlap or have gaps.' : '', s.loose ? `${s.loose} loose ${s.loose === 1 ? 'piece was' : 'pieces were'} left out because nothing holds ${s.loose === 1 ? 'it' : 'them'}.` : ''].filter(Boolean).join(' ');
   box.replaceChildren(c, el('p', { className: 'sub tip', style: 'margin-top:8px', textContent: 'Brown is solid. Tap any area to change it between solid and cut-out. ' + note }),
-    el('div', { className: 'row3' }, ...(D.x ? [] : [b('Swap solid and cut-out', () => redo(() => D.d.solid = D.d.solid.map(v => !v))), b(D.d.lines ? 'Use only the dark parts' : 'Fill between the lines', () => redo(m => { D.d.lines = !D.d.lines; m.guess(D.d); }))]), b('Remove', () => { delete designs[k]; if (k === 'mehrab' && arch === 'mine') arch = ''; if (k === 'jali' && jali === 'mine') jali = ''; drawOwn(); restyle(); })));
+    el('div', { className: 'row3' }, ...(D.x ? [] : [b('Swap solid and cut-out', () => redo(m => { if (k === 'jali' && D.pic) D.d = m.readPicture(D.pic.getContext('2d').getImageData(0, 0, D.pic.width, D.pic.height), true, !D.d.frame) || D.d; else D.d.solid = D.d.solid.map(v => !v); })), b(D.d.lines ? 'Use only the dark parts' : 'Fill between the lines', () => redo(m => { D.d.lines = !D.d.lines; m.guess(D.d); }))]), b('Remove', () => { delete designs[k]; if (k === 'mehrab' && arch === 'mine') arch = ''; if (k === 'jali' && jali === 'mine') jali = ''; drawOwn(); restyle(); })));
   if (k !== 'mehrab') return;
   const th = el('select', { id: 'th4', onchange: e => { D.thick = +e.target.value; restyle(); } }, ...[12, 18, 25].map(v => el('option', { value: v, textContent: v + ' mm', selected: D.thick === v }))), wd = el('input', { id: 'wd4', type: 'number', inputMode: 'numeric', min: 100, max: 6000, value: D.width || 900, onchange: e => { D.width = Math.min(6000, Math.max(100, +e.target.value || 900)); e.target.value = D.width; hgt(); } });
   const hp = el('p', { className: 'sub tip' }), hgt = () => { hp.textContent = `On its own: ${D.width || 900} × ${Math.round((D.width || 900) * s.h)} mm. In a mandir it fits the opening by itself.`; }; hgt();
@@ -238,10 +240,20 @@ function save3(scene) {
   $('acts3').replaceChildren(el('button', { className: 'quiet', type: 'button', textContent: 'Download for SketchUp', onclick: () => dae(scene, scene.mandir ? 'mandir' : 'room') }),
     el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick this .dae file, then save it as .skp. To edit, double-click the model to open it, then click the part you want, such as Shutter 1.' }));
 }
+const LINK = "That copied a link or text, not the picture. Right-click the picture and choose Copy image, then paste again.";
+const sayPaste = t => { if (!$('p-skp').hidden) inOwn && sub === 'mandir' && !designs[$('ow3').value] ? drawOwn(t) : say('mk3M', t, true); else say('mkM', t, true); };
+function putPicture(f) { if (!$('p-skp').hidden) { if (plan === 'pro') inOwn && sub === 'mandir' ? loadOwn(f) : load3(f); } else if (!$('p-img').hidden) load(refs[0] ? 1 : 0, f); }
+function pasteB() { // the same as Ctrl+V, for phones and for people who don't know the shortcut
+  return el('button', { type: 'button', className: 'quiet', textContent: 'Paste copied picture', onclick: async () => {
+    try { for (const i of await navigator.clipboard.read()) { const t = i.types.find(t => t.startsWith('image/')); if (t) return putPicture(new File([await i.getType(t)], 'pasted', { type: t })); } sayPaste(LINK); }
+    catch { sayPaste('Your browser blocked that. Allow the clipboard when it asks, or press Ctrl + V.'); }
+  } });
+}
+$('pb1').append(pasteB()); $('pb3').append(pasteB());
 // a pasted picture goes to "your own design" if that is what was used last, otherwise to the main photo
 let inOwn = false; for (const t of ['pointerdown', 'focusin']) addEventListener(t, e => { inOwn = !!e.target.closest?.('#ow3,#own3'); });
-addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (!f || !user) return; e.preventDefault();
-  if (!$('p-skp').hidden) { if (plan === 'pro') inOwn && sub === 'mandir' ? loadOwn(f) : load3(f); } else if (!$('p-img').hidden) load(refs[0] ? 1 : 0, f); });
+addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (!user) return;
+  if (f) { e.preventDefault(); putPicture(f); } else if (!e.target.closest?.('input,textarea') && e.clipboardData?.getData('text')) sayPaste(LINK); });
 const TABS = ['img', 'skp', 'tools'];
 function tab(k) { TABS.forEach(t => { $('t-' + t).setAttribute('aria-selected', t === k); $('p-' + t).hidden = t !== k; }); if (k === 'skp' && !$('v3').firstChild) { view3('v3'); options().catch(() => {}); drawOwn(); } }
 TABS.forEach((t, i) => { $('t-' + t).onclick = () => tab(t); $('t-' + t).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (d) { const n = TABS[(i + d) % 3]; tab(n); $('t-' + n).focus(); } }; });
@@ -295,7 +307,7 @@ function view(u) {
   if (u && user?.id === u.id) return; user = u;
   $('out').hidden = $('nav').hidden = !!u; $('in').hidden = $('me').hidden = !u; stop3?.(); stop3 = null;
   if (u) { $('mail').textContent = u.email; tab('img'); usage(); shots(); tools(); }
-  else { pic = cur3 = null; want = {}; $('sh3').value = $('dr3').value = $('sz3').textContent = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
+  else { pic = cur3 = null; want = {}; $('sh3').value = $('dr3').value = $('tr3').value = $('sz3').textContent = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
 }
 $('flip').onclick = () => { signup = !signup; $('authT').textContent = $('authB').textContent = signup ? 'Create account' : 'Sign in';
   $('flip').textContent = signup ? 'Already have an account? Sign in' : 'New here? Create a free account'; $('pw').autocomplete = signup ? 'new-password' : 'current-password'; $('forgot').hidden = signup; say('authM', ''); };

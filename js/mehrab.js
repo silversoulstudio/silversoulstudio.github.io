@@ -11,15 +11,30 @@ function finish(poly, holes, loose) {
 
 // ---- pictures: split into areas, guess which are solid, let a tap change one ----
 // icon: a bell, Om and so on, which has no opening at the bottom like a mehrab
-export function readPicture({ data, width: w0, height: h0 }, icon) {
+// frame: the dark shapes are the holes, so cut them out of a sheet with a border all round
+export function readPicture({ data, width: w0, height: h0 }, icon, frame) {
   const lum = new Float32Array(w0 * h0); let clear = 0;
   for (let i = 0; i < lum.length; i++) { const a = data[i * 4 + 3] / 255; if (a < .5) clear++; lum[i] = 255 * (1 - a) + a * (.3 * data[i * 4] + .59 * data[i * 4 + 1] + .11 * data[i * 4 + 2]); }
-  const lo = lum.reduce((a, b) => Math.min(a, b), 255), hi = lum.reduce((a, b) => Math.max(a, b), 0);
-  if (hi - lo < 40) { if (clear > lum.length * .02 && clear < lum.length * .98) for (let i = 0; i < lum.length; i++) lum[i] = data[i * 4 + 3] < 128 ? 255 : 0; else return null; }
-  const hist = new Array(256).fill(0); for (const v of lum) hist[v | 0]++;
-  let tot = lum.length, sum = hist.reduce((s, n, i) => s + n * i, 0), wb = 0, sb = 0, best = -1, cut = 128;
-  for (let t = 0; t < 256; t++) { wb += hist[t]; if (!wb || wb === tot) continue; sb += t * hist[t]; const d = sb / wb - (sum - sb) / (tot - wb), s = wb * (tot - wb) * d * d; if (s > best) { best = s; cut = t; } }
-  let dark = (x, y) => lum[y * w0 + x] <= cut;
+  let tone = lum; const lo = lum.reduce((a, b) => Math.min(a, b), 255), hi = lum.reduce((a, b) => Math.max(a, b), 0);
+  if (hi - lo < 40) { if (clear > lum.length * .02 && clear < lum.length * .98) for (let i = 0; i < lum.length; i++) lum[i] = data[i * 4 + 3] < 128 ? 255 : 0; else tone = null; }
+  const split = v => { // best cut between two tones, and how far apart they are
+    const hist = new Array(256).fill(0); for (const q of v) hist[q | 0]++;
+    let tot = v.length, sum = hist.reduce((s, n, i) => s + n * i, 0), wb = 0, sb = 0, best = -1, r = { v, cut: 128, gap: 0, a: 0, b: 0 };
+    for (let t = 0; t < 256; t++) { wb += hist[t]; if (!wb || wb === tot) continue; sb += t * hist[t]; const a = sb / wb, b = (sum - sb) / (tot - wb), s = wb * (tot - wb) * (a - b) ** 2; if (s > best) { best = s; r = { v, cut: t, gap: b - a, a, b }; } }
+    return r; };
+  let two = split(lum);
+  if (!tone || two.gap < 60) { // faint or same-brightness colours, like gold on cream: use the channel that shows the shape best
+    const ch = f => { const v = new Float32Array(lum.length); for (let i = 0; i < v.length; i++) { const a = data[i * 4 + 3] / 255; v[i] = f(255 * (1 - a) + a * data[i * 4], 255 * (1 - a) + a * data[i * 4 + 1], 255 * (1 - a) + a * data[i * 4 + 2]); } return split(v); };
+    for (const c of [ch((r, g, b) => r), ch((r, g, b) => g), ch((r, g, b) => b), ch((r, g, b) => 255 - Math.max(r, g, b) + Math.min(r, g, b))]) if (c.gap > two.gap * 1.2) two = c;
+    if (two.gap < 12) return null;
+  }
+  const { v: val, cut } = two; let mid = 0; for (const q of val) if (q > two.a + two.gap * .25 && q < two.b - two.gap * .25) mid++;
+  let dark = (x, y) => val[y * w0 + x] <= cut;
+  if (mid > val.length * .3) { // a photo with uneven light: compare with what is around each spot
+    const I = new Float64Array((w0 + 1) * (h0 + 1)), R = Math.max(8, Math.max(w0, h0) >> 3); for (let y = 0; y < h0; y++) { let s = 0; for (let x = 0; x < w0; x++) { s += val[y * w0 + x]; I[(y + 1) * (w0 + 1) + x + 1] = I[y * (w0 + 1) + x + 1] + s; } }
+    const px = new Uint8Array(w0 * h0); for (let y = 0; y < h0; y++) for (let x = 0; x < w0; x++) { const a = Math.max(0, x - R), b = Math.max(0, y - R), c = Math.min(w0, x + R + 1), d = Math.min(h0, y + R + 1), m = (I[d * (w0 + 1) + c] - I[b * (w0 + 1) + c] - I[d * (w0 + 1) + a] + I[b * (w0 + 1) + a]) / ((c - a) * (d - b)); px[y * w0 + x] = val[y * w0 + x] <= m * .75 + cut * .25 ? 1 : 0; }
+    dark = (x, y) => px[y * w0 + x] === 1;
+  }
   const bounds = f => { let a = w0, b = h0, c = -1, d = -1; for (let y = 0; y < h0; y++) for (let x = 0; x < w0; x++) if (f(x, y)) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; } return [a, b, c, d]; };
   const footDark = (f, [a, , c, d]) => { let n = 0, m = 0; for (let y = Math.max(0, d - (h0 * .04 | 0)); y <= d; y++) for (let x = (a + (c - a) * .4) | 0; x <= a + (c - a) * .6; x++) { m++; if (f(x, y)) n++; } return n > m / 2; };
   let rim = 0, rn = 0; for (let x = 0; x < w0; x++) for (const y of [0, h0 - 1]) { rn++; if (dark(x, y)) rim++; } for (let y = 0; y < h0; y++) for (const x of [0, w0 - 1]) { rn++; if (dark(x, y)) rim++; }
@@ -27,8 +42,8 @@ export function readPicture({ data, width: w0, height: h0 }, icon) {
   const box = bounds(dark); if (box[2] - box[0] < 20 || box[3] - box[1] < 20) return null;
   // a dark opening on a light page: keep some panel round it, open at the bottom
   let ink = 0; for (let y = box[1]; y <= box[3]; y++) for (let x = box[0]; x <= box[2]; x++) if (dark(x, y)) ink++;
-  const flip = !icon && footDark(dark, box) && ink > .3 * (box[2] - box[0]) * (box[3] - box[1]);
-  const mx = flip ? Math.round((box[2] - box[0]) * .07) : 0, X0 = box[0] - mx, Y0 = box[1] - mx, W = box[2] - box[0] + 1 + 2 * mx, H = box[3] - box[1] + 1 + mx;
+  const flip = frame || !icon && footDark(dark, box) && ink > .3 * (box[2] - box[0]) * (box[3] - box[1]);
+  const mx = flip ? Math.round((box[2] - box[0]) * (frame ? .05 : .07)) : 0, X0 = box[0] - mx, Y0 = box[1] - mx, W = box[2] - box[0] + 1 + 2 * mx, H = box[3] - box[1] + 1 + mx * (frame ? 2 : 1);
   const px = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = x + X0, b = y + Y0; if (a >= 0 && b >= 0 && a < w0 && b < h0 && dark(a, b)) px[y * W + x] = 1; }
   // areas: light joins edge to edge, dark also corner to corner, so a thin line never leaks
   const lab = new Int32Array(W * H).fill(-1), parts = [], q = new Int32Array(W * H);
@@ -39,8 +54,20 @@ export function readPicture({ data, width: w0, height: h0 }, icon) {
     parts.push({ dark: !!c, n: m, edge, rim: rimN });
   }
   const inkP = parts.filter(p => p.dark), thick = 2 * inkP.reduce((s, p) => s + p.n, 0) / inkP.reduce((s, p) => s + p.rim, 0);
-  const d = { W, H, X0, Y0, lab, parts, solid: [], icon, thick, lines: !flip && thick < Math.max(W, H) * .01, flip };
+  const d = { W, H, X0, Y0, lab, parts, solid: [], icon, thick, lines: !flip && thick < Math.max(W, H) * .01, flip, frame };
   guess(d); return d;
+}
+// picks the reading that gives one usable panel. kind: 'mehrab', 'jali' or an icon
+export function readDesign(img, kind) {
+  const d = readPicture(img, kind !== 'mehrab'); if (!d) return null; const all = kind !== 'mehrab' && kind !== 'jali', lines = d.lines;
+  const as = v => { d.lines = v; guess(d); };
+  if (kind !== 'jali') { if (!tracePicture(d, all)) as(!lines); return d; }
+  // a jali must hold together and have holes in it
+  const score = q => { const r = tracePicture(q); if (!r || !r.holes.length) return 0; const s = q.parts.reduce((n, p, i) => n + (q.solid[i] ? p.n : 0), 0); return Math.min(1, (Math.abs(area(r.view[0])) - r.view.slice(1).reduce((n, l) => n + Math.abs(area(l)), 0)) * q.W * q.W / s); };
+  const a = score(d); if (a > .6) return d;
+  let b = 0; if (lines) { as(false); b = score(d); if (b > .6) return d; }
+  const f = readPicture(img, true, true), c = f ? score(f) : 0; if (c > Math.max(a, b)) return f;
+  if (lines && a > b) as(true); return d;
 }
 export function guess(d) {
   const { W, H, lab, parts } = d;

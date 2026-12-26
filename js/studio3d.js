@@ -4400,14 +4400,19 @@ if(q.base){m.base=Math.round(low?Math.min(480,Math.max(150,H*.22)):H<1200?160:Ma
 if(low||H<1200)m.rows=Array.from({length:m.base>=400?2:1},()=>({kind:"drawer",h:null,n:drawersFor(W)}))}
 let M=H-m.base;if(W<500)m.depth=Math.min(m.depth,350);if(W<750)m.pillars=false;if(H<1200)m.crown="none";else if(H<1800&&["gopuram","shikhar"].includes(m.crown))m.crown="stepped";
 if(m.depth<300||M<900)m.steps=Math.min(m.steps,1);if(M<500)m.steps=0;
-let sym=["om","ganesh","trishul"].filter(x=>m.details.includes(x)).slice(W<1200?1:3);m.details=m.details.filter(x=>!sym.includes(x)&&!(x==="lotus"&&W<900)&&!(x==="bells"&&(W<500||M<900))&&!(x==="lattice"&&(W<450||M<1000))&&!(x==="diya"&&W<450));return{mandir:m}};
+let sym=["om","ganesh","trishul"].filter(x=>m.details.includes(x)).slice(W<1200?1:3);m.details=m.details.filter(x=>!sym.includes(x)&&!(x==="lotus"&&W<900)&&!(x==="bells"&&(W<500||M<900))&&!(x==="lattice"&&(W<450||M<1000))&&!(x==="diya"&&W<450));return{mandir:setTray(m,true,true)}};
 // a photo keeps its own layout; only sizes nobody would build are corrected, unless the notes asked for them
 var fitPhoto=(m,notes="")=>{let W=m.width,fix=(kind,n)=>{let each=W/(n||1);return!n?n:kind==="shutters"?/shutter|door/i.test(notes)||each>=230&&each<=600?n:shuttersFor(W):/drawer|tray/i.test(notes)||each>=230&&each<=1000?n:drawersFor(W)};return{...m,shutters:fix("shutters",m.shutters),drawers:fix("drawer",m.drawers),rows:m.rows?.map(r=>({...r,n:fix(r.kind,r.n)}))}};
 var setCount=(m,kind,n)=>{if(!(m.base>60))return m;let rows=m.rows?.length?m.rows.map(r=>({...r})):[...(m.drawers&&m.base>450?[{kind:"drawer",h:150,n:m.drawers}]:[]),...(m.shutters?[{kind:"shutters",h:null,n:m.shutters}]:[])],has=rows.some(r=>r.kind===kind);
-if(!n)rows=rows.filter(r=>r.kind!==kind);else if(has)rows.forEach(r=>{if(r.kind===kind)r.n=n});else if(m.base<300)rows=[{kind,h:null,n}];else kind==="drawer"?rows.unshift({kind,h:rows.length?Math.min(150,m.base*.4):null,n}):rows.push({kind,h:null,n});
+if(!n){rows=rows.filter(r=>r.kind!==kind);if(rows.every(r=>r.kind==="tray"))rows=[];else if(rows.every(r=>r.h))rows.at(-1).h=null}else if(has)rows.forEach(r=>{if(r.kind===kind)r.n=n});else if(m.base<300)rows=[{kind,h:null,n}];else kind==="drawer"?rows.splice(rows.filter(r=>r.kind==="tray").length,0,{kind,h:rows.length?Math.min(150,m.base*.4):null,n}):rows.push({kind,h:null,n});
+if(m.base-18-(m.base>250?75:0)-rows.reduce((q,r)=>q+(r.h||0),0)<100*rows.filter(r=>!r.h).length&&rows.some(r=>r.kind!=="tray"))rows=rows.filter(r=>r.kind!=="tray"); // no room left for the tray
 return rows.length?{...m,rows}:{...m,rows:[],shutters:0,drawers:0}};
+// a 75 mm pull-out tray right under the platform, if the fronts below keep a sensible height
+var setTray=(m,on,auto)=>{if(!(m.base>60))return m;let rows=(m.rows?.length?m.rows:[...(m.drawers&&m.base>450?[{kind:"drawer",h:150,n:m.drawers}]:[]),...(m.shutters?[{kind:"shutters",h:null,n:m.shutters}]:[])]).map(r=>({...r})),has=rows.some(r=>r.kind==="tray");
+if(!on)return has?setCount(m,"tray",0):m;if(has||!rows.length)return m;if(rows.every(r=>r.h))rows.at(-1).h=null;
+let free=rows.filter(r=>!r.h),left=(m.base-18-(m.base>250?75:0)-75-rows.reduce((s,r)=>s+(r.h||0),0))/free.length;if(left<(auto?free.some(r=>r.kind==="shutters")?300:150:100))return m;return{...m,rows:[{kind:"tray",h:75,n:drawersFor(m.width)},...rows]}};
 var front=i=>{let r0=i.mandir,P=l=>"M"+l.map(a=>a[0].toFixed(0)+" "+(r0.height-a[1]).toFixed(0)).join("L")+"Z";return'<svg viewBox="-20 -20 '+(r0.width+40)+" "+(r0.height+40)+'" aria-hidden="true">'+Ru(i).flatMap(o=>o.parts).sort((a,b)=>a.y+a.d-b.y-b.d).map(q=>'<path fill="'+q.color+'" d="'+(q.poly?[q.poly,...(q.holes||[])]:[[[q.x,q.z],[q.x+q.w,q.z],[q.x+q.w,q.z+q.h],[q.x,q.z+q.h]]]).map(P).join("")+'"/>').join("")+"</svg>"};
-export{fitPhoto,setCount,STYLES,styleOf,front,o0 as archOf,Dv as MANDIR,Lv as SAMPLE,l0 as mandir,a0 as parts,Iv as preview,Pv as toDae};
+export{fitPhoto,setCount,setTray,STYLES,styleOf,front,o0 as archOf,Dv as MANDIR,Lv as SAMPLE,l0 as mandir,a0 as parts,Iv as preview,Pv as toDae};
 /*! Bundled license information:
 
 three/build/three.core.js:
