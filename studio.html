@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Members · Silver Soul Studio</title>
-<meta name="description" content="Sign in to make interior images from your own reference photos and get your Silver Soul Studio tools.">
+<title>Studio · Silver Soul Studio</title>
+<meta name="description" content="Restyle rooms from a photo, turn a mandir or room picture into a SketchUp model, and get your Silver Soul Studio tools.">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#07090d;--panel:#0e1219;--line:#232a35;--ink:#eef1f5;--mute:#98a2b1;--gold:#e8b76a;--bad:#ff9b8a}
@@ -26,10 +26,16 @@ label,.lab{display:block;font-size:14px;font-weight:500;margin:0 0 7px}
 input[type=email],input[type=password],textarea{width:100%;background:#090c12;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 textarea{min-height:110px;resize:vertical}::placeholder{color:#6f7a8a}
 .msg{font-size:14px;margin:12px 0 0;min-height:22px;color:var(--mute)}.msg.bad{color:var(--bad)}
+.brand{display:flex;align-items:center;gap:11px}.brand:hover{text-decoration:none}.nav{display:flex;gap:26px;font-size:14px}.nav a{color:var(--mute);padding:10px 0}.nav a:hover{color:var(--ink);text-decoration:none}
 /* signed out */
-#out{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,420px);gap:72px;align-items:center;padding-top:90px;padding-bottom:90px}
-#out p.lead{color:var(--mute);font-size:18px;max-width:46ch;margin:22px 0 0}
-#out ul{list-style:none;padding:0;margin:34px 0 0;max-width:500px}#out li{padding:14px 0;border-top:1px solid var(--line)}#out li b{display:block;font-weight:600}#out li span{color:var(--mute);font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:64px;align-items:center;padding-top:64px;padding-bottom:88px}
+.cmp{position:relative;margin-top:36px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b0f15;--p:52%}.cmp svg{display:block;width:100%;height:auto}.cmp .on{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p))}.cmp .bar2{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:var(--gold);pointer-events:none}.cmp .bar2:after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--gold);box-shadow:0 2px 12px rgba(0,0,0,.5)}.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}.cmp:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.ink{--ln:#8f7a55;color:var(--gold)}.full{--ln:#2b231a55;--wall:#e9dfd0;--floor:#b38f69;--wood:#8b6644;--pale:#efe6d8;--cloth:#f7f3ec;--sage:#74826f;--glow:#ffd99a;--glass:#bcd7e2;--gold2:#c79a55}
+.show{border-top:1px solid var(--line);padding:88px 0}.show .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:64px;align-items:center}.show h2{font-size:clamp(28px,3.6vw,42px)}.show p{color:var(--mute);max-width:44ch}.view{height:520px;border:1px solid var(--line);border-radius:16px;background:radial-gradient(circle at 50% 35%,#2a2f38,#10141b 75%);overflow:hidden;cursor:grab;position:relative}.view canvas{display:block;touch-action:pan-y}
+.steps{list-style:none;padding:0;margin:26px 0 0}.steps li{padding:14px 0;border-top:1px solid var(--line);color:var(--ink)}
+.tabs{display:flex;gap:30px;border-bottom:1px solid var(--line);margin-bottom:36px;overflow-x:auto;scrollbar-width:none}.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:14px 0;color:var(--mute);white-space:nowrap;min-height:50px}.tabs [aria-selected=true]{color:var(--ink);border-color:var(--gold)}.pro{font-size:12px;font-weight:600;color:var(--gold);margin-left:7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}input[type=number]{width:100%;background:#090c12;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.lock{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}.lock p{color:var(--mute);margin:12px 0 22px}.lock a.go{display:inline-flex;align-items:center;color:#1a1206}.lock a.go:hover{text-decoration:none}
+.lead{color:var(--mute);font-size:18px;max-width:46ch;margin:20px 0 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}.card h2{margin-bottom:20px}.card .f{margin-bottom:16px}.card .go,.card .quiet{width:100%}
 .or{text-align:center;color:var(--mute);font-size:13px;margin:14px 0}
 /* maker */
@@ -49,37 +55,51 @@ textarea{min-height:110px;resize:vertical}::placeholder{color:#6f7a8a}
 section.row{margin-top:64px}.sub{color:var(--mute);margin:8px 0 0;font-size:15px}
 .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:20px}.shots button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);aspect-ratio:4/3}.shots button:hover{border-color:var(--gold)}.shots img{width:100%;height:100%;object-fit:cover;display:block}
 .tool{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;border-top:1px solid var(--line)}.tool:first-child{margin-top:16px}.tool b{font-weight:600}.tool p{margin:2px 0 0;color:var(--mute);font-size:15px}.tool a,.tool button{flex:none}.tool a.quiet{color:var(--ink);display:inline-flex;align-items:center}
-@media (max-width:900px){#out,.maker{grid-template-columns:minmax(0,1fr)}#out{gap:40px;padding-top:48px}.stage{min-height:300px}.wrap{padding:0 18px}.bar .wrap{padding:14px 18px 6px;gap:0 16px}.tool{align-items:flex-start;flex-direction:column;gap:12px}.me span{max-width:130px}}
+@media (max-width:900px){.hero,.maker,.show .wrap{grid-template-columns:minmax(0,1fr)}.hero{gap:36px;padding-top:36px;padding-bottom:56px}.show{padding:56px 0}.show .wrap{gap:28px}.view{height:420px}.nav{display:none}.stage{min-height:300px}.wrap{padding-left:18px;padding-right:18px}.bar .wrap{padding:14px 18px 6px;gap:0 16px}.tool{align-items:flex-start;flex-direction:column;gap:12px}.me span{max-width:130px}}
 @media (prefers-reduced-motion:reduce){.busy:after{animation-duration:4s}}
 </style>
 </head>
 <body>
-<div class="bar"><div class="wrap"><a class="brand" href="index.html">SILVER SOUL STUDIO</a>
+<div class="bar"><div class="wrap"><a class="brand" href="index.html"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#e8b76a" stroke-width="1.2" stroke-dasharray="4 3"/><text x="20" y="25" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="13" fill="#e8b76a">SS</text></svg>SILVER SOUL STUDIO</a>
+<div class="nav" id="nav"><a href="autocad.html">AutoCAD tools</a><a href="sketchup.html">SketchUp tools</a><a href="index.html#pricing">Pricing</a></div>
 <div class="me" id="me" hidden><span id="mail"></span><button class="link" id="bye">Sign out</button></div></div></div>
 
-<main class="wrap" id="out" hidden>
-<div><h1>Your reference, turned into a room</h1>
-<p class="lead">Upload a room photo and a style you like, say what should change, and get an image to show your client.</p>
-<ul><li><b>Restyle a room</b><span>Keep the layout, change the look.</span></li><li><b>Change a material</b><span>Try a laminate or fabric from your own swatch photo.</span></li><li><b>All your tools in one place</b><span>AutoCAD and SketchUp trials, ready to download.</span></li></ul></div>
-<div class="card"><h2 id="authT">Sign in</h2>
+<main id="out" hidden>
+<div class="wrap hero"><div><h1>From reference photo to finished room</h1>
+<p class="lead">Add a room and a style you like. Get an image to show your client, or a model to open in SketchUp.</p>
+<div class="cmp" id="cmp"><svg class="ink" viewBox="0 0 720 420" aria-hidden="true"><defs id="rm"></defs><use href="#room"/></svg><svg class="on full" viewBox="0 0 720 420" aria-hidden="true"><use href="#room"/></svg><div class="bar2"></div><input type="range" min="4" max="96" value="52" aria-label="Slide between the drawing and the finished room"></div></div>
+<div class="card" id="login"><h2 id="authT">Sign in</h2>
 <div id="gbox" hidden><button class="quiet" id="google">Continue with Google</button><div class="or">or use your email</div></div>
 <form id="auth"><div class="f"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required></div>
 <div class="f"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required></div>
 <button class="go" id="authB">Sign in</button></form>
-<p class="msg" id="authM" role="status"></p><button class="link" id="flip">New here? Create an account</button></div>
+<p class="msg" id="authM" role="status"></p><button class="link" id="flip">New here? Create a free account</button></div></div>
+<section class="show"><div class="wrap"><div class="view" id="demo"></div><div><h2>A mandir photo becomes a SketchUp model</h2>
+<p>Found a design on Pinterest? Add the photo and type your size. You get shutters, steps, arch and cut jaali as separate parts, in real mm. Drag the model to turn it.</p>
+<ul class="steps"><li>Add or paste the photo</li><li>Type the width and height</li><li>Download and import into SketchUp</li></ul></div></div></section>
 </main>
 
 <main class="wrap" id="in" hidden>
-<h1 style="font-size:clamp(30px,4vw,42px)">Make an image</h1><p class="sub" id="use"></p>
+<div class="tabs" role="tablist"><button role="tab" id="t-img" aria-controls="p-img">Make an image</button><button role="tab" id="t-skp" aria-controls="p-skp">Photo to SketchUp<span class="pro">Pro</span></button><button role="tab" id="t-tools" aria-controls="p-tools">Your tools</button></div>
+<div id="p-img" role="tabpanel" aria-labelledby="t-img"><p class="sub" id="use" style="margin:0"></p>
 <div class="maker"><form id="mk">
 <div class="seg" id="modes" role="group" aria-label="What to make"></div>
 <div class="slots" id="slots"></div>
 <label for="pr" id="prL">What should change?</label><textarea id="pr" maxlength="1000"></textarea>
-<div class="lab" style="margin-top:18px">Shape</div><div class="seg" id="sizes" role="group" aria-label="Image shape"></div>
+<div id="shape" style="margin-top:18px"><div class="lab">Shape</div><div class="seg" id="sizes" role="group" aria-label="Image shape"></div></div>
 <button class="go" id="mkB" style="width:100%">Make image</button><p class="msg" id="mkM" role="status"></p></form>
 <div class="stage" id="stage" aria-live="polite"><p>Your image will show up here.</p></div></div>
-<section class="row"><h2>Your images</h2><p class="sub">Only your newest 20 are kept, so download the ones you need.</p><div class="shots" id="shots"></div></section>
-<section class="row"><h2>Your tools</h2><div id="tools"></div></section>
+<section class="row"><h2>Your images</h2><p class="sub">Only your newest 20 are kept, so download the ones you need.</p><div class="shots" id="shots"></div></section></div>
+<div id="p-skp" role="tabpanel" aria-labelledby="t-skp" hidden><p class="sub" id="use3" style="margin:0"></p>
+<div class="maker"><div><div class="lock" id="lock" hidden><h2>Photo to SketchUp is a Pro tool</h2><p>Add a mandir or room photo and get a model with separate parts in real mm. The one shown here is a sample you can turn around.</p><a class="go" id="lockA" target="_blank" rel="noopener">Unlock on WhatsApp</a></div>
+<form id="mk3" hidden><div class="seg" id="subs" role="group" aria-label="What is in the photo"></div>
+<div class="slots" id="slot3" style="grid-template-columns:minmax(0,1fr)"></div>
+<div class="two"><div><label for="w3" id="w3L">Width (mm)</label><input id="w3" type="number" inputmode="numeric" required></div><div><label for="h3" id="h3L">Height (mm)</label><input id="h3" type="number" inputmode="numeric" required></div></div>
+<label for="n3">Anything to add? (optional)</label><textarea id="n3" maxlength="500" style="min-height:80px;margin-bottom:18px"></textarea>
+<button class="go" id="mk3B" style="width:100%">Build model</button><p class="msg" id="mk3M" role="status"></p></form></div>
+<div><div class="view" id="v3"></div><div class="acts" id="acts3" style="justify-content:flex-start;padding-left:0"></div></div></div></div>
+<div id="p-tools" role="tabpanel" aria-labelledby="t-tools" hidden><h2>Your tools</h2><div id="tools"></div></div>
 </main>
-<script src="js/supabase.js"></script><script src="js/studio-config.js"></script><script src="js/studio.js"></script>
+<footer class="bar" style="border:0;border-top:1px solid var(--line)"><div class="wrap" style="font-size:14px;color:var(--mute);padding-top:14px;padding-bottom:14px"><span>Silver Soul Studio</span><span>Need help? <a href="https://wa.me/917040982521">WhatsApp</a> or <a href="mailto:reachpankajrao@gmail.com">reachpankajrao@gmail.com</a></span></div></footer>
+<script src="js/supabase.js"></script><script src="js/studio-config.js"></script><script src="js/blend.js"></script><script src="js/studio.js"></script>
 </body></html>
