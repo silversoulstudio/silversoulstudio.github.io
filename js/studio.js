@@ -127,7 +127,7 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
 let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', busy3 = false;
-const lib3 = () => lib ||= import('./studio3d.js?v=2').catch(e => { lib = null; throw e; });
+const lib3 = () => lib ||= import('./studio3d.js?v=3').catch(e => { lib = null; throw e; });
 async function view3(id, scene) { try { const m = await lib3(); stop3?.(); stop3 = null; stop3 = m.preview($(id), scene || m.MANDIR); } catch { $(id).replaceChildren(el('p', { className: 'sub', style: 'padding:24px', textContent: "3D view isn't available in this browser." })); } }
 async function load3(f) { if (!f) return; try { pic = await shrink(f, 1024); say('mk3M', ''); draw3(); } catch { say('mk3M', "Couldn't open that file. Try a JPG or PNG.", true); } }
 function draw3() {
