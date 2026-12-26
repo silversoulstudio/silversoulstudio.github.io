@@ -73,11 +73,15 @@ section.row{margin-top:64px}.sub{color:var(--mute);margin:8px 0 0;font-size:15px
 <form id="auth"><div class="f"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required></div>
 <div class="f"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required></div>
 <button class="go" id="authB">Sign in</button></form>
-<p class="msg" id="authM" role="status"></p><button class="link" id="flip">New here? Create a free account</button></div></div>
+<p class="msg" id="authM" role="status"></p><button class="link" id="flip">New here? Create a free account</button><br><button class="link" id="forgot">Forgot password?</button></div></div>
 <section class="show"><div class="wrap"><div class="view" id="demo"></div><div><h2>A mandir photo becomes a SketchUp model</h2>
 <p>Found a design on Pinterest? Add the photo and type your size. You get shutters, steps, arch and cut jaali as separate parts, in real mm. Drag the model to turn it.</p>
 <ul class="steps"><li>Add or paste the photo</li><li>Type the width and height</li><li>Download and import into SketchUp</li></ul></div></div></section>
 </main>
+
+<dialog class="card" id="np" aria-labelledby="npT" style="margin:auto;width:min(400px,calc(100% - 36px));color:var(--ink)"><h2 id="npT">Set a new password</h2>
+<form id="npF"><div class="f"><label for="npP">New password</label><input id="npP" type="password" autocomplete="new-password" minlength="8" required></div>
+<button class="go" id="npB">Save password</button></form><p class="msg" id="npM" role="status"></p></dialog>
 
 <main class="wrap" id="in" hidden>
 <div class="tabs" role="tablist"><button role="tab" id="t-img" aria-controls="p-img">Make an image</button><button role="tab" id="t-skp" aria-controls="p-skp">Photo to SketchUp<span class="pro">Pro</span></button><button role="tab" id="t-tools" aria-controls="p-tools">Your tools</button></div>

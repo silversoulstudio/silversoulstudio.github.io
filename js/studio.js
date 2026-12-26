@@ -207,7 +207,7 @@ function view(u) {
   else { pic = null; draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
 }
 $('flip').onclick = () => { signup = !signup; $('authT').textContent = $('authB').textContent = signup ? 'Create account' : 'Sign in';
-  $('flip').textContent = signup ? 'Already have an account? Sign in' : 'New here? Create a free account'; $('pw').autocomplete = signup ? 'new-password' : 'current-password'; say('authM', ''); };
+  $('flip').textContent = signup ? 'Already have an account? Sign in' : 'New here? Create a free account'; $('pw').autocomplete = signup ? 'new-password' : 'current-password'; $('forgot').hidden = signup; say('authM', ''); };
 $('auth').onsubmit = async e => {
   e.preventDefault(); if (!ready) return say('authM', 'Sign in opens soon.');
   $('authB').disabled = true; say('authM', '');
@@ -215,12 +215,27 @@ $('auth').onsubmit = async e => {
   const { data, error } = signup ? await sb.auth.signUp({ ...cred, options: { emailRedirectTo: location.href.split(/[?#]/)[0] } }) : await sb.auth.signInWithPassword(cred);
   $('authB').disabled = false;
   if (error) return say('authM', { invalid_credentials: "That email and password don't match.", user_already_exists: 'You already have an account. Sign in instead.', weak_password: 'Pick a longer password.', email_not_confirmed: 'Open the link in your email first.' }[error.code] || error.message, true);
+  if (data.user && !data.user.identities?.length) { $('flip').click(); return say('authM', 'You already have an account. Sign in, or use Forgot password.', true); } // Supabase hides repeat sign-ups this way
   if (!data.session) say('authM', 'Check your email and open the link to finish.');
+};
+$('forgot').onclick = async () => {
+  if (!ready) return; if (!$('em').reportValidity()) return;
+  $('forgot').disabled = true;
+  const { error } = await sb.auth.resetPasswordForEmail($('em').value.trim(), { redirectTo: location.href.split(/[?#]/)[0] });
+  $('forgot').disabled = false;
+  if (error) return say('authM', error.status === 429 ? 'Too many emails sent. Try again in a while.' : error.message, true);
+  say('authM', 'If that email has an account, a reset link is on its way. Check Spam too.');
+};
+$('npF').onsubmit = async e => {
+  e.preventDefault(); $('npB').disabled = true;
+  const { error } = await sb.auth.updateUser({ password: $('npP').value }); $('npB').disabled = false;
+  if (error) return say('npM', { same_password: 'Pick a password you have not used here before.', weak_password: 'Pick a longer password.' }[error.code] || error.message, true);
+  $('npF').reset(); say('npM', ''); $('np').close();
 };
 $('google').onclick = () => ready && sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split(/[?#]/)[0] } });
 $('bye').onclick = () => sb.auth.signOut();
 $('mk').onsubmit = make; $('gbox').hidden = !C.google;
 seg($('subs'), SUBS, sub, k => { sub = k; draw3(); }); seg($('modes'), MODES, mode, pickMode); seg($('sizes'), SIZES, size, k => size = k);
 if (/[?&]join/.test(location.search)) $('flip').click();
-view(null); if (ready) sb.auth.onAuthStateChange((_, s) => setTimeout(() => view(s?.user || null)));
+view(null); if (ready) sb.auth.onAuthStateChange((ev, s) => setTimeout(() => { view(s?.user || null); if (ev === 'PASSWORD_RECOVERY') $('np').showModal(); }));
 })();
