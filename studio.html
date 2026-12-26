@@ -13,7 +13,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
 h1,h2{font-family:'Instrument Sans',sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,5vw,56px)}h2{font-size:24px}
-button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#faf8f5}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 28px}
 .bar{border-bottom:1px solid var(--line)}.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:70px;flex-wrap:wrap}
@@ -100,11 +101,12 @@ section.row{margin-top:64px}.sub{color:var(--mute);margin:8px 0 0;font-size:15px
 <form id="mk3" hidden><div class="seg" id="subs" role="group" aria-label="What is in the photo"></div>
 <div class="slots" id="slot3" style="grid-template-columns:minmax(0,1fr)"></div>
 <div class="two"><div><label for="w3" id="w3L">Width (mm)</label><input id="w3" type="number" inputmode="numeric" required></div><div><label for="h3" id="h3L">Height (mm)</label><input id="h3" type="number" inputmode="numeric" required></div></div>
+<div class="two" id="hd3"><div><label for="hs3">Handles</label><select id="hs3"><option value="knob">Round knob</option><option value="bar">Slim bar</option><option value="edge">Edge profile</option><option value="none">No handles</option></select></div><div><label for="hc3">Handle finish</label><select id="hc3"><option value="#b08a4a">Brass</option><option value="#2a2826">Black</option><option value="#b9bbbd">Steel</option><option value="#7a4a32">Wood</option></select></div></div>
 <label for="n3">Anything to add? (optional)</label><textarea id="n3" maxlength="500" style="min-height:80px;margin-bottom:18px"></textarea>
 <button class="go" id="mk3B" style="width:100%">Build model</button><p class="msg" id="mk3M" role="status"></p></form></div>
 <div><div class="view" id="v3"></div><div class="acts" id="acts3" style="justify-content:flex-start;padding-left:0"></div></div></div></div>
 <div id="p-tools" role="tabpanel" aria-labelledby="t-tools" hidden><h2>Your tools</h2><div id="tools"></div></div>
 </main>
 <footer class="bar" style="border:0;border-top:1px solid var(--line)"><div class="wrap" style="font-size:14px;color:var(--mute);padding-top:14px;padding-bottom:14px"><span>Silver Soul Studio</span><span>Need help? <a href="https://wa.me/917040982521">WhatsApp</a> or <a href="mailto:reachpankajrao@gmail.com">reachpankajrao@gmail.com</a></span></div></footer>
-<script src="js/supabase.js"></script><script src="js/studio-config.js?v=2"></script><script src="js/blend.js?v=2"></script><script src="js/studio.js?v=7"></script>
+<script src="js/supabase.js"></script><script src="js/studio-config.js?v=2"></script><script src="js/blend.js?v=2"></script><script src="js/studio.js?v=8"></script>
 </body></html>

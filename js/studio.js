@@ -126,13 +126,16 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
-let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', busy3 = false;
+let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', busy3 = false, cur3 = null;
 const lib3 = () => lib ||= import('./studio3d.js?v=4').catch(e => { lib = null; throw e; });
+// the handle choice is applied in the browser, so changing it never uses up a model
+const handles = s => s.mandir ? { ...s, mandir: { ...s.mandir, handle: $('hs3').value, handle_color: $('hc3').value } } : s;
+$('hs3').onchange = $('hc3').onchange = async () => { $('hc3').disabled = $('hs3').value === 'none'; if (cur3 && !cur3.mandir) return; await view3('v3', handles(cur3 || (await lib3()).MANDIR)); if (cur3) save3(handles(cur3)); };
 async function view3(id, scene) { try { const m = await lib3(); stop3?.(); stop3 = null; stop3 = m.preview($(id), scene || m.MANDIR); } catch { $(id).replaceChildren(el('p', { className: 'sub', style: 'padding:24px', textContent: "3D view isn't available in this browser." })); } }
 async function load3(f) { if (!f) return; try { pic = await shrink(f, 1024); say('mk3M', ''); draw3(); } catch { say('mk3M', "Couldn't open that file. Try a JPG or PNG.", true); } }
 function draw3() {
   $('slot3').replaceChildren(slot('ph3', sub === 'mandir' ? 'Mandir photo' : 'Room photo', 'Add or paste a photo, front view works best', pic, load3, () => { pic = null; draw3(); }));
-  const m = sub === 'mandir'; $('w3L').textContent = m ? 'Mandir width (mm)' : 'Back wall width (mm)'; $('h3L').textContent = m ? 'Mandir height (mm)' : 'Ceiling height (mm)';
+  const m = sub === 'mandir'; $('hd3').hidden = !m; $('w3L').textContent = m ? 'Mandir width (mm)' : 'Back wall width (mm)'; $('h3L').textContent = m ? 'Mandir height (mm)' : 'Ceiling height (mm)';
   Object.assign($('w3'), m ? { min: 400, max: 4000, placeholder: '1200' } : { min: 1000, max: 12000, placeholder: '3600' }); Object.assign($('h3'), m ? { min: 500, max: 3600, placeholder: '2400' } : { min: 2000, max: 5000, placeholder: '2700' });
 }
 $('mk3').onsubmit = async e => {
@@ -141,7 +144,7 @@ $('mk3').onsubmit = async e => {
   const f = new FormData(); f.append('kind', 'model'); f.append('subject', sub); f.append('photo', pic.blob, 'photo.jpg'); f.append('width', $('w3').value); f.append('height', $('h3').value); f.append('notes', $('n3').value);
   const { data, error } = await sb.functions.invoke('generate', { body: f }); busy3 = false; $('mk3B').disabled = false;
   if (error) { let c; try { c = (await error.context.json()).error; } catch {} say('mk3M', c === 'model_failed' ? "Couldn't read that photo, and it wasn't counted. Try a clearer front view." : c === 'user_limit' ? "You've used today's models. They refresh at 5:30 am India time." : ERR[c] || "Couldn't reach the studio. Check your internet and try again.", true); }
-  else { say('mk3M', 'Done. Check the sizes in SketchUp before you use them on site.'); await view3('v3', data); save3(data); if (innerWidth <= 900) $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  else { say('mk3M', 'Done. Check the sizes in SketchUp before you use them on site.'); cur3 = data; await view3('v3', handles(data)); save3(handles(data)); if (innerWidth <= 900) $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   usage();
 };
 const WH = { bells: ['Bells', 'hanging bell'], om: ['Om', 'om symbol'], ganesh: ['Ganesh idol', 'ganesha idol'], diya: ['Diya', 'diya'], trishul: ['Trishul', 'trishul'], lotus: ['Lotus', 'lotus flower'] };
@@ -211,7 +214,7 @@ function view(u) {
   if (u && user?.id === u.id) return; user = u;
   $('out').hidden = $('nav').hidden = !!u; $('in').hidden = $('me').hidden = !u; stop3?.(); stop3 = null;
   if (u) { $('mail').textContent = u.email; tab('img'); usage(); shots(); tools(); }
-  else { pic = null; draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
+  else { pic = cur3 = null; draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
 }
 $('flip').onclick = () => { signup = !signup; $('authT').textContent = $('authB').textContent = signup ? 'Create account' : 'Sign in';
   $('flip').textContent = signup ? 'Already have an account? Sign in' : 'New here? Create a free account'; $('pw').autocomplete = signup ? 'new-password' : 'current-password'; $('forgot').hidden = signup; say('authM', ''); };
