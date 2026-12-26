@@ -232,7 +232,17 @@ $('npF').onsubmit = async e => {
   if (error) return say('npM', { same_password: 'Pick a password you have not used here before.', weak_password: 'Pick a longer password.' }[error.code] || error.message, true);
   $('npF').reset(); say('npM', ''); $('np').close();
 };
-$('google').onclick = () => ready && sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split(/[?#]/)[0] } });
+$('gplain').onclick = () => ready && sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split(/[?#]/)[0] } });
+// Google's own button, so its screen names this site and not Supabase. If it can't load, the plain button above stays.
+if (ready && C.google) (async () => {
+  const nonce = crypto.randomUUID(), hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  document.head.append(el('script', { src: 'https://accounts.google.com/gsi/client', async: true, onload: () => {
+    google.accounts.id.initialize({ client_id: C.google, nonce: hash, callback: async r => {
+      const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token: r.credential, nonce });
+      if (error) say('authM', "Google sign-in didn't work. Try again, or use your email.", true); } });
+    $('gbtn').replaceChildren(); google.accounts.id.renderButton($('gbtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(400, $('login').clientWidth - 60) });
+  } }));
+})();
 $('bye').onclick = () => sb.auth.signOut();
 $('mk').onsubmit = make; $('gbox').hidden = !C.google;
 seg($('subs'), SUBS, sub, k => { sub = k; draw3(); }); seg($('modes'), MODES, mode, pickMode); seg($('sizes'), SIZES, size, k => size = k);
