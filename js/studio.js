@@ -201,7 +201,7 @@ async function loadOwn(f) {
 function recut(k, m) { const D = designs[k], s = D.x ? m.cutDxf(D.x) : m.tracePicture(D.d, !PANELS.includes(k)); if (s) D.shape = s; return !!s; }
 function drawOwn(err) {
   const k = $('ow3').value, D = designs[k], box = $('own3'), name = $('ow3').selectedOptions[0].textContent;
-  if (!D) { const s = slot('ph4', `Add your ${name}`, PANELS.includes(k) ? 'PNG, JPG or DXF, straight front view' : 'PNG or JPG, straight front view', null, loadOwn); s.querySelector('input').accept = PANELS.includes(k) ? 'image/*,.dxf' : 'image/*'; box.replaceChildren(s, el('p', { className: 'msg' + (err ? ' bad' : ''), textContent: err || '' })); return; }
+  if (!D) { const s = slot('ph4', `Add your ${name}`, PANELS.includes(k) ? 'Add or paste a picture, or add a DXF' : 'Add or paste a picture, front view', null, loadOwn); s.querySelector('input').accept = PANELS.includes(k) ? 'image/*,.dxf' : 'image/*'; box.replaceChildren(s, el('p', { className: 'msg' + (err ? ' bad' : ''), textContent: err || '' })); return; }
   const s = D.shape, W = 800, ratio = D.x ? s.h : D.d.H / D.d.W, H = Math.max(40, Math.round(W * ratio)), c = el('canvas', { width: W, height: H }), g = c.getContext('2d'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Your ${name} design. Brown is solid.`);
   const redo = async f => { const m = await cut3(), old = D.x ? new Set(D.x.off) : D.d.solid.slice(), lines = D.d?.lines; f(m); if (!recut(k, m)) { if (D.x) D.x.off = old; else { D.d.solid = old; D.d.lines = lines; } } drawOwn(); restyle(); };
   if (D.pic) { g.globalAlpha = .3; g.drawImage(D.pic, D.d.X0, D.d.Y0, D.d.W, D.d.H, 0, 0, W, H); g.globalAlpha = 1; }
@@ -238,8 +238,10 @@ function save3(scene) {
   $('acts3').replaceChildren(el('button', { className: 'quiet', type: 'button', textContent: 'Download for SketchUp', onclick: () => dae(scene, scene.mandir ? 'mandir' : 'room') }),
     el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick this .dae file, then save it as .skp. To edit, double-click the model to open it, then click the part you want, such as Shutter 1.' }));
 }
+// a pasted picture goes to "your own design" if that is what was used last, otherwise to the main photo
+let inOwn = false; for (const t of ['pointerdown', 'focusin']) addEventListener(t, e => { inOwn = !!e.target.closest?.('#ow3,#own3'); });
 addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (!f || !user) return; e.preventDefault();
-  if (!$('p-skp').hidden) { if (plan === 'pro') load3(f); } else if (!$('p-img').hidden) load(refs[0] ? 1 : 0, f); });
+  if (!$('p-skp').hidden) { if (plan === 'pro') inOwn && sub === 'mandir' ? loadOwn(f) : load3(f); } else if (!$('p-img').hidden) load(refs[0] ? 1 : 0, f); });
 const TABS = ['img', 'skp', 'tools'];
 function tab(k) { TABS.forEach(t => { $('t-' + t).setAttribute('aria-selected', t === k); $('p-' + t).hidden = t !== k; }); if (k === 'skp' && !$('v3').firstChild) { view3('v3'); options().catch(() => {}); drawOwn(); } }
 TABS.forEach((t, i) => { $('t-' + t).onclick = () => tab(t); $('t-' + t).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (d) { const n = TABS[(i + d) % 3]; tab(n); $('t-' + n).focus(); } }; });
