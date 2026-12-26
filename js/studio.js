@@ -127,7 +127,7 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
 let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', busy3 = false;
-const lib3 = () => lib ||= import('./studio3d.js?v=3').catch(e => { lib = null; throw e; });
+const lib3 = () => lib ||= import('./studio3d.js?v=4').catch(e => { lib = null; throw e; });
 async function view3(id, scene) { try { const m = await lib3(); stop3?.(); stop3 = null; stop3 = m.preview($(id), scene || m.MANDIR); } catch { $(id).replaceChildren(el('p', { className: 'sub', style: 'padding:24px', textContent: "3D view isn't available in this browser." })); } }
 async function load3(f) { if (!f) return; try { pic = await shrink(f, 1024); say('mk3M', ''); draw3(); } catch { say('mk3M', "Couldn't open that file. Try a JPG or PNG.", true); } }
 function draw3() {
@@ -148,7 +148,7 @@ function save3(scene) {
   $('acts3').replaceChildren(el('button', { className: 'quiet', type: 'button', textContent: 'Download for SketchUp', onclick: async () => {
     const m = await lib3(), u = URL.createObjectURL(new Blob([m.toDae(scene)], { type: 'model/vnd.collada+xml' }));
     el('a', { href: u, download: `silver-soul-${scene.mandir ? 'mandir' : 'room'}.dae` }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); } }),
-    el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick this .dae file, then save it as .skp. To edit, double-click the model to open it, then double-click the part you want, such as Shutter 1.' }));
+    el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick this .dae file, then save it as .skp. To edit, double-click the model to open it, then click the part you want, such as Shutter 1.' }));
 }
 addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (!f || !user) return; e.preventDefault();
   if (!$('p-skp').hidden) { if (plan === 'pro') load3(f); } else if (!$('p-img').hidden) load(refs[0] ? 1 : 0, f); });
