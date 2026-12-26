@@ -50,7 +50,7 @@ textarea{min-height:110px;resize:vertical}::placeholder{color:#6e655c}
 .slot input{position:absolute;opacity:0;width:1px;height:1px}.slot input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
 .slot .x{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;padding:8px}.slot .x i{display:block;width:28px;height:28px;line-height:27px;border-radius:50%;color:#faf8f5;background:rgba(43,36,31,.9);font-style:normal}
 .view{color:#d6cdc2}.stage{--gold:#d9a651;--line:#6b6058;--ink:#faf8f5;--mute:#d6cdc2;background:#2b241f;border:1px solid var(--line);border-radius:16px;min-height:min(640px,76vh);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;color:var(--mute)}
-.stage img{width:100%;max-height:82vh;object-fit:contain;display:block;cursor:zoom-in}#slot3 .slot.full label{height:300px;background-size:contain;background-repeat:no-repeat;background-color:#2b241f}#slots .slot.full label{height:190px;background-size:contain;background-repeat:no-repeat;background-color:#2b241f}a.quiet{color:var(--ink);display:inline-flex;align-items:center}
+.stage img{width:100%;max-height:82vh;object-fit:contain;display:block;cursor:zoom-in}#slot3 .slot.full label{height:300px;background-size:contain;background-repeat:no-repeat;background-color:#2b241f}#slots .slot.full label{height:190px;background-size:contain;background-repeat:no-repeat;background-color:#2b241f}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.chips button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:22px;background:#faf8f5;color:var(--mute)}.chips [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .stage .quiet{color:var(--ink)}.stage p{max-width:36ch;padding:0 20px;margin:0}
 .acts{display:flex;gap:10px;padding:14px;flex-wrap:wrap;justify-content:center}
 .busy{width:180px;height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:18px}.busy:after{content:"";display:block;height:100%;width:40%;background:var(--gold);animation:run 1.3s ease-in-out infinite}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
@@ -102,11 +102,12 @@ section.row{margin-top:64px}.sub{color:var(--mute);margin:8px 0 0;font-size:15px
 <div class="slots" id="slot3" style="grid-template-columns:minmax(0,1fr)"></div>
 <div class="two"><div><label for="w3" id="w3L">Width (mm)</label><input id="w3" type="number" inputmode="numeric" required></div><div><label for="h3" id="h3L">Height (mm)</label><input id="h3" type="number" inputmode="numeric" required></div></div>
 <div class="two" id="hd3"><div><label for="hs3">Handles</label><select id="hs3"><option value="knob">Round knob</option><option value="bar">Slim bar</option><option value="edge">Edge profile</option><option value="none">No handles</option></select></div><div><label for="hc3">Handle finish</label><select id="hc3"><option value="#b08a4a">Brass</option><option value="#2a2826">Black</option><option value="#b9bbbd">Steel</option><option value="#7a4a32">Wood</option></select></div></div>
+<p class="lab" id="dt3L">Details</p><div class="chips" id="dt3" role="group" aria-labelledby="dt3L"></div>
 <label for="n3">Anything to add? (optional)</label><textarea id="n3" maxlength="500" style="min-height:80px;margin-bottom:18px"></textarea>
 <button class="go" id="mk3B" style="width:100%">Build model</button><p class="msg" id="mk3M" role="status"></p></form></div>
 <div><div class="view" id="v3"></div><div class="acts" id="acts3" style="justify-content:flex-start;padding-left:0"></div></div></div></div>
 <div id="p-tools" role="tabpanel" aria-labelledby="t-tools" hidden><h2>Your tools</h2><div id="tools"></div></div>
 </main>
 <footer class="bar" style="border:0;border-top:1px solid var(--line)"><div class="wrap" style="font-size:14px;color:var(--mute);padding-top:14px;padding-bottom:14px"><span>Silver Soul Studio</span><span>Need help? <a href="https://wa.me/917040982521">WhatsApp</a> or <a href="mailto:reachpankajrao@gmail.com">reachpankajrao@gmail.com</a></span></div></footer>
-<script src="js/supabase.js"></script><script src="js/studio-config.js?v=2"></script><script src="js/blend.js?v=2"></script><script src="js/studio.js?v=8"></script>
+<script src="js/supabase.js"></script><script src="js/studio-config.js?v=2"></script><script src="js/blend.js?v=2"></script><script src="js/studio.js?v=9"></script>
 </body></html>
