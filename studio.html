@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Members · Silver Soul Studio</title>
+<meta name="description" content="Sign in to make interior images from your own reference photos and get your Silver Soul Studio tools.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--panel:#0e1219;--line:#232a35;--ink:#eef1f5;--mute:#98a2b1;--gold:#e8b76a;--bad:#ff9b8a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2{font-family:Syne,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px)}h2{font-size:24px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.bar{border-bottom:1px solid var(--line)}.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:70px;flex-wrap:wrap}
+.brand{font-family:Syne,sans-serif;font-weight:800;letter-spacing:.06em;font-size:15px;color:var(--ink)}
+.me{display:flex;align-items:center;gap:16px;font-size:14px;color:var(--mute);min-width:0}.me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
+.go{background:var(--gold);color:#1a1206;border:0;border-radius:10px;padding:13px 20px;font-weight:600;min-height:48px}.go:hover{background:#f3c981}.go:disabled{opacity:.5;cursor:not-allowed}
+.quiet{background:none;border:1px solid var(--line);border-radius:10px;padding:11px 16px;min-height:44px}.quiet:hover{border-color:var(--gold)}
+.link{background:none;border:0;padding:8px 0;color:var(--gold);font-size:14px}
+label,.lab{display:block;font-size:14px;font-weight:500;margin:0 0 7px}
+input[type=email],input[type=password],textarea{width:100%;background:#090c12;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+textarea{min-height:110px;resize:vertical}::placeholder{color:#6f7a8a}
+.msg{font-size:14px;margin:12px 0 0;min-height:22px;color:var(--mute)}.msg.bad{color:var(--bad)}
+/* signed out */
+#out{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,420px);gap:72px;align-items:center;padding-top:90px;padding-bottom:90px}
+#out p.lead{color:var(--mute);font-size:18px;max-width:46ch;margin:22px 0 0}
+#out ul{list-style:none;padding:0;margin:34px 0 0;max-width:500px}#out li{padding:14px 0;border-top:1px solid var(--line)}#out li b{display:block;font-weight:600}#out li span{color:var(--mute);font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}.card h2{margin-bottom:20px}.card .f{margin-bottom:16px}.card .go,.card .quiet{width:100%}
+.or{text-align:center;color:var(--mute);font-size:13px;margin:14px 0}
+/* maker */
+#in{padding-top:44px;padding-bottom:80px}
+.maker{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:32px;margin-top:28px;align-items:start}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.seg button{background:none;border:0;border-left:1px solid var(--line);padding:10px 6px;font-size:14px;min-height:46px;color:var(--mute)}.seg button:first-child{border-left:0}.seg [aria-pressed=true]{background:#241d12;color:var(--gold)}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.slot{position:relative}.slot label{margin:0;height:124px;border:1px dashed #3a4454;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:14px;cursor:pointer;background-size:cover;background-position:center}.slot label:hover,.slot.over label{border-color:var(--gold)}
+.slot small{color:var(--mute);font-weight:400}.slot.full label{border-style:solid;justify-content:flex-end;align-items:flex-start;padding:0}.slot.full label b{background:rgba(7,9,13,.82);padding:3px 9px;border-radius:0 8px 0 9px;font-size:12px}.slot.full small{display:none}
+.slot input{position:absolute;opacity:0;width:1px;height:1px}.slot input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+.slot .x{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;padding:8px}.slot .x i{display:block;width:28px;height:28px;line-height:27px;border-radius:50%;background:rgba(7,9,13,.86);font-style:normal}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;color:var(--mute)}
+.stage img{max-width:100%;max-height:680px;display:block}.stage p{max-width:36ch;padding:0 20px;margin:0}
+.acts{display:flex;gap:10px;padding:14px;flex-wrap:wrap;justify-content:center}
+.busy{width:180px;height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:18px}.busy:after{content:"";display:block;height:100%;width:40%;background:var(--gold);animation:run 1.3s ease-in-out infinite}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+section.row{margin-top:64px}.sub{color:var(--mute);margin:8px 0 0;font-size:15px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:20px}.shots button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);aspect-ratio:4/3}.shots button:hover{border-color:var(--gold)}.shots img{width:100%;height:100%;object-fit:cover;display:block}
+.tool{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;border-top:1px solid var(--line)}.tool:first-child{margin-top:16px}.tool b{font-weight:600}.tool p{margin:2px 0 0;color:var(--mute);font-size:15px}.tool a,.tool button{flex:none}.tool a.quiet{color:var(--ink);display:inline-flex;align-items:center}
+@media (max-width:900px){#out,.maker{grid-template-columns:minmax(0,1fr)}#out{gap:40px;padding-top:48px}.stage{min-height:300px}.wrap{padding:0 18px}.bar .wrap{padding:14px 18px 6px;gap:0 16px}.tool{align-items:flex-start;flex-direction:column;gap:12px}.me span{max-width:130px}}
+@media (prefers-reduced-motion:reduce){.busy:after{animation-duration:4s}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><a class="brand" href="index.html">SILVER SOUL STUDIO</a>
+<div class="me" id="me" hidden><span id="mail"></span><button class="link" id="bye">Sign out</button></div></div></div>
+
+<main class="wrap" id="out" hidden>
+<div><h1>Your reference, turned into a room</h1>
+<p class="lead">Upload a room photo and a style you like, say what should change, and get an image to show your client.</p>
+<ul><li><b>Restyle a room</b><span>Keep the layout, change the look.</span></li><li><b>Change a material</b><span>Try a laminate or fabric from your own swatch photo.</span></li><li><b>All your tools in one place</b><span>AutoCAD and SketchUp trials, ready to download.</span></li></ul></div>
+<div class="card"><h2 id="authT">Sign in</h2>
+<div id="gbox" hidden><button class="quiet" id="google">Continue with Google</button><div class="or">or use your email</div></div>
+<form id="auth"><div class="f"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required></div>
+<div class="f"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required></div>
+<button class="go" id="authB">Sign in</button></form>
+<p class="msg" id="authM" role="status"></p><button class="link" id="flip">New here? Create an account</button></div>
+</main>
+
+<main class="wrap" id="in" hidden>
+<h1 style="font-size:clamp(30px,4vw,42px)">Make an image</h1><p class="sub" id="use"></p>
+<div class="maker"><form id="mk">
+<div class="seg" id="modes" role="group" aria-label="What to make"></div>
+<div class="slots" id="slots"></div>
+<label for="pr" id="prL">What should change?</label><textarea id="pr" maxlength="1000"></textarea>
+<div class="lab" style="margin-top:18px">Shape</div><div class="seg" id="sizes" role="group" aria-label="Image shape"></div>
+<button class="go" id="mkB" style="width:100%">Make image</button><p class="msg" id="mkM" role="status"></p></form>
+<div class="stage" id="stage" aria-live="polite"><p>Your image will show up here.</p></div></div>
+<section class="row"><h2>Your images</h2><p class="sub">Only your newest 20 are kept, so download the ones you need.</p><div class="shots" id="shots"></div></section>
+<section class="row"><h2>Your tools</h2><div id="tools"></div></section>
+</main>
+<script src="js/supabase.js"></script><script src="js/studio-config.js"></script><script src="js/studio.js"></script>
+</body></html>
