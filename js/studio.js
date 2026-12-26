@@ -127,7 +127,7 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
 let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', busy3 = false, cur3 = null;
-const lib3 = () => lib ||= import('./studio3d.js?v=6').catch(e => { lib = null; throw e; });
+let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=7').then(m => lib3d = m).catch(e => { lib = null; throw e; });
 // styles, mehrab, handles and details are applied in the browser, so changing them never uses up a model
 const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice' };
 const ARCHES = { scalloped: 'Scalloped', multifoil: 'Mughal', round: 'Round', pointed: 'Pointed', ogee: 'Ogee', trefoil: 'Trefoil', angular: 'Angular', none: 'None' };
@@ -135,6 +135,7 @@ let want = {}, style = '', arch = '', designs = {}; // want: what the person swi
 const details = s => Object.keys(PARTS).filter(k => want[k] ?? (s.mandir.details || []).includes(k));
 const styled = s => {
   if (!s.mandir) return s;
+  for (const [id, kind] of [['sh3', 'shutters'], ['dr3', 'drawer']]) if ($(id).value !== '') s = { ...s, mandir: lib3d.setCount(s.mandir, kind, +$(id).value) };
   const own = {}; for (const k in designs) if (k !== 'mehrab') own[k] = designs[k].shape;
   return { ...s, mandir: { ...s.mandir, ...(arch && arch !== 'mine' ? { arch } : {}), mehrab: arch === 'mine' ? { ...designs.mehrab.shape, d: designs.mehrab.thick } : undefined, own, details: details(s), handle: $('hs3').value, handle_color: $('hc3').value } };
 };
@@ -150,13 +151,17 @@ async function options() {
   $('dt3').replaceChildren(...Object.entries(PARTS).map(([k, t]) => el('button', { type: 'button', textContent: t, ariaPressed: String(on.includes(k)), onclick: () => { want[k] = !on.includes(k); restyle(); } })));
 }
 function pick(k) { style = k; want = {}; if (arch !== 'mine') arch = ''; restyle(); }
+function sizes(s, m) { // say what was built, from the real parts
+  const p = m.mandir(s.mandir).flatMap(o => o.parts), t = [['Shutter', 'shutter'], ['Drawer', 'drawer'], ['Tray', 'tray']].map(([k, n]) => { const f = p.filter(q => new RegExp('^' + k + ' \\d+$').test(q.name)); return f.length ? `${f.length} ${n}${f.length > 1 ? 's' : ''}, ${Math.round(f[0].w)} mm wide` : ''; }).filter(Boolean);
+  $('sz3').textContent = t.length ? `At ${s.mandir.width} mm: ${t.join('; ')}.` : '';
+}
 async function restyle() {
   if (sub !== 'mandir') return; const f = document.activeElement?.closest?.('.tiles,.chips'), i = f ? [...f.children].indexOf(document.activeElement) : -1;
   const m = await lib3(), q = m.STYLES[style]; $('w3').placeholder = q?.width || 1200; $('h3').placeholder = q?.height || 2400;
   const s = styled(await picked()); await options(); if (i >= 0) f.children[i]?.focus({ preventScroll: true });
-  await view3('v3', s); if (style || cur3) save3(s);
+  sizes(s, m); await view3('v3', s); if (style || cur3) save3(s);
 }
-$('hs3').onchange = $('hc3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
+$('sh3').onchange = $('dr3').onchange = $('hs3').onchange = $('hc3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
 $('w3').onchange = $('h3').onchange = () => { if (style) restyle(); };
 
 // your own design for one part: trace it, tap to correct, use it
@@ -222,7 +227,7 @@ $('mk3').onsubmit = async e => {
   const f = new FormData(); f.append('kind', 'model'); f.append('subject', sub); f.append('photo', pic.blob, 'photo.jpg'); f.append('width', $('w3').value); f.append('height', $('h3').value); f.append('notes', $('n3').value);
   const { data, error } = await sb.functions.invoke('generate', { body: f }); busy3 = false; $('mk3B').disabled = false;
   if (error) { let c; try { c = (await error.context.json()).error; } catch {} say('mk3M', c === 'model_failed' ? "Couldn't read that photo, and it wasn't counted. Try a clearer front view." : c === 'user_limit' ? "You've used today's models. They refresh at 5:30 am India time." : ERR[c] || "Couldn't reach the studio. Check your internet and try again.", true); }
-  else { say('mk3M', 'Done. Check the sizes in SketchUp before you use them on site.'); cur3 = data; style = arch = ''; if (designs.mehrab) arch = 'mine'; if (data.mandir) await options(); await view3('v3', styled(data)); save3(styled(data)); if (innerWidth <= 900) $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  else { say('mk3M', 'Done. Check the sizes in SketchUp before you use them on site.'); const lb = await lib3(); if (data.mandir) data.mandir = lb.fitPhoto(data.mandir, $('n3').value); cur3 = data; style = arch = ''; if (designs.mehrab) arch = 'mine'; if (data.mandir) { await options(); sizes(styled(data), lb); } await view3('v3', styled(data)); save3(styled(data)); if (innerWidth <= 900) $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   usage();
 };
 function save3(scene) {
@@ -284,7 +289,7 @@ function view(u) {
   if (u && user?.id === u.id) return; user = u;
   $('out').hidden = $('nav').hidden = !!u; $('in').hidden = $('me').hidden = !u; stop3?.(); stop3 = null;
   if (u) { $('mail').textContent = u.email; tab('img'); usage(); shots(); tools(); }
-  else { pic = cur3 = null; want = {}; designs = {}; style = arch = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
+  else { pic = cur3 = null; want = {}; $('sh3').value = $('dr3').value = $('sz3').textContent = ''; designs = {}; style = arch = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
 }
 $('flip').onclick = () => { signup = !signup; $('authT').textContent = $('authB').textContent = signup ? 'Create account' : 'Sign in';
   $('flip').textContent = signup ? 'Already have an account? Sign in' : 'New here? Create a free account'; $('pw').autocomplete = signup ? 'new-password' : 'current-password'; $('forgot').hidden = signup; say('authM', ''); };
