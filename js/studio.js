@@ -144,11 +144,17 @@ $('mk3').onsubmit = async e => {
   else { say('mk3M', 'Done. Check the sizes in SketchUp before you use them on site.'); await view3('v3', data); save3(data); if (innerWidth <= 900) $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   usage();
 };
+const WH = { bells: ['Bells', 'hanging bell'], om: ['Om', 'om symbol'], ganesh: ['Ganesh idol', 'ganesha idol'], diya: ['Diya', 'diya'], trishul: ['Trishul', 'trishul'], lotus: ['Lotus', 'lotus flower'] };
 function save3(scene) {
   $('acts3').replaceChildren(el('button', { className: 'quiet', type: 'button', textContent: 'Download for SketchUp', onclick: async () => {
     const m = await lib3(), u = URL.createObjectURL(new Blob([m.toDae(scene)], { type: 'model/vnd.collada+xml' }));
     el('a', { href: u, download: `silver-soul-${scene.mandir ? 'mandir' : 'room'}.dae` }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); } }),
     el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick this .dae file, then save it as .skp. To edit, double-click the model to open it, then click the part you want, such as Shutter 1.' }));
+  if (!scene.mandir) return;
+  const seen = scene.mandir.details || [], keys = [...new Set([...seen, 'bells', 'om', 'ganesh', 'diya'])];
+  $('acts3').append(el('p', { style: 'flex-basis:100%;margin:10px 0 0;font-weight:600', textContent: 'Add details from 3D Warehouse' }),
+    ...keys.map(k => el('a', { className: 'quiet', href: 'https://3dwarehouse.sketchup.com/search/models?q=' + encodeURIComponent(WH[k][1]), target: '_blank', rel: 'noopener', textContent: WH[k][0] })),
+    el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: (seen.length ? 'Seen in your photo: ' + seen.map(k => WH[k][0]).join(', ') + '. ' : '') + 'Each button opens a search. Pick a small file, then scale it to fit in SketchUp.' }));
 }
 addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (!f || !user) return; e.preventDefault();
   if (!$('p-skp').hidden) { if (plan === 'pro') load3(f); } else if (!$('p-img').hidden) load(refs[0] ? 1 : 0, f); });
