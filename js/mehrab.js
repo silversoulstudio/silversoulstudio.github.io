@@ -97,8 +97,10 @@ export function tracePicture(d, all) {
     const e = [key(x, y, 0), key(x + 1, y, 1), key(x, y + 1, 0), key(x, y, 1)], ins = [], outs = []; for (let q = 0; q < 4; q++) { if (s[q] && !s[(q + 1) % 4]) ins.push(q); if (!s[q] && s[(q + 1) % 4]) outs.push(q); }
     if (ins.length === 1) next.set(e[ins[0]], e[outs[0]]); else for (const a of ins) next.set(e[a], e[(a + 3) % 4]); }
   let loops = []; while (next.size) { const st = next.keys().next().value; let c = st; const l = []; do { const [x, y] = at(c); l.push([x / W, -y / W]); const n = next.get(c); next.delete(c); c = n; } while (c !== undefined && c !== st); loops.push(l); }
+  // the outline follows pixel steps, so even them out before thinning
+  loops = loops.map(l => { for (let n = 0; n < 3 && l.length > 12; n++) l = l.map((p, i) => { const a = l[(i || l.length) - 1], b = l[(i + 1) % l.length]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; }); return l; });
   loops = loops.filter(l => Math.abs(area(l)) > 2e-5); if (!loops.length) return null;
-  let out, eps = .0009; do { out = loops.map(l => thinLoop(l, eps)).filter(l => l.length > 2); eps *= 1.6; } while (out.reduce((s, l) => s + l.length, 0) > 3000 && eps < .02);
+  let out, eps = .0005; do { out = loops.map(l => thinLoop(l, eps)).filter(l => l.length > 2); eps *= 1.6; } while (out.reduce((s, l) => s + l.length, 0) > 6000 && eps < .02);
   const top = out.reduce((a, b) => Math.abs(area(a)) > Math.abs(area(b)) ? a : b), sg = Math.sign(area(top)), solids = out.filter(l => Math.sign(area(l)) === sg);
   if (all) {
     const p = solids.map(s => [s]); for (const l of out) if (Math.sign(area(l)) !== sg) { const o = p.filter(q => inside(l[0], q[0])).sort((a, b) => Math.abs(area(a[0])) - Math.abs(area(b[0])))[0]; o?.push(l); }
@@ -107,6 +109,11 @@ export function tracePicture(d, all) {
   }
   const holes = out.filter(l => Math.sign(area(l)) !== sg && inside(l[0], top) && !solids.some(s => s !== top && inside(s[0], top) && inside(l[0], s)));
   return { ...finish(top, holes, solids.length - 1), view: [top, ...holes] };
+}
+// a design drawn for one side only (a corner bracket): which side it hangs on
+export function sideOf({ poly, holes, h }) {
+  let l = 0, r = 0, n = 0; for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) { const x = (i + .5) / 72, z = (j + .5) / 24 * h * .45, on = a => inside([a, z], poly) && !holes.some(q => inside([a, z], q)); n++; if (on(x)) l++; if (on(1 - x)) r++; }
+  return Math.max(l, r) > n * .08 && Math.min(l, r) < n * .02 ? l > r ? 'left' : 'right' : '';
 }
 export const areaAt = (d, x, y) => x < 0 || y < 0 || x >= d.W || y >= d.H ? -1 : d.lab[(y | 0) * d.W + (x | 0)];
 
