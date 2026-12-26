@@ -58,9 +58,9 @@ async function load(i, file) {
   } catch { say('mkM', "Couldn't open that file. Try a JPG or PNG.", true); }
 }
 const ERR = {
-  user_limit: "You've used today's images. They refresh at 5:30 am India time.",
+  user_limit: "You've used today's free images. They refresh at 5:30 am India time.",
   site_limit: "The studio's free images for today are finished. They refresh at 5:30 am India time.",
-  pro_only: 'This tool is part of Pro.', signed_out: 'Your sign-in expired. Sign in again.', bad_reference: "That photo didn't work. Try adding it again.",
+  pro_only: 'This tool is part of Pro.', no_tokens: "You don't have enough tokens for a model. Buy more on WhatsApp.", signed_out: 'Your sign-in expired. Sign in again.', bad_reference: "That photo didn't work. Try adding it again.",
   not_set_up: 'Image making opens soon.', model_failed: "The image didn't come through, and it wasn't counted. Try again.",
 };
 async function make(e) {
@@ -126,7 +126,7 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
-let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', busy3 = false, cur3 = null;
+let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', can3 = false, busy3 = false, cur3 = null;
 let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=10').then(m => lib3d = m).catch(e => { lib = null; throw e; });
 // styles, mehrab, handles and details are applied in the browser, so changing them never uses up a model
 const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice' };
@@ -243,7 +243,7 @@ function save3(scene) {
 }
 const LINK = "That copied a link or text, not the picture. Right-click the picture and choose Copy image, then paste again.";
 const sayPaste = t => { if (!$('p-skp').hidden) inOwn && sub === 'mandir' && !designs[$('ow3').value] ? drawOwn(t) : say('mk3M', t, true); else say('mkM', t, true); };
-function putPicture(f) { if (!$('p-skp').hidden) { if (plan === 'pro') inOwn && sub === 'mandir' ? loadOwn(f) : load3(f); } else if (!$('p-img').hidden) load(refs[0] ? 1 : 0, f); }
+function putPicture(f) { if (!$('p-skp').hidden) { if (can3) inOwn && sub === 'mandir' ? loadOwn(f) : load3(f); } else if (!$('p-img').hidden) load(refs[0] ? 1 : 0, f); }
 function pasteB() { // the same as Ctrl+V, for phones and for people who don't know the shortcut
   return el('button', { type: 'button', className: 'quiet', textContent: 'Paste copied picture', onclick: async () => {
     try { for (const i of await navigator.clipboard.read()) { const t = i.types.find(t => t.startsWith('image/')); if (t) return putPicture(new File([await i.getType(t)], 'pasted', { type: t })); } sayPaste(LINK); }
@@ -276,12 +276,24 @@ new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !user) { o.dis
 
 async function usage() {
   const { data, error } = await sb.rpc('my_usage').single(); if (error) return;
-  plan = data.plan; const pro = plan === 'pro'; $('mk3').hidden = !pro; $('lock').hidden = pro; $('lockA').href = WA + encodeURIComponent(user.email);
-  $('use3').textContent = pro ? `${Math.max(0, data.daily_3d - data.used_3d)} of ${data.daily_3d} models left today.` : '';
+  plan = data.plan; const T = data.tokens != null, ask = WA.replace('unlock%20Pro', 'buy%20tokens') + encodeURIComponent(user.email);
+  const buy = t => el('a', { href: T ? ask : WA + encodeURIComponent(user.email), target: '_blank', rel: 'noopener', textContent: t }), n = v => v + (v === 1 ? ' token' : ' tokens');
+  const left3 = Math.max(0, data.daily_3d - data.used_3d); can3 = plan === 'pro' || data.is_owner || (T && data.tokens >= data.model_tokens);
+  $('mk3').hidden = !can3; $('lock').hidden = can3; $('lockA').href = T ? ask : WA + encodeURIComponent(user.email);
+  if (T) { ERR.user_limit = "You've used today's free images. They refresh at 5:30 am India time, or you can buy tokens."; $('t-skp').querySelector('.pro').textContent = n(data.model_tokens); $('lock').querySelector('h2').textContent = `A SketchUp model takes ${n(data.model_tokens)}`;
+    $('lock').querySelector('p').textContent = `You have ${n(data.tokens)}. Add a mandir or room photo and get a model with separate parts in real mm. The one shown here is a sample you can turn around.`; $('lockA').textContent = 'Buy tokens on WhatsApp'; }
+  $('use3').textContent = !can3 ? '' : left3 || !T ? `${left3} of ${data.daily_3d} models left today.` : `Each model takes ${n(data.model_tokens)}. You have ${n(data.tokens)}.`;
   const left = Math.max(0, data.daily - data.used);
-  $('use').replaceChildren(`${left} of ${data.daily} images left today. `);
-  if (data.plan === 'free') $('use').append(el('a', { href: WA + encodeURIComponent(user.email), target: '_blank', rel: 'noopener', textContent: 'Get more with Pro' }));
+  $('use').replaceChildren(`${left} of ${data.daily} free images left today. ` + (T && !data.is_owner ? `After that, each image takes ${n(data.image_tokens)}. You have ${n(data.tokens)}. ` : ''));
+  if (!data.is_owner && plan === 'free') $('use').append(buy(T ? 'Buy tokens' : 'Get more with Pro'));
+  $('give').hidden = !(T && data.is_owner);
 }
+$('give').onsubmit = async e => {
+  e.preventDefault(); const mail = $('giveE').value.trim(), n = +$('giveN').value; $('giveB').disabled = true;
+  const { data, error } = await sb.rpc('owner_add_tokens', { p_email: mail, p_amount: n }); $('giveB').disabled = false;
+  if (error) { const m = Object.entries({ no_account: 'No account uses that email. Ask them to sign up first.', below_zero: "They don't have that many tokens to take away.", bad_amount: 'Enter a whole number up to 5,000.' }).find(([k]) => error.message.includes(k)); return say('giveM', m ? m[1] : "That didn't save. Try again.", true); }
+  $('give').reset(); say('giveM', `Done. ${mail} now has ${data} tokens.`);
+};
 async function shots() {
   const { data } = await sb.from('generations').select('path').eq('status', 'done').not('path', 'is', null).order('created_at', { ascending: false }).limit(20);
   if (!data?.length) return $('shots').replaceChildren(el('p', { className: 'sub', textContent: 'Nothing here yet.' }));
