@@ -241,7 +241,7 @@ if (ready && C.google) (async () => {
     google.accounts.id.initialize({ client_id: C.google, nonce: hash, callback: async r => {
       const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token: r.credential, nonce });
       if (error) say('authM', "Google sign-in didn't work. Try again, or use your email.", true); } });
-    $('gbtn').replaceChildren(); google.accounts.id.renderButton($('gbtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(400, $('login').clientWidth - 60) });
+    $('gbtn').replaceChildren(); google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(400, $('login').clientWidth - 60) });
   } }));
 })();
 $('bye').onclick = () => sb.auth.signOut();
