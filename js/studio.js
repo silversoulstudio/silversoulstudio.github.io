@@ -60,7 +60,7 @@ async function load(i, file) {
 const ERR = {
   user_limit: "That's a lot of tries for one day. Try again after 5:30 am India time, or message us on WhatsApp.",
   site_limit: "The studio's AI is finished for today. It's back at 5:30 am India time. No credits were used.",
-  no_tokens: "You don't have enough credits for this. Buy more to carry on.", signed_out: 'Your sign-in expired. Sign in again.', bad_reference: "That photo didn't work. Try adding it again.",
+  no_tokens: "You don't have enough credits for this. Buy more to carry on.", model_limit: "You've made today's models. You can make more after 5:30 am India time, and buyers can make 20 a day.", signed_out: 'Your sign-in expired. Sign in again.', bad_reference: "That photo didn't work. Try adding it again.",
   not_set_up: 'Image making opens soon.', model_failed: "The image didn't come through, so no credits were used. Try again.",
 };
 async function make(e) {
@@ -126,7 +126,8 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
-let sub = 'mandir', pic = null, stop3 = null, lib = null, can3 = false, paid = false, busy3 = false, cur3 = null; // paid: has bought credits, so ready styles can be downloaded too
+let sub = 'mandir', pic = null, stop3 = null, lib = null, busy3 = false, cur3 = null;
+let acct = {}, gen = null, open3 = false, now3 = null; // the account, the saved model on show, whether its download is paid, and the scene on show
 let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=15').then(m => lib3d = m).catch(e => { lib = null; throw e; });
 // styles, mehrab, handles and details are applied in the browser, so changing them never uses up a model
 const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice', pendant: 'Hanging light' };
@@ -183,7 +184,7 @@ function drawPaper() {
   box.replaceChildren(slot('ph5', 'Add your wallpaper', 'A lotus design is used until you add one', paper?.own ? paper : null, take, () => { paper = null; restyle(); }),
     ...(pic?.big ? [el('div', { className: 'row3' }, el('button', { type: 'button', className: 'quiet', textContent: 'Take it from the mandir photo', onclick: () => fromPhoto('paper') }))] : []));
 }
-function pick(k) { style = k; want = {}; if (arch !== 'mine') arch = ''; if (jali !== 'mine') jali = ''; restyle(); }
+function pick(k) { if (!cur3) { gen = null; open3 = false; } style = k; want = {}; if (arch !== 'mine') arch = ''; if (jali !== 'mine') jali = ''; restyle(); }
 function sizes(s, m) { // say what was built, from the real parts
   const p = m.mandir(s.mandir).flatMap(o => o.parts), t = [['Shutter', 'shutter'], ['Drawer', 'drawer'], ['Tray', 'tray']].map(([k, n]) => { const f = p.filter(q => new RegExp('^' + k + ' \\d+$').test(q.name)); return f.length ? `${f.length} ${n}${f.length > 1 ? 's' : ''}, ${Math.round(f[0].w)} mm wide` : ''; }).filter(Boolean);
   $('sz3').textContent = (t.length ? `At ${s.mandir.width} mm: ${t.join('; ')}.` : '') + ` Base ${s.mandir.base} mm high, ${s.mandir.depth} mm deep.` + ($('tr3').value === 'yes' && !p.some(q => /^Tray/.test(q.name)) ? ' No room for a tray in this one.' : '');
@@ -193,7 +194,7 @@ async function restyle() {
   const m = await lib3(), q = m.STYLES[style]; $('w3').placeholder = q?.width || 1200; $('h3').placeholder = q?.height || 2400;
   if (papered() && !paper) await setPaper(lotus());
   const s = styled(await picked()); await options(); if (i >= 0) f.children[i]?.focus({ preventScroll: true });
-  sizes(s, m); await view3('v3', s); if (cur3 || (style && paid)) save3(s); else if (style) $('acts3').replaceChildren(el('p', { className: 'sub', style: 'margin:0', textContent: 'To download, make a model from your photo first. Once you’ve bought credits, you can download ready styles without a photo.' }));
+  sizes(s, m); await view3('v3', s); if (cur3 || style) save3(s);
 }
 $('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('b3').onchange = $('d3').onchange = $('dp3').onchange = $('hc3').onchange = $('led3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
 $('w3').onchange = $('h3').onchange = () => { if (style) restyle(); };
@@ -316,18 +317,42 @@ $('mk3').onsubmit = async e => {
   busy3 = true; $('mk3B').disabled = true; say('mk3M', 'Reading the photo. This can take a minute or two.');
   const f = new FormData(); f.append('kind', 'model'); f.append('subject', sub); f.append('photo', pic.blob, 'photo.jpg'); f.append('width', $('w3').value); f.append('height', $('h3').value); f.append('notes', $('n3').value);
   const { data, error } = await sb.functions.invoke('generate', { body: f }); busy3 = false; $('mk3B').disabled = false;
-  if (error) { let c; try { c = (await error.context.json()).error; } catch {} say('mk3M', c === 'model_failed' ? "Couldn't read that photo, so no credits were used. Try a clearer front view." : ERR[c] || "Couldn't reach the studio. Check your internet and try again.", true); }
-  else { say('mk3M', 'Done. Check the sizes in SketchUp before you use them on site.'); const lb = await lib3(); if (data.mandir) { data.mandir = lb.fitPhoto(data.mandir, $('n3').value); if (!askedLattice($('n3').value)) data.mandir.details = (data.mandir.details || []).filter(k => k !== 'lattice'); } cur3 = data; style = arch = jali = ''; if (designs.mehrab) arch = 'mine'; if (designs.jali) jali = 'mine'; if (data.mandir) { await options(); sizes(styled(data), lb); } await view3('v3', styled(data)); save3(styled(data)); if (innerWidth <= 900) $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  if (error) { let c; try { c = (await error.context.json()).error; } catch {} say('mk3M', c === 'model_failed' ? "Couldn't read that photo, so it wasn't counted. Try a clearer front view." : ERR[c] || "Couldn't reach the studio. Check your internet and try again.", true); }
+  else { say('mk3M', 'Done. Check the sizes in SketchUp before you use them on site.'); const lb = await lib3(); if (data.mandir) { data.mandir = lb.fitPhoto(data.mandir, $('n3').value); if (!askedLattice($('n3').value)) data.mandir.details = (data.mandir.details || []).filter(k => k !== 'lattice'); } cur3 = data; style = arch = jali = ''; open3 = false; gen = (await sb.from('generations').select('id').eq('kind', 'model').eq('status', 'done').gt('refs', 0).order('created_at', { ascending: false }).limit(1).maybeSingle()).data?.id || null; if (designs.mehrab) arch = 'mine'; if (designs.jali) jali = 'mine'; if (data.mandir) { await options(); sizes(styled(data), lb); } await view3('v3', styled(data)); save3(styled(data)); keep().then(models); if (innerWidth <= 900) $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   usage();
 };
 function save3(scene) {
-  const name = scene.mandir ? 'mandir' : 'room', b = (t, f) => el('button', { className: 'quiet', type: 'button', textContent: t, onclick: () => f(scene, name) });
+  now3 = scene; if (!open3 && !acct.is_owner) return $('acts3').replaceChildren(el('button', { className: 'go', id: 'un3', type: 'button', textContent: `Unlock the download · ${credits(acct.model_tokens)}`, onclick: unlock }),
+    el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'For SketchUp and Coohom. You pay once for this model, then you can change it and download it again.' }), el('p', { className: 'msg', id: 'un3M', role: 'status', style: 'flex-basis:100%;margin:0' }));
+  const name = scene.mandir ? 'mandir' : 'room', b = (t, f) => el('button', { className: 'quiet', type: 'button', textContent: t, onclick: () => { keep(); f(scene, name); } });
   $('acts3').replaceChildren(b('Download for SketchUp 2024 (.glb)', glb), b('Download for Coohom (.fbx)', fbx), b('Older SketchUp (.dae)', dae),
     el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick the .glb file, then save it as .skp. Double-click to open the model, then click the part you want, such as Shutter 1. In Coohom: upload the .fbx under My uploads, because a .glb turns black there. The .dae is for older SketchUp and leaves out the part names.' + (scene.mandir?.paper ? ' It comes as a zip: unzip it first and keep the wallpaper picture next to the .dae.' : '') }));
 }
+// a model keeps its sizes and options, so it can be opened again after paying or on another device; your own pictures stay on your computer
+const snap = () => ({ s: cur3, w: (cur3?.mandir || cur3?.room)?.width || +$('w3').value || 0, h: (cur3?.mandir || cur3?.room)?.height || +$('h3').value || 0, pick: { want, style, look, arch: arch === 'mine' ? '' : arch, jali: jali === 'mine' ? '' : jali }, own: !!(Object.keys(designs).length || paper?.own), ctl: Object.fromEntries([...$('mopt').querySelectorAll('select[id],input[type=number]')].filter(c => c.id !== 'ow3').map(c => [c.id, c.value])) });
+const keep = async () => { if (gen) await sb.rpc('save_model', { p_gen: gen, p_scene: snap() }); };
+async function unlock() {
+  $('un3').disabled = true; say('un3M', ''); await keep();
+  const { data, error } = await sb.rpc('unlock_model', { p_gen: gen, p_scene: snap() }).single();
+  if (!error) { gen = data.gen_id; open3 = true; save3(now3); usage(); return models(); }
+  $('un3').disabled = false; await usage(); if (!error.message.includes('no_tokens')) return say('un3M', "That didn't work, and no credits were used. Try again.", true);
+  $('un3M').replaceChildren(`This takes ${credits(acct.model_tokens)} and you have ${acct.tokens}. `, buy(), gen ? '. Your model is saved below under Your models.' : '. Keep this page open, then press the button again.');
+}
+async function models() {
+  const { data } = await sb.from('generations').select('id,tokens,created_at,scene').eq('kind', 'model').not('scene', 'is', null).order('created_at', { ascending: false }).limit(12);
+  $('mods').hidden = !data?.length; if (!data?.length) return; const m = await lib3();
+  $('modl').replaceChildren(...data.map(g => { const x = g.scene, room = x.s && !x.s.mandir;
+    return tile(g.id === gen, `${room ? 'Room' : x.pick.style ? m.STYLES[x.pick.style]?.name || 'Mandir' : 'Mandir'} ${x.w || ''}${x.w && x.h ? ' × ' : ''}${x.h || ''}${g.tokens ? ' · Paid' : ''}`, room ? '' : m.front(x.pick.style ? m.styleOf(x.pick.style, x.w, x.h) : x.s), () => reopen(g)); }));
+}
+async function reopen({ id, tokens, scene: x }) {
+  const m = await lib3(), room = x.s && !x.s.mandir; if (sub !== (room ? 'room' : 'mandir')) $('subs').children[room ? 1 : 0].click();
+  gen = id; open3 = tokens > 0; cur3 = x.s; pic = paper = null; designs = {}; ({ want, style, look, arch, jali } = x.pick); $('w3').value = x.w || ''; $('h3').value = x.h || ''; for (const k in x.ctl) if ($(k)) $(k).value = x.ctl[k];
+  $('hc3').disabled = $('hs3').value === 'none'; draw3(); drawOwn(); if (room) { await view3('v3', x.s); save3(x.s); } else await restyle(); models();
+  say('mk3M', x.own ? "Opened. Your own pictures aren't saved, so add them again if you need them." : 'Opened.'); $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
 const LINK = "That copied a link or text, not the picture. Right-click the picture and choose Copy image, then paste again.";
 const sayPaste = t => { if (!$('p-skp').hidden) inOwn && sub === 'mandir' && !designs[$('ow3').value] ? drawOwn(t) : say('mk3M', t, true); else say('mkM', t, true); };
-function putPicture(f) { if (!$('p-skp').hidden) { if (can3) inOwn && sub === 'mandir' ? loadOwn(f) : load3(f); } else if (!$('p-img').hidden) load(refs[0] ? 1 : 0, f); }
+function putPicture(f) { if (!$('p-skp').hidden) { inOwn && sub === 'mandir' ? loadOwn(f) : load3(f); } else if (!$('p-img').hidden) load(refs[0] ? 1 : 0, f); }
 function pasteB() { // the same as Ctrl+V, for phones and for people who don't know the shortcut
   return el('button', { type: 'button', className: 'quiet', textContent: 'Paste copied picture', onclick: async () => {
     try { for (const i of await navigator.clipboard.read()) { const t = i.types.find(t => t.startsWith('image/')); if (t) return putPicture(new File([await i.getType(t)], 'pasted', { type: t })); } sayPaste(LINK); }
@@ -358,15 +383,14 @@ TABS.forEach((t, i) => { $('t-' + t).onclick = () => tab(t); $('t-' + t).onkeydo
 })();
 new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !user) { o.disconnect(); view3('demo'); } }, { rootMargin: '300px' }).observe($('demo'));
 
+const credits = v => v + (v === 1 ? ' credit' : ' credits');
+const buy = () => el('a', { href: WA + encodeURIComponent(user.email), target: '_blank', rel: 'noopener', textContent: 'Buy credits: ₹199 for 50, ₹499 for 150' });
 async function usage() {
-  const { data, error } = await sb.rpc('my_usage').single(); if (error) return;
-  const n = v => v + (v === 1 ? ' credit' : ' credits'), mod = data.model_tokens, own = data.is_owner, have = own ? '' : `You have ${n(data.tokens)}. `;
-  paid = own || data.paid; can3 = own || data.tokens >= mod || !!cur3; $('mk3').hidden = !can3; $('lock').hidden = can3; $('lockA').href = WA + encodeURIComponent(user.email);
-  $('t-skp').querySelector('.pro').textContent = n(mod); $('lock').querySelector('h2').textContent = `A SketchUp model takes ${n(mod)}. You have ${data.tokens}.`;
-  for (const [id, line] of [['use', `An image takes ${n(data.image_tokens)}. `], ['use3', can3 ? `A model takes ${n(mod)}. If the photo can't be read, you get them back. ` : '']]) {
-    $(id).replaceChildren(line && have + line); if (line && !own) $(id).append(el('a', { href: $('lockA').href, target: '_blank', rel: 'noopener', textContent: 'Buy credits: ₹199 for 50, ₹499 for 150' }));
-  }
-  $('give').hidden = !own;
+  const { data, error } = await sb.rpc('my_usage').single(); if (error) return; acct = data; $('give').hidden = !data.is_owner;
+  if (data.is_owner) return $('use').textContent = $('use3').textContent = 'Everything is free on the owner account.';
+  const have = `You have ${credits(data.tokens)}. `;
+  $('use').replaceChildren(have + `An image takes ${credits(data.image_tokens)}. `, buy());
+  $('use3').replaceChildren(`Making a model is free, ${data.models_left} left today. The download takes ${credits(data.model_tokens)}. ` + have, buy());
 }
 $('give').onsubmit = async e => {
   e.preventDefault(); const mail = $('giveE').value.trim(), n = +$('giveN').value; $('giveB').disabled = true;
@@ -399,8 +423,8 @@ async function tools() {
 function view(u) {
   if (u && user?.id === u.id) return; user = u;
   $('out').hidden = $('nav').hidden = !!u; $('in').hidden = $('me').hidden = !u; stop3?.(); stop3 = null;
-  if (u) { $('mail').textContent = u.email; tab('img'); usage(); shots(); tools(); }
-  else { pic = cur3 = null; want = {}; $('b3').value = $('d3').value = $('dp3').value = $('sh3').value = $('dr3').value = $('tr3').value = $('sl3').value = $('sr3').value = $('sz3').textContent = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
+  if (u) { $('mail').textContent = u.email; tab('img'); usage(); shots(); tools(); models(); }
+  else { pic = cur3 = gen = now3 = null; acct = {}; open3 = false; $('mods').hidden = true; $('modl').replaceChildren(); want = {}; $('b3').value = $('d3').value = $('dp3').value = $('sh3').value = $('dr3').value = $('tr3').value = $('sl3').value = $('sr3').value = $('sz3').textContent = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
 }
 $('flip').onclick = () => { signup = !signup; $('authT').textContent = $('authB').textContent = signup ? 'Create account' : 'Sign in';
   $('flip').textContent = signup ? 'Already have an account? Sign in' : 'New here? Create a free account'; $('pw').autocomplete = signup ? 'new-password' : 'current-password'; $('forgot').hidden = signup; say('authM', ''); };
