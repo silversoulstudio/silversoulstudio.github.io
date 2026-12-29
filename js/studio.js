@@ -1,6 +1,6 @@
 (() => {
 const $ = id => document.getElementById(id), C = window.STUDIO, ready = !!(C.url && C.key);
-const WA = 'https://wa.me/917040982521?text=' + encodeURIComponent('Hi, I want to unlock Pro on Silver Soul Studio. My account email is ');
+const WA = 'https://wa.me/917040982521?text=' + encodeURIComponent('Hi, I want to buy credits for Silver Soul Studio. My account email is ');
 const sb = ready ? supabase.createClient(C.url, C.key) : null;
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const say = (id, t, bad) => { $(id).textContent = t; $(id).classList.toggle('bad', !!bad); };
@@ -58,10 +58,10 @@ async function load(i, file) {
   } catch { say('mkM', "Couldn't open that file. Try a JPG or PNG.", true); }
 }
 const ERR = {
-  user_limit: "You've used today's free images. They refresh at 5:30 am India time.",
-  site_limit: "The studio's free images for today are finished. They refresh at 5:30 am India time.",
-  pro_only: 'This tool is part of Pro.', no_tokens: "You don't have enough tokens for a model. Buy more on WhatsApp.", signed_out: 'Your sign-in expired. Sign in again.', bad_reference: "That photo didn't work. Try adding it again.",
-  not_set_up: 'Image making opens soon.', model_failed: "The image didn't come through, and it wasn't counted. Try again.",
+  user_limit: "That's a lot of tries for one day. Try again after 5:30 am India time, or message us on WhatsApp.",
+  site_limit: "The studio's AI is finished for today. It's back at 5:30 am India time. No credits were used.",
+  no_tokens: "You don't have enough credits for this. Buy more to carry on.", signed_out: 'Your sign-in expired. Sign in again.', bad_reference: "That photo didn't work. Try adding it again.",
+  not_set_up: 'Image making opens soon.', model_failed: "The image didn't come through, so no credits were used. Try again.",
 };
 async function make(e) {
   e.preventDefault(); if (busy) return;
@@ -126,8 +126,8 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
-let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', can3 = false, busy3 = false, cur3 = null;
-let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=14').then(m => lib3d = m).catch(e => { lib = null; throw e; });
+let sub = 'mandir', pic = null, stop3 = null, lib = null, can3 = false, paid = false, busy3 = false, cur3 = null; // paid: has bought credits, so ready styles can be downloaded too
+let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=15').then(m => lib3d = m).catch(e => { lib = null; throw e; });
 // styles, mehrab, handles and details are applied in the browser, so changing them never uses up a model
 const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice', pendant: 'Hanging light' };
 const LOOKS = { combo: 'Wallpaper arch and louvers', arch: 'Wallpaper in an arch', paper: 'Wallpaper all over', louvers: 'Louvers' };
@@ -137,6 +137,8 @@ let look = '', paper = null; // the back wall; choosing a back jali replaces it
 const looked = () => jali ? '' : look, papered = () => looked() && looked() !== 'louvers', bare = () => !arch && ['combo', 'arch'].includes(looked()); // the back arch stands alone unless a mehrab is picked
 let want = {}, style = '', arch = '', jali = '', designs = {}; // want: what the person switched; anything else follows the style or photo
 const details = s => Object.keys(PARTS).filter(k => want[k] ?? ((s.mandir.details || []).includes(k) && !((jali === 'mine' || papered()) && ['om', 'trishul', 'ganesh'].includes(k)))); // nothing in front of your own jali or wallpaper unless asked
+// the photo reader takes louvers for a top lattice, so a photo gets one only when the note asks; the button still adds it
+const askedLattice = t => /lattice/i.test(t) && !/\b(no|not|without|remove|don'?t)\b[^.,]*lattice/i.test(t);
 const styled = s => {
   if (!s.mandir) return s;
   s = { ...s, mandir: lib3d.setSize(s.mandir, +$('b3').value, +$('d3').value) };
@@ -191,7 +193,7 @@ async function restyle() {
   const m = await lib3(), q = m.STYLES[style]; $('w3').placeholder = q?.width || 1200; $('h3').placeholder = q?.height || 2400;
   if (papered() && !paper) await setPaper(lotus());
   const s = styled(await picked()); await options(); if (i >= 0) f.children[i]?.focus({ preventScroll: true });
-  sizes(s, m); await view3('v3', s); if (style || cur3) save3(s);
+  sizes(s, m); await view3('v3', s); if (cur3 || (style && paid)) save3(s); else if (style) $('acts3').replaceChildren(el('p', { className: 'sub', style: 'margin:0', textContent: 'To download, make a model from your photo first. Once you’ve bought credits, you can download ready styles without a photo.' }));
 }
 $('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('b3').onchange = $('d3').onchange = $('dp3').onchange = $('hc3').onchange = $('led3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
 $('w3').onchange = $('h3').onchange = () => { if (style) restyle(); };
@@ -288,6 +290,7 @@ function drawOwn(err) {
     b(`Download only the ${J ? 'jali' : 'mehrab'}`, async () => dae({ panel: { poly: s.poly, holes: s.holes, d: J ? T : D.thick, width: D.width || 900, color: J ? '#b98a45' : '#e9e0d0', name: J ? name : 'Mehrab' } }, J ? k === 'side' ? 'side-jali' : 'jali' : 'mehrab')));
 }
 const save = (data, type, name) => { const u = URL.createObjectURL(new Blob([data], { type })); el('a', { href: u, download: name }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+async function fbx(scene, name) { save((await lib3()).toFbx(scene), 'application/octet-stream', `silver-soul-${name}.fbx`); }
 async function glb(scene, name) { save((await lib3()).toGlb(scene), 'model/gltf-binary', `silver-soul-${name}.glb`); }
 // a plain zip, nothing compressed: SketchUp needs the wallpaper picture next to the .dae
 function zip(files) {
@@ -310,17 +313,17 @@ function draw3() {
 }
 $('mk3').onsubmit = async e => {
   e.preventDefault(); if (busy3) return; if (!pic) return say('mk3M', 'Add a photo first.', true);
-  busy3 = true; $('mk3B').disabled = true; say('mk3M', 'Reading the photo. This can take a minute or two.'); $('acts3').replaceChildren();
+  busy3 = true; $('mk3B').disabled = true; say('mk3M', 'Reading the photo. This can take a minute or two.');
   const f = new FormData(); f.append('kind', 'model'); f.append('subject', sub); f.append('photo', pic.blob, 'photo.jpg'); f.append('width', $('w3').value); f.append('height', $('h3').value); f.append('notes', $('n3').value);
   const { data, error } = await sb.functions.invoke('generate', { body: f }); busy3 = false; $('mk3B').disabled = false;
-  if (error) { let c; try { c = (await error.context.json()).error; } catch {} say('mk3M', c === 'model_failed' ? "Couldn't read that photo, and it wasn't counted. Try a clearer front view." : c === 'user_limit' ? "You've used today's models. They refresh at 5:30 am India time." : ERR[c] || "Couldn't reach the studio. Check your internet and try again.", true); }
-  else { say('mk3M', 'Done. Check the sizes in SketchUp before you use them on site.'); const lb = await lib3(); if (data.mandir) data.mandir = lb.fitPhoto(data.mandir, $('n3').value); cur3 = data; style = arch = jali = ''; if (designs.mehrab) arch = 'mine'; if (designs.jali) jali = 'mine'; if (data.mandir) { await options(); sizes(styled(data), lb); } await view3('v3', styled(data)); save3(styled(data)); if (innerWidth <= 900) $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  if (error) { let c; try { c = (await error.context.json()).error; } catch {} say('mk3M', c === 'model_failed' ? "Couldn't read that photo, so no credits were used. Try a clearer front view." : ERR[c] || "Couldn't reach the studio. Check your internet and try again.", true); }
+  else { say('mk3M', 'Done. Check the sizes in SketchUp before you use them on site.'); const lb = await lib3(); if (data.mandir) { data.mandir = lb.fitPhoto(data.mandir, $('n3').value); if (!askedLattice($('n3').value)) data.mandir.details = (data.mandir.details || []).filter(k => k !== 'lattice'); } cur3 = data; style = arch = jali = ''; if (designs.mehrab) arch = 'mine'; if (designs.jali) jali = 'mine'; if (data.mandir) { await options(); sizes(styled(data), lb); } await view3('v3', styled(data)); save3(styled(data)); if (innerWidth <= 900) $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   usage();
 };
 function save3(scene) {
   const name = scene.mandir ? 'mandir' : 'room', b = (t, f) => el('button', { className: 'quiet', type: 'button', textContent: t, onclick: () => f(scene, name) });
-  $('acts3').replaceChildren(b('Download for SketchUp 2024 or Coohom', glb), b('Older SketchUp (.dae)', dae),
-    el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick the .glb file, then save it as .skp. Double-click to open the model, then click the part you want, such as Shutter 1. In Coohom: upload the same .glb under My uploads. The .dae is for older SketchUp and leaves out the part names.' + (scene.mandir?.paper ? ' It comes as a zip: unzip it first and keep the wallpaper picture next to the .dae.' : '') }));
+  $('acts3').replaceChildren(b('Download for SketchUp 2024 (.glb)', glb), b('Download for Coohom (.fbx)', fbx), b('Older SketchUp (.dae)', dae),
+    el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick the .glb file, then save it as .skp. Double-click to open the model, then click the part you want, such as Shutter 1. In Coohom: upload the .fbx under My uploads, because a .glb turns black there. The .dae is for older SketchUp and leaves out the part names.' + (scene.mandir?.paper ? ' It comes as a zip: unzip it first and keep the wallpaper picture next to the .dae.' : '') }));
 }
 const LINK = "That copied a link or text, not the picture. Right-click the picture and choose Copy image, then paste again.";
 const sayPaste = t => { if (!$('p-skp').hidden) inOwn && sub === 'mandir' && !designs[$('ow3').value] ? drawOwn(t) : say('mk3M', t, true); else say('mkM', t, true); };
@@ -357,23 +360,19 @@ new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !user) { o.dis
 
 async function usage() {
   const { data, error } = await sb.rpc('my_usage').single(); if (error) return;
-  plan = data.plan; const T = data.tokens != null, ask = WA.replace('unlock%20Pro', 'buy%20tokens') + encodeURIComponent(user.email);
-  const buy = t => el('a', { href: T ? ask : WA + encodeURIComponent(user.email), target: '_blank', rel: 'noopener', textContent: t }), n = v => v + (v === 1 ? ' token' : ' tokens');
-  const left3 = Math.max(0, data.daily_3d - data.used_3d); can3 = plan === 'pro' || data.is_owner || (T && data.tokens >= data.model_tokens);
-  $('mk3').hidden = !can3; $('lock').hidden = can3; $('lockA').href = T ? ask : WA + encodeURIComponent(user.email);
-  if (T) { ERR.user_limit = "You've used today's free images. They refresh at 5:30 am India time, or you can buy tokens."; $('t-skp').querySelector('.pro').textContent = n(data.model_tokens); $('lock').querySelector('h2').textContent = `A SketchUp model takes ${n(data.model_tokens)}`;
-    $('lock').querySelector('p').textContent = `You have ${n(data.tokens)}. Add a mandir or room photo and get a model with separate parts in real mm. The one shown here is a sample you can turn around.`; $('lockA').textContent = 'Buy tokens on WhatsApp'; }
-  $('use3').textContent = !can3 ? '' : left3 || !T ? `${left3} of ${data.daily_3d} models left today.` : `Each model takes ${n(data.model_tokens)}. You have ${n(data.tokens)}.`;
-  const left = Math.max(0, data.daily - data.used);
-  $('use').replaceChildren(`${left} of ${data.daily} free images left today. ` + (T && !data.is_owner ? `After that, each image takes ${n(data.image_tokens)}. You have ${n(data.tokens)}. ` : ''));
-  if (!data.is_owner && plan === 'free') $('use').append(buy(T ? 'Buy tokens' : 'Get Pro from ₹499 a month'));
-  $('give').hidden = !(T && data.is_owner);
+  const n = v => v + (v === 1 ? ' credit' : ' credits'), mod = data.model_tokens, own = data.is_owner, have = own ? '' : `You have ${n(data.tokens)}. `;
+  paid = own || data.paid; can3 = own || data.tokens >= mod || !!cur3; $('mk3').hidden = !can3; $('lock').hidden = can3; $('lockA').href = WA + encodeURIComponent(user.email);
+  $('t-skp').querySelector('.pro').textContent = n(mod); $('lock').querySelector('h2').textContent = `A SketchUp model takes ${n(mod)}. You have ${data.tokens}.`;
+  for (const [id, line] of [['use', `An image takes ${n(data.image_tokens)}. `], ['use3', can3 ? `A model takes ${n(mod)}. If the photo can't be read, you get them back. ` : '']]) {
+    $(id).replaceChildren(line && have + line); if (line && !own) $(id).append(el('a', { href: $('lockA').href, target: '_blank', rel: 'noopener', textContent: 'Buy credits: ₹199 for 50, ₹499 for 150' }));
+  }
+  $('give').hidden = !own;
 }
 $('give').onsubmit = async e => {
   e.preventDefault(); const mail = $('giveE').value.trim(), n = +$('giveN').value; $('giveB').disabled = true;
   const { data, error } = await sb.rpc('owner_add_tokens', { p_email: mail, p_amount: n }); $('giveB').disabled = false;
-  if (error) { const m = Object.entries({ no_account: 'No account uses that email. Ask them to sign up first.', below_zero: "They don't have that many tokens to take away.", bad_amount: 'Enter a whole number up to 5,000.' }).find(([k]) => error.message.includes(k)); return say('giveM', m ? m[1] : "That didn't save. Try again.", true); }
-  $('give').reset(); say('giveM', `Done. ${mail} now has ${data} tokens.`);
+  if (error) { const m = Object.entries({ no_account: 'No account uses that email. Ask them to sign up first.', below_zero: "They don't have that many credits to take away.", bad_amount: 'Enter a whole number up to 5,000.' }).find(([k]) => error.message.includes(k)); return say('giveM', m ? m[1] : "That didn't save. Try again.", true); }
+  $('give').reset(); say('giveM', `Done. ${mail} now has ${data} credits.`);
 };
 async function shots() {
   const { data } = await sb.from('generations').select('path').eq('status', 'done').not('path', 'is', null).order('created_at', { ascending: false }).limit(20);
