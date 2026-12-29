@@ -126,6 +126,8 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
+let asked = new URLSearchParams(location.search).get('style'); // studio.html?style=haveli opens that style, ?style=photo the empty mandir tab
+const askedStyle = async () => { const m = await lib3(), k = asked; return Object.hasOwn(m.STYLES, k) ? { name: m.STYLES[k].name, scene: m.styleOf(k) } : null; };
 let sub = 'mandir', pic = null, stop3 = null, lib = null, busy3 = false, cur3 = null;
 let acct = {}, gen = null, open3 = false, now3 = null; // the account, the saved model on show, whether its download is paid, and the scene on show
 let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=16').then(m => lib3d = m).catch(e => { lib = null; throw e; });
@@ -389,7 +391,7 @@ TABS.forEach((t, i) => { $('t-' + t).onclick = () => tab(t); $('t-' + t).onkeydo
   const box = $('rm'); box.innerHTML = `<g id="room" style="stroke:var(--ln);stroke-width:1.3;fill:none">${g}</g>`;
   $('cmp').querySelector('input').oninput = e => $('cmp').style.setProperty('--p', e.target.value + '%');
 })();
-new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !user) { o.disconnect(); view3('demo'); } }, { rootMargin: '300px' }).observe($('demo'));
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !user) { o.disconnect(); askedStyle().catch(() => null).then(q => view3('demo', q?.scene)); } }, { rootMargin: '300px' }).observe($('demo'));
 
 const credits = v => v + (v === 1 ? ' credit' : ' credits');
 const buy = () => el('a', { href: WA + encodeURIComponent(user.email), target: '_blank', rel: 'noopener', textContent: 'Buy credits: ₹199 for 50, ₹499 for 150' });
@@ -428,10 +430,11 @@ async function tools() {
   }));
 }
 // ---- sign in ----
+async function openAsked() { if (!asked) return; const ok = await askedStyle().catch(() => null), k = asked; asked = ''; if (ok && user) pick(k); }
 function view(u) {
   if (u && user?.id === u.id) return; user = u;
   $('out').hidden = $('nav').hidden = !!u; $('in').hidden = $('me').hidden = !u; stop3?.(); stop3 = null;
-  if (u) { $('mail').textContent = u.email; tab('img'); usage(); shots(); tools(); models(); }
+  if (u) { $('mail').textContent = u.email; tab(asked ? 'skp' : 'img'); usage(); shots(); tools(); models(); openAsked(); }
   else { pic = cur3 = gen = now3 = null; acct = {}; open3 = false; $('mods').hidden = true; $('modl').replaceChildren(); want = {}; $('b3').value = $('d3').value = $('dp3').value = $('sh3').value = $('dr3').value = $('tr3').value = $('sl3').value = $('sr3').value = $('cb3').value = $('fr3').value = $('op3').value = $('sz3').textContent = ''; door = hue = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
 }
 $('flip').onclick = () => { signup = !signup; $('authT').textContent = $('authB').textContent = signup ? 'Create account' : 'Sign in';
@@ -475,5 +478,6 @@ $('bye').onclick = () => sb.auth.signOut();
 $('mk').onsubmit = make; $('gbox').hidden = !C.google;
 seg($('subs'), SUBS, sub, k => { sub = k; draw3(); }); seg($('modes'), MODES, mode, pickMode); seg($('sizes'), SIZES, size, k => size = k);
 if (/[?&]join/.test(location.search)) $('flip').click();
+if (asked) askedStyle().then(q => q && !user && say('authM', `Sign in to open the ${q.name} mandir.`)).catch(() => {});
 view(null); if (ready) sb.auth.onAuthStateChange((ev, s) => setTimeout(() => { view(s?.user || null); if (ev === 'PASSWORD_RECOVERY') $('np').showModal(); }));
 })();
