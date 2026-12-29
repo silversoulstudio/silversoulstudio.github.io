@@ -127,7 +127,7 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
 let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', can3 = false, busy3 = false, cur3 = null;
-let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=12').then(m => lib3d = m).catch(e => { lib = null; throw e; });
+let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=13').then(m => lib3d = m).catch(e => { lib = null; throw e; });
 // styles, mehrab, handles and details are applied in the browser, so changing them never uses up a model
 const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice' };
 const ARCHES = { scalloped: 'Scalloped', multifoil: 'Mughal', round: 'Round', pointed: 'Pointed', ogee: 'Ogee', trefoil: 'Trefoil', angular: 'Angular', none: 'None' };
@@ -137,6 +137,7 @@ const details = s => Object.keys(PARTS).filter(k => want[k] ?? ((s.mandir.detail
 const styled = s => {
   if (!s.mandir) return s;
   s = { ...s, mandir: lib3d.setSize(s.mandir, +$('b3').value, +$('d3').value) };
+  if ($('dp3').value) s = { ...s, mandir: { ...s.mandir, same_depth: true } };
   for (const [id, kind] of [['sh3', 'shutters'], ['dr3', 'drawer']]) if ($(id).value !== '') s = { ...s, mandir: lib3d.setCount(s.mandir, kind, +$(id).value) };
   if ($('tr3').value) s = { ...s, mandir: lib3d.setTray(s.mandir, $('tr3').value === 'yes') };
   const [L, R] = SIDES.map(i => $(i).value === 'mine' && !designs.side ? '' : $(i).value);
@@ -169,7 +170,7 @@ async function restyle() {
   const s = styled(await picked()); await options(); if (i >= 0) f.children[i]?.focus({ preventScroll: true });
   sizes(s, m); await view3('v3', s); if (style || cur3) save3(s);
 }
-$('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('b3').onchange = $('d3').onchange = $('hc3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
+$('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('b3').onchange = $('d3').onchange = $('dp3').onchange = $('hc3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
 $('w3').onchange = $('h3').onchange = () => { if (style) restyle(); };
 
 function askOwn(k) { $('ow3').value = k; drawOwn(); $('ow3').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('ph4')?.focus({ preventScroll: true }); }
@@ -371,7 +372,7 @@ function view(u) {
   if (u && user?.id === u.id) return; user = u;
   $('out').hidden = $('nav').hidden = !!u; $('in').hidden = $('me').hidden = !u; stop3?.(); stop3 = null;
   if (u) { $('mail').textContent = u.email; tab('img'); usage(); shots(); tools(); }
-  else { pic = cur3 = null; want = {}; $('b3').value = $('d3').value = $('sh3').value = $('dr3').value = $('tr3').value = $('sl3').value = $('sr3').value = $('sz3').textContent = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
+  else { pic = cur3 = null; want = {}; $('b3').value = $('d3').value = $('dp3').value = $('sh3').value = $('dr3').value = $('tr3').value = $('sl3').value = $('sr3').value = $('sz3').textContent = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
 }
 $('flip').onclick = () => { signup = !signup; $('authT').textContent = $('authB').textContent = signup ? 'Create account' : 'Sign in';
   $('flip').textContent = signup ? 'Already have an account? Sign in' : 'New here? Create a free account'; $('pw').autocomplete = signup ? 'new-password' : 'current-password'; $('forgot').hidden = signup; say('authM', ''); };
