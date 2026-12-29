@@ -128,20 +128,24 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 const SUBS = { mandir: 'Mandir', room: 'Room' };
 let sub = 'mandir', pic = null, stop3 = null, lib = null, busy3 = false, cur3 = null;
 let acct = {}, gen = null, open3 = false, now3 = null; // the account, the saved model on show, whether its download is paid, and the scene on show
-let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=15').then(m => lib3d = m).catch(e => { lib = null; throw e; });
+let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=16').then(m => lib3d = m).catch(e => { lib = null; throw e; });
 // styles, mehrab, handles and details are applied in the browser, so changing them never uses up a model
-const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice', pendant: 'Hanging light' };
-const LOOKS = { combo: 'Wallpaper arch and louvers', arch: 'Wallpaper in an arch', paper: 'Wallpaper all over', louvers: 'Louvers' };
+const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice', fan: 'Jali fan', shelves: 'Side shelves', pendant: 'Hanging light' };
+const LOOKS = { combo: 'Wallpaper arch and louvers', arch: 'Wallpaper in an arch', paper: 'Wallpaper all over', louvers: 'Louvers', glow_om: 'Glowing Om and lotus', glow_mandala: 'Glowing mandala', glow_stems: 'Glowing lotus stems', plain: 'Plain' };
+const DOORS = { none: 'None', glass: 'Clear glass', fluted: 'Fluted glass', arch: 'Arch cut-out' }, COLOURS = { pearl: 'Pearl white', cream: 'Cream', beige: 'Beige', walnut: 'Walnut' };
+let door = '', hue = ''; // tall doors and body colour; empty follows the design
 const ARCHES = { scalloped: 'Scalloped', multifoil: 'Mughal', round: 'Round', pointed: 'Pointed', ogee: 'Ogee', trefoil: 'Trefoil', angular: 'Angular', none: 'None' };
 const PANELS = ['mehrab', 'jali', 'side'], kindOf = k => k === 'side' ? 'jali' : k, SIDES = ['sl3', 'sr3']; // one cut panel each; every other design may be several loose pieces
 let look = '', paper = null; // the back wall; choosing a back jali replaces it
-const looked = () => jali ? '' : look, papered = () => looked() && looked() !== 'louvers', bare = () => !arch && ['combo', 'arch'].includes(looked()); // the back arch stands alone unless a mehrab is picked
+const looked = () => jali ? '' : look, papered = () => ['combo', 'arch', 'paper'].includes(looked()), glowing = () => !jali && /^glow/.test(look || lib3d.STYLES[style]?.m.look), bare = () => !arch && ['combo', 'arch'].includes(looked()); // the back arch stands alone unless a mehrab is picked
 let want = {}, style = '', arch = '', jali = '', designs = {}; // want: what the person switched; anything else follows the style or photo
-const details = s => Object.keys(PARTS).filter(k => want[k] ?? ((s.mandir.details || []).includes(k) && !((jali === 'mine' || papered()) && ['om', 'trishul', 'ganesh'].includes(k)))); // nothing in front of your own jali or wallpaper unless asked
+const details = s => Object.keys(PARTS).filter(k => want[k] ?? ((s.mandir.details || []).includes(k) && !((jali === 'mine' || papered() || glowing()) && ['om', 'trishul', 'ganesh'].includes(k)))); // nothing in front of your own jali or wallpaper unless asked
 // the photo reader takes louvers for a top lattice, so a photo gets one only when the note asks; the button still adds it
 const askedLattice = t => /lattice/i.test(t) && !/\b(no|not|without|remove|don'?t)\b[^.,]*lattice/i.test(t);
 const styled = s => {
   if (!s.mandir) return s;
+  const has = k => style ? s.mandir[k] : undefined, pickd = { cabinet: has('cabinet'), doors: door || has('doors'), door_open: $('op3').value ? $('op3').value === 'open' : has('door_open'), fluted: $('fr3').value ? $('fr3').value === 'fluted' : has('fluted'), look: jali ? '' : look || has('look') || '', handle: $('hs3').value || has('handle') || 'knob' };
+  s = { ...s, mandir: { ...s.mandir, ...pickd, ...lib3d.COLOURS[hue] } }; if ($('cb3').value) s.mandir = lib3d.setCabinet(s.mandir, $('cb3').value);
   s = { ...s, mandir: lib3d.setSize(s.mandir, +$('b3').value, +$('d3').value) };
   if ($('dp3').value) s = { ...s, mandir: { ...s.mandir, same_depth: true } };
   for (const [id, kind] of [['sh3', 'shutters'], ['dr3', 'drawer']]) if ($(id).value !== '') s = { ...s, mandir: lib3d.setCount(s.mandir, kind, +$(id).value) };
@@ -149,7 +153,7 @@ const styled = s => {
   const [L, R] = SIDES.map(i => $(i).value === 'mine' && !designs.side ? '' : $(i).value);
   if (L || R) { const off = s.mandir.sides ? '' : 'open'; s = { ...s, mandir: { ...s.mandir, sides: true, side_left: L || off, side_right: R || off } }; }
   const own = {}; for (const k in designs) if (k !== 'mehrab') own[k] = k === 'jali' ? { ...designs[k].shape, fit: designs[k].fit } : designs[k].shape;
-  return { ...s, mandir: { ...s.mandir, ...(arch && arch !== 'mine' ? { arch } : bare() ? { arch: 'none' } : {}), ...(jali ? { back_jali: jali } : {}), mehrab: arch === 'mine' ? { ...designs.mehrab.shape, d: designs.mehrab.thick, side: designs.mehrab.one ? '' : designs.mehrab.side } : undefined, own, look: looked(), led: $('led3').value, paper: papered() ? paper : undefined, details: details(s), handle: $('hs3').value, handle_color: $('hc3').value } };
+  return { ...s, mandir: { ...s.mandir, ...(arch && arch !== 'mine' ? { arch } : bare() ? { arch: 'none' } : {}), ...(jali ? { back_jali: jali } : {}), mehrab: arch === 'mine' ? { ...designs.mehrab.shape, d: designs.mehrab.thick, side: designs.mehrab.one ? '' : designs.mehrab.side } : undefined, own, led: $('led3').value, paper: papered() ? paper : undefined, details: details(s), handle_color: $('hc3').value } };
 };
 const size3 = (id, lo, hi) => { const v = +$(id).value; return v ? Math.min(hi, Math.max(lo, v)) : 0; };
 async function picked() { const m = await lib3(); return style ? m.styleOf(style, size3('w3', 400, 4000), size3('h3', 500, 3600)) : cur3?.mandir ? cur3 : m.MANDIR; }
@@ -162,10 +166,14 @@ async function options() {
   $('ar3').replaceChildren(...(mine ? [tile(now === 'mine', 'Yours', mine, () => { arch = 'mine'; restyle(); })] : []), ...Object.entries(ARCHES).map(([k, t]) => tile(now === k, t, pic(k), () => { arch = k; restyle(); })));
   const box = x => `<svg viewBox="0 0 100 72" aria-hidden="true"><rect x="20" y="6" width="60" height="60" fill="none" stroke="#8d6b4a" stroke-width="2"/>${x}</svg>`;
   const lines = (x, y, w, h) => Array.from({ length: Math.round(w / 6) }, (_, i) => `<path d="M${x + 3 + i * 6} ${y}v${h}" stroke="#8d6b4a" stroke-width="2"/>`).join(''), arc = (y, h) => `<path d="M32 ${y + h}V${y + 14}a18 14 0 0 1 36 0V${y + h}Z" fill="#d9a08c"/>`;
-  const icons = { combo: lines(32, 10, 36, 13) + arc(28, 36), arch: arc(12, 52), paper: '<rect x="22" y="8" width="56" height="56" fill="#d9a08c"/>', louvers: lines(20, 8, 60, 56) };
+  const icons = { combo: lines(32, 10, 36, 13) + arc(28, 36), arch: arc(12, 52), paper: '<rect x="22" y="8" width="56" height="56" fill="#d9a08c"/>', louvers: lines(20, 8, 60, 56), plain: '' };
+  for (const k in LOOKS) if (/^glow/.test(k)) icons[k] = `<path transform="translate(20 66) scale(.1 -.1)" fill="#b98a45" d="${m.engrave(k, null, [30, 30, 570, 570], () => 1 / 0).H.map(p => 'M' + p.map(q => q.map(v => v.toFixed(0)).join(' ')).join('L') + 'Z').join('')}"/>`;
   $('bk3').replaceChildren(tile(!looked(), 'As in the design', box('<path d="M38 36l8 8l16 -16" fill="none" stroke="#8d6b4a" stroke-width="3"/>'), () => { look = ''; restyle(); }), ...Object.entries(LOOKS).map(([k, t]) => tile(looked() === k, t, box(icons[k]), () => { look = k; jali = ''; restyle(); }))); drawPaper();
   $('jl3').replaceChildren(designs.jali ? tile(jali === 'mine', 'Yours', thumb(designs.jali.shape), () => { jali = 'mine'; restyle(); }) : tile(false, 'Add yours', box('<path d="M50 24v24M38 36h24" stroke="#8d6b4a" stroke-width="3"/>'), () => askOwn('jali')),
     tile(!jali, 'As in the design', box('<path d="M38 36l8 8l16 -16" fill="none" stroke="#8d6b4a" stroke-width="3"/>'), () => { jali = ''; restyle(); }), tile(jali === 'none', 'None', box(''), () => { jali = 'none'; restyle(); }));
+  const tick = box('<path d="M38 36l8 8l16 -16" fill="none" stroke="#8d6b4a" stroke-width="3"/>'), leaves = x => box(`<path d="M50 6v60" stroke="#8d6b4a" stroke-width="2"/>${x}`), pane = '<path d="M25 11h20v50h-20ZM55 11h20v50h-20Z" fill="#d9ebee"/>', dIcon = { none: box(''), glass: leaves(pane), fluted: leaves(pane + lines(24, 11, 22, 50) + lines(54, 11, 22, 50)), arch: leaves('<path d="M27 60V34Q30 18 46 14V60ZM73 60V34Q70 18 54 14V60Z" fill="#d9ebee" stroke="#8d6b4a"/>') };
+  $('do3').replaceChildren(tile(!door, 'As in the design', tick, () => { door = ''; restyle(); }), ...Object.entries(DOORS).map(([k, t]) => tile(door === k, t, dIcon[k], () => { door = k; restyle(); })));
+  $('cl3').replaceChildren(tile(!hue, 'As in the design', tick, () => { hue = ''; restyle(); }), ...Object.entries(COLOURS).map(([k, t]) => { const c = m.COLOURS[k]; return tile(hue === k, t, box(`<path d="M21 7h58v58h-58Z" fill="${c.body}"/><path d="M54 14h18v44h-18Z" fill="${c.back}"/><path d="M46 26v20" stroke="${c.accent}" stroke-width="3"/>`), () => { hue = k; restyle(); }); }));
   $('dt3').replaceChildren(...Object.entries(PARTS).map(([k, t]) => el('button', { type: 'button', textContent: t, ariaPressed: String(on.includes(k)), onclick: () => { want[k] = !on.includes(k); restyle(); } })));
 }
 // wallpaper: your picture, the one in the mandir photo, or the lotus drawn here
@@ -184,7 +192,7 @@ function drawPaper() {
   box.replaceChildren(slot('ph5', 'Add your wallpaper', 'A lotus design is used until you add one', paper?.own ? paper : null, take, () => { paper = null; restyle(); }),
     ...(pic?.big ? [el('div', { className: 'row3' }, el('button', { type: 'button', className: 'quiet', textContent: 'Take it from the mandir photo', onclick: () => fromPhoto('paper') }))] : []));
 }
-function pick(k) { if (!cur3) { gen = null; open3 = false; } style = k; want = {}; if (arch !== 'mine') arch = ''; if (jali !== 'mine') jali = ''; restyle(); }
+function pick(k) { if (!cur3) { gen = null; open3 = false; } style = k; want = {}; if (arch !== 'mine') arch = ''; if (jali !== 'mine') jali = ''; door = hue = $('cb3').value = $('fr3').value = $('op3').value = ''; if (lib3d.STYLES[k]?.m.look) look = ''; restyle(); }
 function sizes(s, m) { // say what was built, from the real parts
   const p = m.mandir(s.mandir).flatMap(o => o.parts), t = [['Shutter', 'shutter'], ['Drawer', 'drawer'], ['Tray', 'tray']].map(([k, n]) => { const f = p.filter(q => new RegExp('^' + k + ' \\d+$').test(q.name)); return f.length ? `${f.length} ${n}${f.length > 1 ? 's' : ''}, ${Math.round(f[0].w)} mm wide` : ''; }).filter(Boolean);
   $('sz3').textContent = (t.length ? `At ${s.mandir.width} mm: ${t.join('; ')}.` : '') + ` Base ${s.mandir.base} mm high, ${s.mandir.depth} mm deep.` + ($('tr3').value === 'yes' && !p.some(q => /^Tray/.test(q.name)) ? ' No room for a tray in this one.' : '');
@@ -193,10 +201,10 @@ async function restyle() {
   if (sub !== 'mandir') return; const f = document.activeElement?.closest?.('.tiles,.chips'), i = f ? [...f.children].indexOf(document.activeElement) : -1;
   const m = await lib3(), q = m.STYLES[style]; $('w3').placeholder = q?.width || 1200; $('h3').placeholder = q?.height || 2400;
   if (papered() && !paper) await setPaper(lotus());
-  const s = styled(await picked()); await options(); if (i >= 0) f.children[i]?.focus({ preventScroll: true });
+  const s = styled(await picked()); await options(); $('op3').disabled = !s.mandir.doors || s.mandir.doors === 'none'; $('sl3').disabled = $('sr3').disabled = $('dp3').disabled = s.mandir.cabinet === 'capsule'; if (i >= 0) f.children[i]?.focus({ preventScroll: true });
   sizes(s, m); await view3('v3', s); if (cur3 || style) save3(s);
 }
-$('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('b3').onchange = $('d3').onchange = $('dp3').onchange = $('hc3').onchange = $('led3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
+$('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('b3').onchange = $('d3').onchange = $('dp3').onchange = $('hc3').onchange = $('led3').onchange = $('cb3').onchange = $('fr3').onchange = $('op3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
 $('w3').onchange = $('h3').onchange = () => { if (style) restyle(); };
 
 function askOwn(k) { $('ow3').value = k; drawOwn(); $('ow3').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('ph4')?.focus({ preventScroll: true }); }
@@ -329,7 +337,7 @@ function save3(scene) {
     el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick the .glb file, then save it as .skp. Double-click to open the model, then click the part you want, such as Shutter 1. In Coohom: upload the .fbx under My uploads, because a .glb turns black there. The .dae is for older SketchUp and leaves out the part names.' + (scene.mandir?.paper ? ' It comes as a zip: unzip it first and keep the wallpaper picture next to the .dae.' : '') }));
 }
 // a model keeps its sizes and options, so it can be opened again after paying or on another device; your own pictures stay on your computer
-const snap = () => ({ s: cur3, w: (cur3?.mandir || cur3?.room)?.width || +$('w3').value || 0, h: (cur3?.mandir || cur3?.room)?.height || +$('h3').value || 0, pick: { want, style, look, arch: arch === 'mine' ? '' : arch, jali: jali === 'mine' ? '' : jali }, own: !!(Object.keys(designs).length || paper?.own), ctl: Object.fromEntries([...$('mopt').querySelectorAll('select[id],input[type=number]')].filter(c => c.id !== 'ow3').map(c => [c.id, c.value])) });
+const snap = () => ({ s: cur3, w: (cur3?.mandir || cur3?.room)?.width || +$('w3').value || 0, h: (cur3?.mandir || cur3?.room)?.height || +$('h3').value || 0, pick: { want, style, look, arch: arch === 'mine' ? '' : arch, jali: jali === 'mine' ? '' : jali, door, hue }, own: !!(Object.keys(designs).length || paper?.own), ctl: Object.fromEntries([...$('mopt').querySelectorAll('select[id],input[type=number]')].filter(c => c.id !== 'ow3').map(c => [c.id, c.value])) });
 const keep = async () => { if (gen) await sb.rpc('save_model', { p_gen: gen, p_scene: snap() }); };
 async function unlock() {
   $('un3').disabled = true; say('un3M', ''); await keep();
@@ -346,7 +354,7 @@ async function models() {
 }
 async function reopen({ id, tokens, scene: x }) {
   const m = await lib3(), room = x.s && !x.s.mandir; if (sub !== (room ? 'room' : 'mandir')) $('subs').children[room ? 1 : 0].click();
-  gen = id; open3 = tokens > 0; cur3 = x.s; pic = paper = null; designs = {}; ({ want, style, look, arch, jali } = x.pick); $('w3').value = x.w || ''; $('h3').value = x.h || ''; for (const k in x.ctl) if ($(k)) $(k).value = x.ctl[k];
+  gen = id; open3 = tokens > 0; cur3 = x.s; pic = paper = null; designs = {}; ({ want, style, look, arch, jali, door = '', hue = '' } = x.pick); $('cb3').value = $('fr3').value = $('op3').value = ''; $('w3').value = x.w || ''; $('h3').value = x.h || ''; for (const k in x.ctl) if ($(k)) $(k).value = x.ctl[k];
   $('hc3').disabled = $('hs3').value === 'none'; draw3(); drawOwn(); if (room) { await view3('v3', x.s); save3(x.s); } else await restyle(); models();
   say('mk3M', x.own ? "Opened. Your own pictures aren't saved, so add them again if you need them." : 'Opened.'); $('v3').scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
@@ -424,7 +432,7 @@ function view(u) {
   if (u && user?.id === u.id) return; user = u;
   $('out').hidden = $('nav').hidden = !!u; $('in').hidden = $('me').hidden = !u; stop3?.(); stop3 = null;
   if (u) { $('mail').textContent = u.email; tab('img'); usage(); shots(); tools(); models(); }
-  else { pic = cur3 = gen = now3 = null; acct = {}; open3 = false; $('mods').hidden = true; $('modl').replaceChildren(); want = {}; $('b3').value = $('d3').value = $('dp3').value = $('sh3').value = $('dr3').value = $('tr3').value = $('sl3').value = $('sr3').value = $('sz3').textContent = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
+  else { pic = cur3 = gen = now3 = null; acct = {}; open3 = false; $('mods').hidden = true; $('modl').replaceChildren(); want = {}; $('b3').value = $('d3').value = $('dp3').value = $('sh3').value = $('dr3').value = $('tr3').value = $('sl3').value = $('sr3').value = $('cb3').value = $('fr3').value = $('op3').value = $('sz3').textContent = ''; door = hue = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
 }
 $('flip').onclick = () => { signup = !signup; $('authT').textContent = $('authB').textContent = signup ? 'Create account' : 'Sign in';
   $('flip').textContent = signup ? 'Already have an account? Sign in' : 'New here? Create a free account'; $('pw').autocomplete = signup ? 'new-password' : 'current-password'; $('forgot').hidden = signup; say('authM', ''); };
