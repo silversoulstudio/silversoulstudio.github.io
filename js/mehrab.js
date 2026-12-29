@@ -176,34 +176,11 @@ export function straighten({ data, width: w, height: h }, q, long = 900) {
   return { data: out, width: W, height: H };
 }
 // how strong the edge is at each pixel, 0 to 1
-export function edges({ data, width: w, height: h }) {
+function edges({ data, width: w, height: h }) {
   const g = new Float32Array(w * h); let top = 1;
   for (let n = 0; n < 2; n++) { const o = new Float32Array(data); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) for (let c = 0; c < 3; c++) { let v = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) v += data[((y + b) * w + x + a) * 4 + c]; o[(y * w + x) * 4 + c] = v / 9; } data = o; } // photo grain is not an edge
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { let m = 0; for (let c = 0; c < 3; c++) { const p = (a, b) => data[((y + b) * w + x + a) * 4 + c]; m = Math.max(m, Math.hypot(p(1, -1) + 2 * p(1, 0) + p(1, 1) - p(-1, -1) - 2 * p(-1, 0) - p(-1, 1), p(-1, 1) + 2 * p(0, 1) + p(1, 1) - p(-1, -1) - 2 * p(0, -1) - p(1, -1))); } g[y * w + x] = m; }
   const s = Float32Array.from(g).sort(); top = s[(s.length * .995) | 0] || 1; for (let i = 0; i < g.length; i++) g[i] = Math.min(1, g[i] / top); return { g, w, h };
-}
-export function snap({ g, w, h }, [x, y], r = 5) { let b = -1, o = [x | 0, y | 0]; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const a = (x | 0) + i, c = (y | 0) + j; if (a < 0 || c < 0 || a >= w || c >= h) continue; const v = g[c * w + a] - Math.hypot(i, j) * .06; if (v > b) { b = v; o = [a, c]; } } return o; }
-// the smooth curve between two taps that fits the edge best: one tap at each corner gives one clean scallop
-export function follow({ g, w, h }, a, b) {
-  const m = 10 + Math.hypot(b[0] - a[0], b[1] - a[1]) * .5, x0 = Math.max(0, Math.min(a[0], b[0]) - m | 0), y0 = Math.max(0, Math.min(a[1], b[1]) - m | 0), W = Math.min(w - 1, Math.max(a[0], b[0]) + m | 0) - x0 + 1, H = Math.min(h - 1, Math.max(a[1], b[1]) + m | 0) - y0 + 1;
-  const cost = new Float32Array(W * H).fill(1e9), from = new Int32Array(W * H).fill(-1), s = (a[1] - y0) * W + a[0] - x0, e = (b[1] - y0) * W + b[0] - x0, q = [[0, s]]; cost[s] = 0;
-  const up = i => { while (i) { const p = (i - 1) >> 1; if (q[p][0] <= q[i][0]) break; [q[p], q[i]] = [q[i], q[p]]; i = p; } }, down = () => { let i = 0; for (;;) { let k = 2 * i + 1; if (k >= q.length) break; if (k + 1 < q.length && q[k + 1][0] < q[k][0]) k++; if (q[i][0] <= q[k][0]) break; [q[k], q[i]] = [q[i], q[k]]; i = k; } };
-  while (q.length) { const [c, i] = q[0], l = q.pop(); if (q.length) { q[0] = l; down(); } if (i === e) break; if (c > cost[i]) continue; const x = i % W, y = (i / W) | 0;
-    for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const X = x + u, Y = y + v; if ((!u && !v) || X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = Y * W + X, n = c + Math.hypot(u, v) * (.15 + (1 - g[(Y + y0) * w + X + x0]) ** 2); if (n < cost[j]) { cost[j] = n; from[j] = i; q.push([n, j]); up(q.length - 1); } } }
-  let l = []; for (let i = e; i >= 0; i = from[i]) l.unshift([i % W + x0, ((i / W) | 0) + y0]);
-  if (l.length < 8) return [a, b];
-  let len = [0]; for (let i = 1; i < l.length; i++) len.push(len[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]));
-  let A = 0, B = 0, C = 0; const P = [0, 0], Q = [0, 0]; // least squares for the two middle points of a cubic
-  l.forEach((p, i) => { const t = len[i] / len.at(-1), u = 1 - t, m1 = 3 * u * u * t, m2 = 3 * u * t * t; A += m1 * m1; B += m1 * m2; C += m2 * m2; for (let k = 0; k < 2; k++) { const d = p[k] - u ** 3 * a[k] - t ** 3 * b[k]; P[k] += m1 * d; Q[k] += m2 * d; } });
-  const D = A * C - B * B, c1 = [0, 1].map(k => (P[k] * C - Q[k] * B) / D), c2 = [0, 1].map(k => (Q[k] * A - P[k] * B) / D);
-  return Array.from({ length: 33 }, (_, i) => { const t = i / 32, u = 1 - t; return [0, 1].map(k => u ** 3 * a[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t ** 3 * b[k]); });
-}
-// left half of the opening, bottom to top centre -> the whole panel, mirrored, in the same form as a DXF
-export function panelOf(line, H) {
-  const c = line.at(-1)[0]; if (line.length < 3 || c < 20) return null; const n = 1 / (2 * c), low = line[0][0] * n < .03, end = low ? line[0][1] : H;
-  let l = thin(line, .3).map(([x, y]) => [Math.min(.5, Math.max(.004, x * n)), (end - y) * n]); if (!low) l.unshift([l[0][0], 0]); l.at(-1)[0] = .5;
-  const top = end * n; if (l.some(p => p[1] > top)) return null;
-  return { outer: [[0, 0], [0, top], [1, top], [1, 0], ...l.slice(0, -1).map(([x, z]) => [1 - x, z]), l.at(-1), ...l.slice(0, -1).reverse()], holes: [], off: new Set(), loose: 0 };
 }
 // rebuild a picture from its sharp steps only (keep: 1 on an edge), so light that fades softly is gone
 function relight(v, keep, w, h) {
@@ -219,8 +196,7 @@ function relight(v, keep, w, h) {
 // the sharp edges of the photo: light from a LED strip fades softly, a real cut does not.
 // kind: 'lattice', a jali all over; 'plain', shapes cut in a plain panel, where soft light is not a cut;
 // 'front', a mehrab, whose holes can be brighter or darker than it and which is open at the bottom
-// nth: 0 is the best reading, 1 the next one that looks different, and so on
-export function flatten(img, swap, kind, nth = 0) {
+export function flatten(img, swap, kind) {
   const front = kind === 'front', flat = kind === 'plain';
   const { data, width: w, height: h } = img, N = w * h, L = Math.max(w, h), R = Math.round(L / 20), { g } = edges(img);
   const box = (v, r) => { const I = new Float64Array((w + 1) * (h + 1)), o = new Float32Array(N); for (let y = 0; y < h; y++) { let s = 0; for (let x = 0; x < w; x++) { s += v[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + s; } }
@@ -269,7 +245,7 @@ export function flatten(img, swap, kind, nth = 0) {
     for (let t = T; t < 1.05; t += .05) for (let more = true; more;) { more = false; const add = []; for (const i of todo) if (g[i] < t) { const x = i % w, j = [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w].find(j => j >= 0 && j < N && id[j]); if (j !== undefined) add.push(i, id[j]); } for (let n = 0; n < add.length; n += 2) { id[add[n]] = add[n + 1]; more = true; } if (more) todo = todo.filter(i => !id[i]); } // each edge pixel joins the piece on its side
     for (let i = 0; i < N; i++) if (glow[id[i]]) on[i] = on.lit[i] = 1; return on; };
   const calm = on => { const by = far(Float32Array.from(on.lit), 4, -1); for (let n = 0; n < 4; n++) { const m = box(on, 2); for (let i = 0; i < N; i++) if (by[i]) on[i] = m[i] > .5 ? 1 : 0; } return on; }; // an outline that light was taken off is rough
-  const all = Object.keys(ways).flatMap(k => (front ? [0] : flat ? [1] : [1, 0].slice(['light', 'blue', 'warm', 'colour'].includes(k) ? 0 : 1)).map(p => ({ k: k + (p ? ' plain' : ''), ...judge((q => flat ? calm(unglow(q)) : q)(read(ways[k], k.startsWith('steps') ? Math.round(L / 5) : R, p))) }))), list = [];
+  const all = Object.keys(ways).flatMap(k => (front ? [0] : flat ? [1] : [1, 0].slice(['light', 'blue', 'warm', 'colour'].includes(k) ? 0 : 1)).map(p => ({ k: k + (p ? ' plain' : ''), ...judge((q => flat ? calm(unglow(q)) : q)(read(ways[k], k.startsWith('steps') ? Math.round(L / 5) : R, p))) })));
   // each area from the readings that fit it best
   if (!flat) {
   const vote = new Float32Array(N), sum = new Float32Array(N); for (const q of all) for (let i = 0; i < N; i++) { const m = q.local[i] ** 10; sum[i] += m; if (q.on[i]) vote[i] += m; }
@@ -284,14 +260,12 @@ export function flatten(img, swap, kind, nth = 0) {
     for (let k = 0; k < N; k++) if (add[k] && !done[k]) { const l = [k]; let clash = false; done[k] = 1; for (let n = 0; n < l.length; n++) { const i = l[n], x = i % w; if (byArch[i] || i >= N - w * 8) clash = true; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < N && add[j] && !done[j]) { done[j] = 1; l.push(j); } } if (!clash) for (const i of l) mix[i] = 0; }
     tidy(mix, edge, 8); }
   all.push({ k: 'mix', ...judge(mix), score: 2 }); }
-  all.sort((a, b) => b.score - a.score);
-  for (const q of all) if (list.every(o => { let n = 0; for (let i = 0; i < N; i++) n += o.on[i] !== q.on[i]; return n > N * .03; })) list.push(q);
-  const best = list[nth % list.length];
+  const best = all.reduce((a, b) => b.score > a.score ? b : a);
   const out = new Uint8ClampedArray(N * 4); for (let i = 0; i < N; i++) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = best.on[i] ? 0 : 255; out[i * 4 + 3] = 255; } return { data: out, width: w, height: h };
 }
 // the same areas and taps as a clean jali picture, lined up with the straightened photo
-export function readJali(img, swap, kind, nth) {
-  const { data, width: w, height: h } = flatten(img, swap, kind, nth), P = 8, W = w + 2 * P, H = h + 2 * P, d = new Uint8ClampedArray(W * H * 4).fill(255); // a white rim, so the frame is read as part of the jali
+export function readJali(img, swap, kind) {
+  const { data, width: w, height: h } = flatten(img, swap, kind), P = 8, W = w + 2 * P, H = h + 2 * P, d = new Uint8ClampedArray(W * H * 4).fill(255); // a white rim, so the frame is read as part of the jali
   for (let y = 0; y < h; y++) d.set(data.subarray(y * w * 4, (y + 1) * w * 4), ((y + P) * W + P) * 4);
   const r = readPicture({ data: d, width: W, height: H }, true); if (!r) return null; r.X0 -= P; r.Y0 -= P; r.lines = false; guess(r); return r;
 }
