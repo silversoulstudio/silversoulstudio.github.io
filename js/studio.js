@@ -127,13 +127,16 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
 let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', can3 = false, busy3 = false, cur3 = null;
-let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=13').then(m => lib3d = m).catch(e => { lib = null; throw e; });
+let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=14').then(m => lib3d = m).catch(e => { lib = null; throw e; });
 // styles, mehrab, handles and details are applied in the browser, so changing them never uses up a model
-const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice' };
+const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice', pendant: 'Hanging light' };
+const LOOKS = { combo: 'Wallpaper arch and louvers', arch: 'Wallpaper in an arch', paper: 'Wallpaper all over', louvers: 'Louvers' };
 const ARCHES = { scalloped: 'Scalloped', multifoil: 'Mughal', round: 'Round', pointed: 'Pointed', ogee: 'Ogee', trefoil: 'Trefoil', angular: 'Angular', none: 'None' };
 const PANELS = ['mehrab', 'jali', 'side'], kindOf = k => k === 'side' ? 'jali' : k, SIDES = ['sl3', 'sr3']; // one cut panel each; every other design may be several loose pieces
+let look = '', paper = null; // the back wall; choosing a back jali replaces it
+const looked = () => jali ? '' : look, papered = () => looked() && looked() !== 'louvers', bare = () => !arch && ['combo', 'arch'].includes(looked()); // the back arch stands alone unless a mehrab is picked
 let want = {}, style = '', arch = '', jali = '', designs = {}; // want: what the person switched; anything else follows the style or photo
-const details = s => Object.keys(PARTS).filter(k => want[k] ?? ((s.mandir.details || []).includes(k) && !(jali === 'mine' && ['om', 'trishul', 'ganesh'].includes(k)))); // nothing in front of your own jali unless asked
+const details = s => Object.keys(PARTS).filter(k => want[k] ?? ((s.mandir.details || []).includes(k) && !((jali === 'mine' || papered()) && ['om', 'trishul', 'ganesh'].includes(k)))); // nothing in front of your own jali or wallpaper unless asked
 const styled = s => {
   if (!s.mandir) return s;
   s = { ...s, mandir: lib3d.setSize(s.mandir, +$('b3').value, +$('d3').value) };
@@ -143,21 +146,40 @@ const styled = s => {
   const [L, R] = SIDES.map(i => $(i).value === 'mine' && !designs.side ? '' : $(i).value);
   if (L || R) { const off = s.mandir.sides ? '' : 'open'; s = { ...s, mandir: { ...s.mandir, sides: true, side_left: L || off, side_right: R || off } }; }
   const own = {}; for (const k in designs) if (k !== 'mehrab') own[k] = k === 'jali' ? { ...designs[k].shape, fit: designs[k].fit } : designs[k].shape;
-  return { ...s, mandir: { ...s.mandir, ...(arch && arch !== 'mine' ? { arch } : {}), ...(jali ? { back_jali: jali } : {}), mehrab: arch === 'mine' ? { ...designs.mehrab.shape, d: designs.mehrab.thick, side: designs.mehrab.one ? '' : designs.mehrab.side } : undefined, own, details: details(s), handle: $('hs3').value, handle_color: $('hc3').value } };
+  return { ...s, mandir: { ...s.mandir, ...(arch && arch !== 'mine' ? { arch } : bare() ? { arch: 'none' } : {}), ...(jali ? { back_jali: jali } : {}), mehrab: arch === 'mine' ? { ...designs.mehrab.shape, d: designs.mehrab.thick, side: designs.mehrab.one ? '' : designs.mehrab.side } : undefined, own, look: looked(), led: $('led3').value, paper: papered() ? paper : undefined, details: details(s), handle: $('hs3').value, handle_color: $('hc3').value } };
 };
 const size3 = (id, lo, hi) => { const v = +$(id).value; return v ? Math.min(hi, Math.max(lo, v)) : 0; };
 async function picked() { const m = await lib3(); return style ? m.styleOf(style, size3('w3', 400, 4000), size3('h3', 500, 3600)) : cur3?.mandir ? cur3 : m.MANDIR; }
 const tile = (on, name, svg, onclick) => { const b = el('button', { type: 'button', onclick, ariaPressed: String(on) }); b.innerHTML = svg; b.append(name); return b; };
 async function options() {
-  const m = await lib3(), s = await picked(), on = details(s), now = arch || s.mandir.arch;
+  const m = await lib3(), s = await picked(), on = details(s), now = arch || (bare() ? 'none' : s.mandir.arch);
   $('st3').replaceChildren(...(cur3?.mandir ? [tile(!style, 'Your photo', m.front(cur3), () => pick(''))] : []), ...Object.entries(m.STYLES).map(([k, v]) => tile(style === k, v.name, m.front(m.styleOf(k)), () => pick(k))));
   const pic = k => { const p = k === 'none' ? [[0, 0], [0, 1], [1, 1], [1, 0]] : m.archOf(k); return `<svg viewBox="0 0 100 72" aria-hidden="true"><path d="M6 72V4H94V72H82${[...p].reverse().map(([x, z]) => `L${(18 + x * 64).toFixed(1)} ${(66 - z * 50).toFixed(1)}`).join('')}V72Z"/></svg>`; };
   const thumb = q => { const k = Math.min(100, 72 / q.h), x = (100 - k) / 2, P = l => 'M' + l.map(([a, b]) => `${(x + a * k).toFixed(1)} ${(72 - b * k).toFixed(1)}`).join('L') + 'Z'; return `<svg viewBox="0 0 100 72" aria-hidden="true"><path fill-rule="evenodd" d="${[q.poly, ...q.holes].map(P).join('')}"/></svg>`; }, mine = designs.mehrab && thumb(designs.mehrab.shape);
   $('ar3').replaceChildren(...(mine ? [tile(now === 'mine', 'Yours', mine, () => { arch = 'mine'; restyle(); })] : []), ...Object.entries(ARCHES).map(([k, t]) => tile(now === k, t, pic(k), () => { arch = k; restyle(); })));
   const box = x => `<svg viewBox="0 0 100 72" aria-hidden="true"><rect x="20" y="6" width="60" height="60" fill="none" stroke="#8d6b4a" stroke-width="2"/>${x}</svg>`;
+  const lines = (x, y, w, h) => Array.from({ length: Math.round(w / 6) }, (_, i) => `<path d="M${x + 3 + i * 6} ${y}v${h}" stroke="#8d6b4a" stroke-width="2"/>`).join(''), arc = (y, h) => `<path d="M32 ${y + h}V${y + 14}a18 14 0 0 1 36 0V${y + h}Z" fill="#d9a08c"/>`;
+  const icons = { combo: lines(32, 10, 36, 13) + arc(28, 36), arch: arc(12, 52), paper: '<rect x="22" y="8" width="56" height="56" fill="#d9a08c"/>', louvers: lines(20, 8, 60, 56) };
+  $('bk3').replaceChildren(tile(!looked(), 'As in the design', box('<path d="M38 36l8 8l16 -16" fill="none" stroke="#8d6b4a" stroke-width="3"/>'), () => { look = ''; restyle(); }), ...Object.entries(LOOKS).map(([k, t]) => tile(looked() === k, t, box(icons[k]), () => { look = k; jali = ''; restyle(); }))); drawPaper();
   $('jl3').replaceChildren(designs.jali ? tile(jali === 'mine', 'Yours', thumb(designs.jali.shape), () => { jali = 'mine'; restyle(); }) : tile(false, 'Add yours', box('<path d="M50 24v24M38 36h24" stroke="#8d6b4a" stroke-width="3"/>'), () => askOwn('jali')),
     tile(!jali, 'As in the design', box('<path d="M38 36l8 8l16 -16" fill="none" stroke="#8d6b4a" stroke-width="3"/>'), () => { jali = ''; restyle(); }), tile(jali === 'none', 'None', box(''), () => { jali = 'none'; restyle(); }));
   $('dt3').replaceChildren(...Object.entries(PARTS).map(([k, t]) => el('button', { type: 'button', textContent: t, ariaPressed: String(on.includes(k)), onclick: () => { want[k] = !on.includes(k); restyle(); } })));
+}
+// wallpaper: your picture, the one in the mandir photo, or the lotus drawn here
+async function setPaper(c, own) { const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); paper = { canvas: c, w: c.width, h: c.height, bytes: new Uint8Array(await blob.arrayBuffer()), url: c.toDataURL('image/jpeg', .6), own }; }
+function lotus() {
+  const c = el('canvas', { width: 900, height: 1300 }), g = c.getContext('2d'), bg = g.createLinearGradient(0, 0, 0, 1300); bg.addColorStop(0, '#f3e6d2'); bg.addColorStop(1, '#e8d3b4'); g.fillStyle = bg; g.fillRect(0, 0, 900, 1300);
+  const stem = (x, y, b) => { g.strokeStyle = '#5b6b4c'; g.lineWidth = 9; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + b, (y + 1300) / 2, x + b / 3, 1300); g.stroke(); };
+  const leaf = (x, y, s, a) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#4f8577'; g.beginPath(); g.ellipse(0, 0, 230 * s, 120 * s, 0, .25, 6.05); g.lineTo(0, 0); g.fill(); g.strokeStyle = '#7fae9c'; g.lineWidth = 4; for (let i = 1; i < 9; i++) { const t = .25 + i * .65; g.beginPath(); g.moveTo(0, 0); g.lineTo(205 * s * Math.cos(t), 105 * s * Math.sin(t)); g.stroke(); } g.restore(); };
+  const petal = (x, y, a, l, w, f) => { g.save(); g.translate(x, y); g.rotate(a); const q = g.createLinearGradient(0, 0, 0, -l); q.addColorStop(0, '#f3b9a4'); q.addColorStop(1, f); g.fillStyle = q; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-w, -l * .35, -w * .8, -l * .75, 0, -l); g.bezierCurveTo(w * .8, -l * .75, w, -l * .35, 0, 0); g.fill(); g.restore(); };
+  const flower = (x, y, s) => { for (const [a, l, f] of [[1.35, 170, '#c9433f'], [.95, 190, '#d4544c'], [.55, 205, '#dd675b'], [.2, 215, '#e67a6a']]) for (const v of [-a, a]) petal(x, y, v, l * s, 58 * s, f); petal(x, y, 0, 200 * s, 60 * s, '#ec8b79'); };
+  stem(450, 330, 30); stem(210, 560, 50); stem(680, 640, -40); leaf(690, 1010, 1, -.15); leaf(190, 1120, 1, .12); leaf(470, 1230, .8, 0); flower(450, 340, 1.05); flower(210, 570, .9); flower(690, 660, .85); petal(330, 860, .1, 130, 40, '#cf4a45'); return c;
+}
+function drawPaper() {
+  const box = $('wp3'); box.hidden = !papered(); if (box.hidden) return box.replaceChildren();
+  const take = async f => { if (!f) return; try { await setPaper((await shrink(f, 1400)).canvas, true); restyle(); } catch { box.append(el('p', { className: 'msg bad', textContent: "Couldn't open that file. Try a JPG or PNG." })); } };
+  box.replaceChildren(slot('ph5', 'Add your wallpaper', 'A lotus design is used until you add one', paper?.own ? paper : null, take, () => { paper = null; restyle(); }),
+    ...(pic?.big ? [el('div', { className: 'row3' }, el('button', { type: 'button', className: 'quiet', textContent: 'Take it from the mandir photo', onclick: () => fromPhoto('paper') }))] : []));
 }
 function pick(k) { style = k; want = {}; if (arch !== 'mine') arch = ''; if (jali !== 'mine') jali = ''; restyle(); }
 function sizes(s, m) { // say what was built, from the real parts
@@ -167,10 +189,11 @@ function sizes(s, m) { // say what was built, from the real parts
 async function restyle() {
   if (sub !== 'mandir') return; const f = document.activeElement?.closest?.('.tiles,.chips'), i = f ? [...f.children].indexOf(document.activeElement) : -1;
   const m = await lib3(), q = m.STYLES[style]; $('w3').placeholder = q?.width || 1200; $('h3').placeholder = q?.height || 2400;
+  if (papered() && !paper) await setPaper(lotus());
   const s = styled(await picked()); await options(); if (i >= 0) f.children[i]?.focus({ preventScroll: true });
   sizes(s, m); await view3('v3', s); if (style || cur3) save3(s);
 }
-$('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('b3').onchange = $('d3').onchange = $('dp3').onchange = $('hc3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
+$('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('b3').onchange = $('d3').onchange = $('dp3').onchange = $('hc3').onchange = $('led3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
 $('w3').onchange = $('h3').onchange = () => { if (style) restyle(); };
 
 function askOwn(k) { $('ow3').value = k; drawOwn(); $('ow3').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('ph4')?.focus({ preventScroll: true }); }
@@ -209,7 +232,7 @@ async function loadOwn(f) {
 }
 // take one part out of the mandir photo: mark its corners, straighten it, then trace it
 async function fromPhoto(k) {
-  const m = await cut3(), big = pic.big, W = big.width, H = big.height, name = $('ow3').selectedOptions[0].textContent.toLowerCase();
+  const m = await cut3(), big = pic.big, W = big.width, H = big.height, name = k === 'paper' ? 'wallpaper' : $('ow3').selectedOptions[0].textContent.toLowerCase();
   const c = el('canvas', { style: 'display:block;margin:0 auto;max-width:100%;max-height:62vh;touch-action:none;cursor:crosshair' }), g = c.getContext('2d'), title = el('h2', { id: 'cutT' }), tip = el('p', { className: 'sub' }), msg = el('p', { className: 'msg bad' });
   const b = (t, f, cls = 'quiet') => el('button', { type: 'button', className: cls, textContent: t, onclick: f }), acts = el('div', { className: 'row3' });
   const box = el('dialog', { className: 'card', style: 'margin:auto;width:min(1100px,calc(100% - 24px));color:var(--ink)' }, title, tip, c, msg, acts); box.setAttribute('aria-labelledby', 'cutT'); box.onclose = () => box.remove(); document.body.append(box);
@@ -229,11 +252,12 @@ async function fromPhoto(k) {
   c.onpointermove = e => { if (held < 0) return; pts[held] = at(e); draw(); };
   c.onpointerup = c.onpointercancel = () => { if (held < 0) return; held = -1; draw(); };
   const show = (s, t, d, ...a) => { src = s; c.width = s.width; c.height = s.height; title.textContent = t; tip.textContent = d; acts.replaceChildren(...a, b('Cancel', () => box.close())); draw(); };
-  const corners = () => { show(big, `Mark the ${name}`, k === 'mehrab' ? 'Drag the 4 points to the corners of the mehrab panel. If idols or lamps cover it, use a ready mehrab shape instead.' : 'Drag the 4 points to the corners of the jali.', ...(k === 'mehrab' ? [b('Read it for me', () => next('front'), 'go')] : [b('Pattern all over', () => next('lattice'), 'go'), b('Shapes on a plain panel', () => next('plain'), 'go')])); };
+  const corners = () => { show(big, `Mark the ${name}`, k === 'mehrab' ? 'Drag the 4 points to the corners of the mehrab panel. If idols or lamps cover it, use a ready mehrab shape instead.' : `Drag the 4 points to the corners of the ${k === 'paper' ? 'wallpaper. For an arch, use the box around it' : 'jali'}.`, ...(k === 'paper' ? [b('Use this wallpaper', () => next(), 'go')] : k === 'mehrab' ? [b('Read it for me', () => next('front'), 'go')] : [b('Pattern all over', () => next('lattice'), 'go'), b('Shapes on a plain panel', () => next('plain'), 'go')])); };
   const next = async kind => {
     const turn = pts.map((p, i) => { const q = pts[(i + 1) % 4], r = pts[(i + 2) % 4]; return (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]); });
     flat = turn.every(t => t > 100) && m.straighten(big.getContext('2d').getImageData(0, 0, W, H), pts); if (!flat) { msg.textContent = 'The points are crossed. Put them at top left, top right, bottom right and bottom left.'; return; }
     const s = el('canvas', { width: flat.width, height: flat.height }); s.getContext('2d').putImageData(new ImageData(flat.data, flat.width, flat.height), 0, 0);
+    if (k === 'paper') { await setPaper(s, true); box.close(); return restyle(); }
     msg.textContent = 'Reading it. This takes a few seconds.'; await new Promise(r => setTimeout(r, 60));
     const front = k === 'mehrab'; designs[k] = { thick: designs[k]?.thick || 18, width: 0, d: m.readJali(flat, false, kind), pic: s, flat, kind, photo: true };
     if (!designs[k].d || !recut(k, m)) { delete designs[k]; msg.textContent = `Couldn't read the ${name} there. Put the points right on its corners.`; return; }
@@ -263,7 +287,19 @@ function drawOwn(err) {
     b(D.photo ? 'Download draft DXF' : 'Download DXF for CNC', async () => { const m = await cut3(), u = URL.createObjectURL(new Blob([m.toDxf(s, D.width || 900)], { type: 'application/dxf' })); el('a', { href: u, download: `silver-soul-${k === 'side' ? 'side-jali' : k}.dxf` }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }),
     b(`Download only the ${J ? 'jali' : 'mehrab'}`, async () => dae({ panel: { poly: s.poly, holes: s.holes, d: J ? T : D.thick, width: D.width || 900, color: J ? '#b98a45' : '#e9e0d0', name: J ? name : 'Mehrab' } }, J ? k === 'side' ? 'side-jali' : 'jali' : 'mehrab')));
 }
-async function dae(scene, name) { const m = await lib3(), u = URL.createObjectURL(new Blob([m.toDae(scene)], { type: 'model/vnd.collada+xml' })); el('a', { href: u, download: `silver-soul-${name}.dae` }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+const save = (data, type, name) => { const u = URL.createObjectURL(new Blob([data], { type })); el('a', { href: u, download: name }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+async function glb(scene, name) { save((await lib3()).toGlb(scene), 'model/gltf-binary', `silver-soul-${name}.glb`); }
+// a plain zip, nothing compressed: SketchUp needs the wallpaper picture next to the .dae
+function zip(files) {
+  const crc = b => { let c = -1; for (const v of b) { c ^= v; for (let i = 0; i < 8; i++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); } return ~c >>> 0; };
+  const head = (size, fields) => { const d = new DataView(new ArrayBuffer(size)); fields.forEach(([o, v, s]) => s === 4 ? d.setUint32(o, v, true) : d.setUint16(o, v, true)); return d; };
+  const out = [], dir = []; let at = 0, size = 0;
+  for (const [name, data] of files) { const n = new TextEncoder().encode(name), k = crc(data), L = data.length;
+    out.push(head(30, [[0, 0x04034b50, 4], [4, 20, 2], [12, 0x21, 2], [14, k, 4], [18, L, 4], [22, L, 4], [26, n.length, 2]]), n, data);
+    dir.push(head(46, [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [14, 0x21, 2], [16, k, 4], [20, L, 4], [24, L, 4], [28, n.length, 2], [42, at, 4]]), n); at += 30 + n.length + L; size += 46 + n.length; }
+  return new Blob([...out, ...dir, head(22, [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, at, 4]])]);
+}
+async function dae(scene, name) { const m = await lib3(), x = m.toDae(scene), p = scene.mandir?.paper; if (p) save(zip([[`silver-soul-${name}.dae`, new TextEncoder().encode(x)], [m.PAPER, p.bytes]]), 'application/zip', `silver-soul-${name}.zip`); else save(x, 'model/vnd.collada+xml', `silver-soul-${name}.dae`); }
 async function view3(id, scene) { try { const m = await lib3(); stop3?.(); stop3 = null; stop3 = m.preview($(id), scene || m.MANDIR); } catch { $(id).replaceChildren(el('p', { className: 'sub', style: 'padding:24px', textContent: "3D view isn't available in this browser." })); } }
 async function load3(f) { if (!f) return; try { pic = await shrink(f, 1024); pic.big = (await shrink(f, 2000)).canvas; const old = Object.keys(designs).filter(k => designs[k].photo); for (const k of old) { delete designs[k]; if (k === 'mehrab' && arch === 'mine') arch = ''; if (k === 'jali' && jali === 'mine') jali = ''; if (k === 'side') SIDES.forEach(i => { if ($(i).value === 'mine') $(i).value = ''; }); } say('mk3M', ''); draw3(); drawOwn(); if (old.length) restyle(); } catch { say('mk3M', "Couldn't open that file. Try a JPG or PNG.", true); } }
 function draw3() {
@@ -282,8 +318,9 @@ $('mk3').onsubmit = async e => {
   usage();
 };
 function save3(scene) {
-  $('acts3').replaceChildren(el('button', { className: 'quiet', type: 'button', textContent: 'Download for SketchUp', onclick: () => dae(scene, scene.mandir ? 'mandir' : 'room') }),
-    el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick this .dae file, then save it as .skp. To edit, double-click the model to open it, then click the part you want, such as Shutter 1.' }));
+  const name = scene.mandir ? 'mandir' : 'room', b = (t, f) => el('button', { className: 'quiet', type: 'button', textContent: t, onclick: () => f(scene, name) });
+  $('acts3').replaceChildren(b('Download for SketchUp 2024 or Coohom', glb), b('Older SketchUp (.dae)', dae),
+    el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick the .glb file, then save it as .skp. Double-click to open the model, then click the part you want, such as Shutter 1. In Coohom: upload the same .glb under My uploads. The .dae is for older SketchUp and leaves out the part names.' + (scene.mandir?.paper ? ' It comes as a zip: unzip it first and keep the wallpaper picture next to the .dae.' : '') }));
 }
 const LINK = "That copied a link or text, not the picture. Right-click the picture and choose Copy image, then paste again.";
 const sayPaste = t => { if (!$('p-skp').hidden) inOwn && sub === 'mandir' && !designs[$('ow3').value] ? drawOwn(t) : say('mk3M', t, true); else say('mkM', t, true); };
