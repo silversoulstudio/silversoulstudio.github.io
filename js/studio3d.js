@@ -4414,7 +4414,9 @@ let M=H-m.base;if(W<500)m.depth=Math.min(m.depth,350);if(W<750)m.pillars=false;i
 if(m.depth<300||M<900)m.steps=Math.min(m.steps,1);if(M<500)m.steps=0;
 let sym=["om","ganesh","trishul"].filter(x=>m.details.includes(x)).slice(W<1200?1:3);m.details=m.details.filter(x=>!sym.includes(x)&&!(x==="lotus"&&W<900)&&!(x==="bells"&&(W<500||M<900))&&!(x==="lattice"&&(W<450||M<1000))&&!(x==="diya"&&W<450));return{mandir:setTray(m,true,true)}};
 // a photo keeps its own layout; only sizes nobody would build are corrected, unless the notes asked for them
-var fitPhoto=(m,notes="")=>{let W=m.width,fix=(kind,n)=>{let each=W/(n||1);return!n?n:kind==="shutters"?/shutter|door/i.test(notes)||each>=230&&each<=600?n:shuttersFor(W):/drawer|tray/i.test(notes)||each>=230&&each<=1000?n:drawersFor(W)};return{...m,shutters:fix("shutters",m.shutters),drawers:fix("drawer",m.drawers),rows:m.rows?.map(r=>({...r,n:fix(r.kind,r.n)}))}};
+var fitPhoto=(m,notes="")=>{let W=m.width,fix=(kind,n)=>{let each=W/(n||1);return!n?n:kind==="shutters"?/shutter|door/i.test(notes)||each>=230&&each<=600?n:shuttersFor(W):/drawer|tray/i.test(notes)||each>=230&&each<=1800?n:drawersFor(W)};return{...m,shutters:fix("shutters",m.shutters),drawers:fix("drawer",m.drawers),rows:m.rows?.map(r=>({...r,n:fix(r.kind,r.n)}))}};
+// typed base height and depth win over the photo or style; 0 keeps the design's own
+var setSize=(m,base,depth)=>({...m,...(base?{base:Math.round(Math.min(m.height*.6,Math.max(m.rows?.length>1?250:120,base)))}:{}),...(depth?{depth:Math.min(900,Math.max(150,depth))}:{})});
 var setCount=(m,kind,n)=>{if(!(m.base>60))return m;let rows=m.rows?.length?m.rows.map(r=>({...r})):[...(m.drawers&&m.base>450?[{kind:"drawer",h:150,n:m.drawers}]:[]),...(m.shutters?[{kind:"shutters",h:null,n:m.shutters}]:[])],has=rows.some(r=>r.kind===kind);
 if(!n){rows=rows.filter(r=>r.kind!==kind);if(rows.every(r=>r.kind==="tray"))rows=[];else if(rows.every(r=>r.h))rows.at(-1).h=null}else if(has)rows.forEach(r=>{if(r.kind===kind)r.n=n});else if(m.base<300)rows=[{kind,h:null,n}];else kind==="drawer"?rows.splice(rows.filter(r=>r.kind==="tray").length,0,{kind,h:rows.length?Math.min(150,m.base*.4):null,n}):rows.push({kind,h:null,n});
 if(m.base-18-(m.base>250?75:0)-rows.reduce((q,r)=>q+(r.h||0),0)<100*rows.filter(r=>!r.h).length&&rows.some(r=>r.kind!=="tray"))rows=rows.filter(r=>r.kind!=="tray"); // no room left for the tray
@@ -4424,7 +4426,7 @@ var setTray=(m,on,auto)=>{if(!(m.base>60))return m;let rows=(m.rows?.length?m.ro
 if(!on)return has?setCount(m,"tray",0):m;if(has||!rows.length)return m;if(rows.every(r=>r.h))rows.at(-1).h=null;
 let free=rows.filter(r=>!r.h),left=(m.base-18-(m.base>250?75:0)-75-rows.reduce((s,r)=>s+(r.h||0),0))/free.length;if(left<(auto?free.some(r=>r.kind==="shutters")?300:150:100))return m;return{...m,rows:[{kind:"tray",h:75,n:drawersFor(m.width)},...rows]}};
 var front=i=>{let r0=i.mandir,P=l=>"M"+l.map(a=>a[0].toFixed(0)+" "+(r0.height-a[1]).toFixed(0)).join("L")+"Z";return'<svg viewBox="-20 -20 '+(r0.width+40)+" "+(r0.height+40)+'" aria-hidden="true">'+Ru(i).flatMap(o=>o.parts).sort((a,b)=>a.y+a.d-b.y-b.d).map(q=>'<path fill="'+q.color+'" d="'+(q.poly&&!q.side?[q.poly,...(q.holes||[])]:[[[q.x,q.z],[q.x+q.w,q.z],[q.x+q.w,q.z+q.h],[q.x,q.z+q.h]]]).map(P).join("")+'"/>').join("")+"</svg>"};
-export{fitPhoto,setCount,setTray,STYLES,styleOf,front,o0 as archOf,Dv as MANDIR,Lv as SAMPLE,l0 as mandir,a0 as parts,Iv as preview,Pv as toDae};
+export{fitPhoto,setSize,setCount,setTray,STYLES,styleOf,front,o0 as archOf,Dv as MANDIR,Lv as SAMPLE,l0 as mandir,a0 as parts,Iv as preview,Pv as toDae};
 /*! Bundled license information:
 
 three/build/three.core.js:

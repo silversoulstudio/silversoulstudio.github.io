@@ -127,7 +127,7 @@ const pickMode = k => { mode = k; say('mkM', ''); drawMode(); };
 // ---- photo to SketchUp ----
 const SUBS = { mandir: 'Mandir', room: 'Room' };
 let sub = 'mandir', pic = null, stop3 = null, lib = null, plan = 'free', can3 = false, busy3 = false, cur3 = null;
-let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=11').then(m => lib3d = m).catch(e => { lib = null; throw e; });
+let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=12').then(m => lib3d = m).catch(e => { lib = null; throw e; });
 // styles, mehrab, handles and details are applied in the browser, so changing them never uses up a model
 const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice' };
 const ARCHES = { scalloped: 'Scalloped', multifoil: 'Mughal', round: 'Round', pointed: 'Pointed', ogee: 'Ogee', trefoil: 'Trefoil', angular: 'Angular', none: 'None' };
@@ -136,6 +136,7 @@ let want = {}, style = '', arch = '', jali = '', designs = {}; // want: what the
 const details = s => Object.keys(PARTS).filter(k => want[k] ?? ((s.mandir.details || []).includes(k) && !(jali === 'mine' && ['om', 'trishul', 'ganesh'].includes(k)))); // nothing in front of your own jali unless asked
 const styled = s => {
   if (!s.mandir) return s;
+  s = { ...s, mandir: lib3d.setSize(s.mandir, +$('b3').value, +$('d3').value) };
   for (const [id, kind] of [['sh3', 'shutters'], ['dr3', 'drawer']]) if ($(id).value !== '') s = { ...s, mandir: lib3d.setCount(s.mandir, kind, +$(id).value) };
   if ($('tr3').value) s = { ...s, mandir: lib3d.setTray(s.mandir, $('tr3').value === 'yes') };
   const [L, R] = SIDES.map(i => $(i).value === 'mine' && !designs.side ? '' : $(i).value);
@@ -160,7 +161,7 @@ async function options() {
 function pick(k) { style = k; want = {}; if (arch !== 'mine') arch = ''; if (jali !== 'mine') jali = ''; restyle(); }
 function sizes(s, m) { // say what was built, from the real parts
   const p = m.mandir(s.mandir).flatMap(o => o.parts), t = [['Shutter', 'shutter'], ['Drawer', 'drawer'], ['Tray', 'tray']].map(([k, n]) => { const f = p.filter(q => new RegExp('^' + k + ' \\d+$').test(q.name)); return f.length ? `${f.length} ${n}${f.length > 1 ? 's' : ''}, ${Math.round(f[0].w)} mm wide` : ''; }).filter(Boolean);
-  $('sz3').textContent = (t.length ? `At ${s.mandir.width} mm: ${t.join('; ')}.` : '') + ($('tr3').value === 'yes' && !p.some(q => /^Tray/.test(q.name)) ? ' No room for a tray in this one.' : '');
+  $('sz3').textContent = (t.length ? `At ${s.mandir.width} mm: ${t.join('; ')}.` : '') + ` Base ${s.mandir.base} mm high, ${s.mandir.depth} mm deep.` + ($('tr3').value === 'yes' && !p.some(q => /^Tray/.test(q.name)) ? ' No room for a tray in this one.' : '');
 }
 async function restyle() {
   if (sub !== 'mandir') return; const f = document.activeElement?.closest?.('.tiles,.chips'), i = f ? [...f.children].indexOf(document.activeElement) : -1;
@@ -168,7 +169,7 @@ async function restyle() {
   const s = styled(await picked()); await options(); if (i >= 0) f.children[i]?.focus({ preventScroll: true });
   sizes(s, m); await view3('v3', s); if (style || cur3) save3(s);
 }
-$('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('hc3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
+$('sh3').onchange = $('dr3').onchange = $('tr3').onchange = $('hs3').onchange = $('b3').onchange = $('d3').onchange = $('hc3').onchange = () => { $('hc3').disabled = $('hs3').value === 'none'; restyle(); };
 $('w3').onchange = $('h3').onchange = () => { if (style) restyle(); };
 
 function askOwn(k) { $('ow3').value = k; drawOwn(); $('ow3').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('ph4')?.focus({ preventScroll: true }); }
@@ -325,7 +326,7 @@ function view(u) {
   if (u && user?.id === u.id) return; user = u;
   $('out').hidden = $('nav').hidden = !!u; $('in').hidden = $('me').hidden = !u; stop3?.(); stop3 = null;
   if (u) { $('mail').textContent = u.email; tab('img'); usage(); shots(); tools(); }
-  else { pic = cur3 = null; want = {}; $('sh3').value = $('dr3').value = $('tr3').value = $('sl3').value = $('sr3').value = $('sz3').textContent = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
+  else { pic = cur3 = null; want = {}; $('b3').value = $('d3').value = $('sh3').value = $('dr3').value = $('tr3').value = $('sl3').value = $('sr3').value = $('sz3').textContent = ''; designs = {}; style = arch = jali = ''; $('ow3').value = 'mehrab'; drawOwn(); draw3(); $('v3').replaceChildren(); $('acts3').replaceChildren(); $('mk3').hidden = $('lock').hidden = true; refs = [null, null]; drawMode(); $('shots').replaceChildren(); $('stage').replaceChildren(el('p', { textContent: 'Your image will show up here.' })); }
 }
 $('flip').onclick = () => { signup = !signup; $('authT').textContent = $('authB').textContent = signup ? 'Create account' : 'Sign in';
   $('flip').textContent = signup ? 'Already have an account? Sign in' : 'New here? Create a free account'; $('pw').autocomplete = signup ? 'new-password' : 'current-password'; $('forgot').hidden = signup; say('authM', ''); };
