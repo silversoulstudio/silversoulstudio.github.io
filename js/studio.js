@@ -253,7 +253,7 @@ async function fromPhoto(k) {
   const draw = () => {
     const u = px(); g.drawImage(src, 0, 0); g.lineWidth = 2.5 * u; g.strokeStyle = '#e0312f';
     path([...pts, pts[0]]); g.stroke();
-    pts.forEach(p => { g.beginPath(); g.arc(p[0], p[1], 7 * u, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3 * u; g.strokeStyle = '#7a5214'; g.stroke(); });
+    pts.forEach(p => { g.beginPath(); g.arc(p[0], p[1], 7 * u, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3 * u; g.strokeStyle = '#5b1e46'; g.stroke(); });
     if (held >= 0) { const R = 60 * u, [x, y] = pts[held], X = x < c.width / 2 ? c.width - R - 8 * u : R + 8 * u, Y = R + 8 * u, s = R / 3; // a finger hides the spot, so show it bigger
       g.save(); g.beginPath(); g.arc(X, Y, R, 0, 7); g.clip(); g.fillStyle = '#fff'; g.fillRect(X - R, Y - R, 2 * R, 2 * R); g.drawImage(src, x - s, y - s, 2 * s, 2 * s, X - R, Y - R, 2 * R, 2 * R); g.lineWidth = u; g.strokeStyle = '#e0312f'; path([[X - R, Y], [X + R, Y]]); g.stroke(); path([[X, Y - R], [X, Y + R]]); g.stroke(); g.restore(); }
   };
@@ -284,7 +284,7 @@ function drawOwn(err) {
   const s = D.shape, W = 800, ratio = D.x ? s.h : D.d.H / D.d.W, H = Math.max(40, Math.round(W * ratio)), c = el('canvas', { width: W, height: H }), g = c.getContext('2d'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Your ${name} design. Brown is solid.`);
   const pair = D.side && !D.one, redo = async f => { const m = await cut3(), was = D.d, old = D.x ? new Set(D.x.off) : D.d.solid.slice(), lines = D.d?.lines; f(m); if (!recut(k, m)) { if (D.x) D.x.off = old; else { D.d = was; D.d.solid = old; D.d.lines = lines; } } drawOwn(); restyle(); };
   if (D.pic) { g.globalAlpha = .3; g.drawImage(D.pic, D.d.X0, D.d.Y0, D.d.W, D.d.H, 0, 0, W, H); g.globalAlpha = 1; }
-  g.beginPath(); for (const l of D.x ? [s.poly, ...s.holes] : s.view) { l.forEach(([a, b], i) => { const X = D.x ? a * W : (a - 2 / D.d.W) * W, Y = D.x ? H - b * W : (-b - 2 / D.d.W) * W; g[i ? 'lineTo' : 'moveTo'](X, Y); }); g.closePath(); } g.fillStyle = 'rgba(122,82,20,.85)'; g.fill('evenodd');
+  g.beginPath(); for (const l of D.x ? [s.poly, ...s.holes] : s.view) { l.forEach(([a, b], i) => { const X = D.x ? a * W : (a - 2 / D.d.W) * W, Y = D.x ? H - b * W : (-b - 2 / D.d.W) * W; g[i ? 'lineTo' : 'moveTo'](X, Y); }); g.closePath(); } g.fillStyle = 'rgba(91,30,70,.85)'; g.fill('evenodd');
   c.onclick = e => { const r = c.getBoundingClientRect(), z = Math.min(r.width / W, r.height / H), x = (e.clientX - r.left - (r.width - W * z) / 2) / z / W, y = (e.clientY - r.top - (r.height - H * z) / 2) / z / W; redo(m => { if (D.x) { const i = m.holeAt(D.x, x, s.h - y); if (i >= 0) D.x.off.has(i) ? D.x.off.delete(i) : D.x.off.add(i); } else { const i = m.areaAt(D.d, x * D.d.W, y * D.d.W); if (i >= 0) D.d.solid[i] = !D.d.solid[i]; } }); };
   const b = (t, f) => el('button', { type: 'button', className: 'quiet', textContent: t, onclick: f });
   const note = [D.photo ? 'Similar design from your photo. For exact cutting, upload your DXF.' : D.x ? 'Using the real lines from your DXF.' : D.traced ? 'Traced from your DXF, because its lines overlap or have gaps.' : '', pair ? 'It is drawn for one side, so it is mirrored to both sides.' : s.loose ? `${s.loose} loose ${s.loose === 1 ? 'piece was' : 'pieces were'} left out because nothing holds ${s.loose === 1 ? 'it' : 'them'}.` : ''].filter(Boolean).join(' ');
