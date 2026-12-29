@@ -366,7 +366,7 @@ async function usage() {
   $('use3').textContent = !can3 ? '' : left3 || !T ? `${left3} of ${data.daily_3d} models left today.` : `Each model takes ${n(data.model_tokens)}. You have ${n(data.tokens)}.`;
   const left = Math.max(0, data.daily - data.used);
   $('use').replaceChildren(`${left} of ${data.daily} free images left today. ` + (T && !data.is_owner ? `After that, each image takes ${n(data.image_tokens)}. You have ${n(data.tokens)}. ` : ''));
-  if (!data.is_owner && plan === 'free') $('use').append(buy(T ? 'Buy tokens' : 'Get more with Pro'));
+  if (!data.is_owner && plan === 'free') $('use').append(buy(T ? 'Buy tokens' : 'Get Pro from ₹499 a month'));
   $('give').hidden = !(T && data.is_owner);
 }
 $('give').onsubmit = async e => {
