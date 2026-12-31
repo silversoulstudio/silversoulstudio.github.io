@@ -1,5 +1,5 @@
 // Home page: the sliders, the turning mandir and the style gallery. The 3D file loads only when it is needed.
-let lib; const lib3 = () => lib ||= import('./studio3d.js?v=16');
+let lib; const lib3 = () => lib ||= import('./studio3d.js?v=17');
 const lean = navigator.connection?.saveData;
 const seen = (el, f, rootMargin = '0px') => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); f(); } }, { rootMargin }).observe(el);
 

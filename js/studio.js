@@ -63,6 +63,7 @@ const ERR = {
   no_tokens: "You don't have enough credits for this. Buy more to carry on.", model_limit: "You've made today's models. You can make more after 5:30 am India time, and buyers can make 20 a day.", signed_out: 'Your sign-in expired. Sign in again.', bad_reference: "That photo didn't work. Try adding it again.",
   not_set_up: 'Image making opens soon.', model_failed: "The image didn't come through, so no credits were used. Try again.",
 };
+const OFFLINE = "Couldn't reach the studio. Check your internet and try again.";
 async function make(e) {
   e.preventDefault(); if (busy) return;
   const m = MODES[mode], t = $('pr').value.trim().replace(/\.+$/, ''), miss = m.slots.slice(0, m.need).findIndex((_, i) => !refs[i]);
@@ -130,7 +131,7 @@ let asked = new URLSearchParams(location.search).get('style'); // studio.html?st
 const askedStyle = async () => { const m = await lib3(), k = asked; return Object.hasOwn(m.STYLES, k) ? { name: m.STYLES[k].name, scene: m.styleOf(k) } : null; };
 let sub = 'mandir', pic = null, stop3 = null, lib = null, busy3 = false, cur3 = null;
 let acct = {}, gen = null, open3 = false, now3 = null; // the account, the saved model on show, whether its download is paid, and the scene on show
-let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=16').then(m => lib3d = m).catch(e => { lib = null; throw e; });
+let lib3d = null; const lib3 = () => lib ||= import('./studio3d.js?v=17').then(m => lib3d = m).catch(e => { lib = null; throw e; });
 // styles, mehrab, handles and details are applied in the browser, so changing them never uses up a model
 const PARTS = { bells: 'Bells', om: 'Om', trishul: 'Trishul', ganesh: 'Ganesh', lotus: 'Lotus', diya: 'Diya', lattice: 'Top lattice', fan: 'Jali fan', shelves: 'Side shelves', pendant: 'Hanging light' };
 const LOOKS = { combo: 'Wallpaper arch and louvers', arch: 'Wallpaper in an arch', paper: 'Wallpaper all over', louvers: 'Louvers', glow_om: 'Glowing Om and lotus', glow_mandala: 'Glowing mandala', glow_stems: 'Glowing lotus stems', plain: 'Plain' };
@@ -298,22 +299,17 @@ function drawOwn(err) {
   const hp = el('p', { className: 'sub tip' }), hgt = () => { hp.textContent = `On its own: ${D.width || 900} × ${Math.round((D.width || 900) * s.h)} mm${J ? `, ${T} mm thick` : ''}. In a mandir it is sized by itself.`; }; hgt();
   box.append(el('div', { className: J ? '' : 'two', style: 'margin-bottom:8px' }, J ? '' : el('div', {}, el('label', { htmlFor: 'th4', textContent: 'Thickness' }), th), el('div', {}, el('label', { htmlFor: 'wd4', textContent: `${J ? 'Jali' : 'Mehrab'} width on its own (mm)` }), wd)), hp,
     b(D.photo ? 'Download draft DXF' : 'Download DXF for CNC', async () => { const m = await cut3(), u = URL.createObjectURL(new Blob([m.toDxf(s, D.width || 900)], { type: 'application/dxf' })); el('a', { href: u, download: `silver-soul-${k === 'side' ? 'side-jali' : k}.dxf` }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }),
-    b(`Download only the ${J ? 'jali' : 'mehrab'}`, async () => dae({ panel: { poly: s.poly, holes: s.holes, d: J ? T : D.thick, width: D.width || 900, color: J ? '#b98a45' : '#e9e0d0', name: J ? name : 'Mehrab' } }, J ? k === 'side' ? 'side-jali' : 'jali' : 'mehrab')));
+    b(`Download only the ${J ? 'jali' : 'mehrab'}`, async e => { const x = e.currentTarget; x.disabled = true; try { await fetchFile('dae', { panel: { poly: s.poly, holes: s.holes, d: J ? T : D.thick, width: D.width || 900, color: J ? '#b98a45' : '#e9e0d0', name: J ? name : 'Mehrab' } }, J ? k === 'side' ? 'side-jali' : 'jali' : 'mehrab', 'panel'); } catch { drawOwn(OFFLINE); } x.disabled = false; }));
 }
 const save = (data, type, name) => { const u = URL.createObjectURL(new Blob([data], { type })); el('a', { href: u, download: name }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
-async function fbx(scene, name) { save((await lib3()).toFbx(scene), 'application/octet-stream', `silver-soul-${name}.fbx`); }
-async function glb(scene, name) { save((await lib3()).toGlb(scene), 'model/gltf-binary', `silver-soul-${name}.glb`); }
-// a plain zip, nothing compressed: SketchUp needs the wallpaper picture next to the .dae
-function zip(files) {
-  const crc = b => { let c = -1; for (const v of b) { c ^= v; for (let i = 0; i < 8; i++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); } return ~c >>> 0; };
-  const head = (size, fields) => { const d = new DataView(new ArrayBuffer(size)); fields.forEach(([o, v, s]) => s === 4 ? d.setUint32(o, v, true) : d.setUint16(o, v, true)); return d; };
-  const out = [], dir = []; let at = 0, size = 0;
-  for (const [name, data] of files) { const n = new TextEncoder().encode(name), k = crc(data), L = data.length;
-    out.push(head(30, [[0, 0x04034b50, 4], [4, 20, 2], [12, 0x21, 2], [14, k, 4], [18, L, 4], [22, L, 4], [26, n.length, 2]]), n, data);
-    dir.push(head(46, [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [14, 0x21, 2], [16, k, 4], [20, L, 4], [24, L, 4], [28, n.length, 2], [42, at, 4]]), n); at += 30 + n.length + L; size += 46 + n.length; }
-  return new Blob([...out, ...dir, head(22, [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, at, 4]])]);
+// the file is made by the "download" function, after it has checked that this model is paid; the browser only has the 3D view
+async function fetchFile(format, scene, name, kind = 'model') {
+  const m = await lib3(), p = kind === 'panel' ? null : scene.mandir?.paper, f = new FormData();
+  f.append('format', format); f.append('kind', kind); f.append('gen', gen || ''); f.append('title', scene.mandir ? 'Mandir' : scene.panel ? scene.panel.name || 'Panel' : 'Room');
+  f.append('parts', JSON.stringify(m.groups(scene))); if (p) f.append('paper', new Blob([p.bytes], { type: 'image/jpeg' }), 'paper.jpg');
+  const { data, error } = await sb.functions.invoke('download', { body: f }); if (error) throw error;
+  const ext = format === 'dae' && p ? 'zip' : format; save(data, { glb: 'model/gltf-binary', fbx: 'application/octet-stream', dae: 'model/vnd.collada+xml', zip: 'application/zip' }[ext], `silver-soul-${name}.${ext}`);
 }
-async function dae(scene, name) { const m = await lib3(), x = m.toDae(scene), p = scene.mandir?.paper; if (p) save(zip([[`silver-soul-${name}.dae`, new TextEncoder().encode(x)], [m.PAPER, p.bytes]]), 'application/zip', `silver-soul-${name}.zip`); else save(x, 'model/vnd.collada+xml', `silver-soul-${name}.dae`); }
 async function view3(id, scene) { try { const m = await lib3(); stop3?.(); stop3 = null; stop3 = m.preview($(id), scene || m.MANDIR); } catch { $(id).replaceChildren(el('p', { className: 'sub', style: 'padding:24px', textContent: "3D view isn't available in this browser." })); } }
 async function load3(f) { if (!f) return; try { pic = await shrink(f, 1024); pic.big = (await shrink(f, 2000)).canvas; const old = Object.keys(designs).filter(k => designs[k].photo); for (const k of old) { delete designs[k]; if (k === 'mehrab' && arch === 'mine') arch = ''; if (k === 'jali' && jali === 'mine') jali = ''; if (k === 'side') SIDES.forEach(i => { if ($(i).value === 'mine') $(i).value = ''; }); } say('mk3M', ''); draw3(); drawOwn(); if (old.length) restyle(); } catch { say('mk3M', "Couldn't open that file. Try a JPG or PNG.", true); } }
 function draw3() {
@@ -334,8 +330,10 @@ $('mk3').onsubmit = async e => {
 function save3(scene) {
   now3 = scene; if (!open3 && !acct.is_owner) return $('acts3').replaceChildren(el('button', { className: 'go', id: 'un3', type: 'button', textContent: `Unlock the download · ${credits(acct.model_tokens)}`, onclick: unlock }),
     el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'For SketchUp and Coohom. You pay once for this model, then you can change it and download it again.' }), el('p', { className: 'msg', id: 'un3M', role: 'status', style: 'flex-basis:100%;margin:0' }));
-  const name = scene.mandir ? 'mandir' : 'room', b = (t, f) => el('button', { className: 'quiet', type: 'button', textContent: t, onclick: () => { keep(); f(scene, name); } });
-  $('acts3').replaceChildren(b('Download for SketchUp 2024 (.glb)', glb), b('Download for Coohom (.fbx)', fbx), b('Older SketchUp (.dae)', dae),
+  const name = scene.mandir ? 'mandir' : 'room', b = (t, format) => el('button', { className: 'quiet', type: 'button', textContent: t, onclick: async () => {
+    const all = [...$('acts3').querySelectorAll('button')]; all.forEach(x => x.disabled = true); say('un3M', ''); keep();
+    try { await fetchFile(format, scene, name); } catch { if ($('un3M')) say('un3M', OFFLINE, true); } all.forEach(x => x.disabled = false); } });
+  $('acts3').replaceChildren(b('Download for SketchUp 2024 (.glb)', 'glb'), b('Download for Coohom (.fbx)', 'fbx'), b('Older SketchUp (.dae)', 'dae'), el('p', { className: 'msg', id: 'un3M', role: 'status', style: 'flex-basis:100%;margin:0' }),
     el('p', { className: 'sub', style: 'flex-basis:100%;margin:0', textContent: 'In SketchUp: File, Import, pick the .glb file, then save it as .skp. Double-click to open the model, then click the part you want, such as Shutter 1. In Coohom: upload the .fbx under My uploads, because a .glb turns black there. The .dae is for older SketchUp and leaves out the part names.' + (scene.mandir?.paper ? ' It comes as a zip: unzip it first and keep the wallpaper picture next to the .dae.' : '') }));
 }
 // a model keeps its sizes and options, so it can be opened again after paying or on another device; your own pictures stay on your computer
