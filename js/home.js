@@ -1,4 +1,4 @@
-// Home page: the sliders, the turning mandir and the style gallery. The 3D file loads only when it is needed.
+// Home page: the sliders, and the turning mandir. The 3D file loads only when it is needed.
 let lib; const lib3 = () => lib ||= import('./studio3d.js?v=17');
 const lean = navigator.connection?.saveData;
 const seen = (el, f, rootMargin = '0px') => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); f(); } }, { rootMargin }).observe(el);
@@ -18,13 +18,4 @@ async function live() {
 }
 if (!lean && !matchMedia('(prefers-reduced-motion:reduce)').matches) addEventListener('load', () => (window.requestIdleCallback || setTimeout)(() => seen(stage, () => live().catch(() => {}))));
 
-// styles added to the tool later show up here by themselves, drawn from the front
-const grid = document.querySelector('.styles');
-if (!lean) seen(grid, async () => {
-  const m = await lib3().catch(() => null); if (!m) return;
-  for (const [k, v] of Object.entries(m.STYLES)) if (!grid.querySelector(`[href$="=${k}"]`)) {
-    const a = document.createElement('a'); a.className = 'sty'; a.href = 'studio.html?style=' + k;
-    a.style = `--w:${v.width + 40};--y:${v.base ? 0 : 26}%`;
-    a.innerHTML = `<div class="pic">${m.front(m.styleOf(k))}</div><span><b></b><small>${v.width} × ${v.height} mm</small></span>`; a.querySelector('b').textContent = v.name; grid.lastElementChild.before(a);
-  }
-}, '300px');
+// The home page shows six picked styles. studio.html lists every style by itself.
