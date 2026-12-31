@@ -392,7 +392,7 @@ TABS.forEach((t, i) => { $('t-' + t).onclick = () => tab(t); $('t-' + t).onkeydo
 new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !user) { o.disconnect(); askedStyle().catch(() => null).then(q => view3('demo', q?.scene)); } }, { rootMargin: '300px' }).observe($('demo'));
 
 const credits = v => v + (v === 1 ? ' credit' : ' credits');
-const buy = () => el('a', { href: WA + encodeURIComponent(user.email), target: '_blank', rel: 'noopener', textContent: 'Buy credits: ₹199 for 50, ₹499 for 150' });
+const buy = () => el('a', { href: WA + encodeURIComponent(user.email), target: '_blank', rel: 'noopener', textContent: 'Buy 50 credits for ₹399' });
 async function usage() {
   const { data, error } = await sb.rpc('my_usage').single(); if (error) return; acct = data; $('give').hidden = !data.is_owner;
   if (data.is_owner) return $('use').textContent = $('use3').textContent = 'Everything is free on the owner account.';
